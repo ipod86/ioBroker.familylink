@@ -83,7 +83,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.devices.<device>.battery` / `androidVersion` / `build` / `playServices` / `timezone` / `restrictions` | Device details |
 | `children.<child>.devices.<device>.apps` / `appCount` | Apps installed on this device with their settings and today's usage on this device (JSON) |
 | `children.<child>.location.*` | Latitude, longitude, accuracy, time, address, battery; `refresh` asks the device for a fresh location |
-| `notifications.json` | Notifications of the parent account (raw) |
+| `notifications.json` / `latest` / `latestTime` | Notifications of the parent account (new apps, places reached or left), newest first |
 
 Blocking an app, its limit and "always allowed" apply to the child, not to a single device: Google's API has no device parameter for them. The per-device app lists are an overview only.
 

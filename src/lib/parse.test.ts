@@ -15,6 +15,7 @@ import {
 	parsePlayCategory,
 	parseSettingChoice,
 	parseWebsites,
+	parseNotifications,
 } from './parse';
 import { WEB_FILTER_READ_NAMES } from './payloads';
 
@@ -345,5 +346,43 @@ describe('parse', () => {
 		assert.equal(parsePlayCategory(settings), 'apps-category');
 		assert.equal(formatDuration(125), '2:05');
 		assert.equal(formatDuration(0), '0:00');
+	});
+	it('reads the notifications', () => {
+		const note = (id: string, sec: string, title: string, text: string, link: string | null): unknown[] => [
+			id,
+			[sec, 178000000],
+			[title, [8, [10]]],
+			[text, [9, [13]]],
+			'100',
+			'100',
+			2,
+			link ? [null, [[link]]] : null,
+		];
+		const data = [
+			null,
+			[
+				note('a', '1797450080', 'New app installed', 'Kid installed Some App', '/member/100/app/com.some'),
+				note('b', '1797591562', 'Kid left School ', '18 Dec 11:59', '/member/100/location/map'),
+				['broken'],
+			],
+			[['100', 'Kid', 1]],
+		];
+		assert.deepEqual(parseNotifications(data), [
+			{
+				time: 1797591562178,
+				title: 'Kid left School',
+				text: '18 Dec 11:59',
+				childId: '100',
+				link: '/member/100/location/map',
+			},
+			{
+				time: 1797450080178,
+				title: 'New app installed',
+				text: 'Kid installed Some App',
+				childId: '100',
+				link: '/member/100/app/com.some',
+			},
+		]);
+		assert.deepEqual(parseNotifications(null), []);
 	});
 });
