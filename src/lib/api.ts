@@ -18,7 +18,7 @@ export interface SessionCookie {
 	domain: string;
 }
 
-/** Thrown when Google does not accept the session (401/403): a new login is needed. */
+/** Thrown when Google does not accept the session (HTTP 401): a new login is needed. */
 export class SessionExpiredError extends Error {
 	/**
 	 * Create the error.
@@ -103,7 +103,6 @@ export class FamilyLinkApi {
 		return {
 			Authorization: `SAPISIDHASH ${timestamp}_${hash}`,
 			'X-Goog-Api-Key': API_KEY,
-			'X-Goog-AuthUser': '0',
 			Origin: ORIGIN,
 			'Content-Type': 'application/json+protobuf',
 			Cookie: [...byName].map(([name, value]) => `${name}=${value}`).join('; '),
@@ -145,7 +144,8 @@ export class FamilyLinkApi {
 			throw new ApiError(`Google not reachable: ${(e as Error).message}`, 0);
 		}
 		const text = await response.text();
-		if (response.status === 401 || response.status === 403) {
+		// Only 401 means the session is gone; 403 is a permission of one endpoint (HA does the same)
+		if (response.status === 401) {
 			throw new SessionExpiredError(`Google rejected the session (HTTP ${response.status})`);
 		}
 		if (!response.ok) {
@@ -286,7 +286,8 @@ export class FamilyLinkApi {
 	}
 
 	/**
-	 * Location of a child. Returns null if the child does not share a location (HTTP 404).
+	 * Location of a child. Returns null if there is no position: 404 and every other lasting 4xx
+	 * (sharing off, access refused), like HA. 429 and 5xx are thrown (transient, keep the last position).
 	 *
 	 * @param childId - user id of the child
 	 * @param refresh - ask the device for a fresh fix (costs battery on the child's device)
@@ -302,7 +303,7 @@ export class FamilyLinkApi {
 				raw: { endpoint: 'location', childId },
 			});
 		} catch (e) {
-			if (e instanceof ApiError && e.status === 404) {
+			if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429) {
 				return null;
 			}
 			throw e;
@@ -315,8 +316,8 @@ export class FamilyLinkApi {
 	 * @param childId - user id of the child
 	 * @param overrides - override rows
 	 */
-	async createOverrides(childId: string, overrides: unknown[][]): Promise<void> {
-		await this.request('POST', this.people(childId, 'timeLimitOverrides:batchCreate'), {
+	createOverrides(childId: string, overrides: unknown[][]): Promise<unknown> {
+		return this.request('POST', this.people(childId, 'timeLimitOverrides:batchCreate'), {
 			body: payloads.batchCreate(childId, overrides),
 			raw: { endpoint: 'overrideResult', childId },
 		});
@@ -388,11 +389,12 @@ export class FamilyLinkApi {
 	 * Run a setting action (web filter, Google Play settings).
 	 *
 	 * @param body - request body from payloads
+	 * @param english - ask for English labels (HA does so for the Google Play settings, not for the web filter)
 	 */
-	performSettingAction(body: unknown[]): Promise<unknown> {
+	performSettingAction(body: unknown[], english = true): Promise<unknown> {
 		return this.request('POST', 'people/settingResources:performAction', {
 			body,
-			headers: { 'Accept-Language': 'en' },
+			headers: english ? { 'Accept-Language': 'en' } : {},
 		});
 	}
 
@@ -402,8 +404,8 @@ export class FamilyLinkApi {
 	 * @param childId - user id of the child
 	 * @param body - request body from payloads.websiteUpdate
 	 */
-	async updateWebsites(childId: string, body: Record<string, unknown>): Promise<void> {
-		await this.request('POST', this.people(childId, 'websites:updateRestrictions'), { body, plainJson: true });
+	updateWebsites(childId: string, body: Record<string, unknown>): Promise<unknown> {
+		return this.request('POST', this.people(childId, 'websites:updateRestrictions'), { body, plainJson: true });
 	}
 
 	/**
@@ -413,18 +415,4 @@ export class FamilyLinkApi {
 	 * @param deviceId - device id
 	 * @param lock - true to lock, false to unlock
 	 */
-	async setDeviceLock(childId: string, deviceId: string, lock: boolean): Promise<void> {
-		await this.createOverrides(childId, [payloads.lockOverride(deviceId, lock)]);
-	}
-
-	/**
-	 * Grant a time bonus. Google replaces the rest of today's limit with it, it does not add up.
-	 *
-	 * @param childId - user id of the child
-	 * @param deviceId - device id
-	 * @param minutes - bonus in minutes
-	 */
-	async addTimeBonus(childId: string, deviceId: string, minutes: number): Promise<void> {
-		await this.createOverrides(childId, [payloads.bonusOverride(deviceId, minutes)]);
-	}
 }

@@ -24,24 +24,43 @@ export function batchCreate(childId: string, overrides: unknown[][]): unknown[] 
 }
 
 /**
- * Override: lock (7 = keep the always allowed apps, as the app does) or unlock (4).
+ * Override: lock or unlock (4). A lock is 7 (the always allowed apps stay reachable from the lock screen) or 1
+ * (plain lock, emergency calls only), as HA's lock_keeps_allowed_apps option.
  *
  * @param deviceId - device id
  * @param lock - true to lock
+ * @param keepAllowedApps - lock with 7 instead of 1 (HA default true)
  */
-export function lockOverride(deviceId: string, lock: boolean): unknown[] {
-	return [null, null, lock ? 7 : 4, deviceId];
+export function lockOverride(deviceId: string, lock: boolean, keepAllowedApps = true): unknown[] {
+	return [null, null, lock ? (keepAllowedApps ? 7 : 1) : 4, deviceId];
+}
+
+/** Device ids this long belong to ChromeOS devices (HA _CHROMEOS_DEVICE_ID_MIN_LEN). */
+export const CHROMEOS_DEVICE_ID_MIN_LEN = 60;
+
+/**
+ * Wire shape of a time bonus for a device (HA _is_chromeos_device_id).
+ *
+ * @param deviceId - device id
+ */
+export function bonusShape(deviceId: string): 'chromeos' | 'android' {
+	return deviceId.length >= CHROMEOS_DEVICE_ID_MIN_LEN ? 'chromeos' : 'android';
 }
 
 /**
- * Override: time bonus. Android type 10 with [[seconds, 0]] at [13], ChromeOS (long ids) type 6 with [ms] at [10].
+ * Override: time bonus. Android type 10 with [[seconds, 0]] at [13], ChromeOS type 6 with [ms] at [10].
  *
  * @param deviceId - device id
  * @param minutes - bonus in minutes
+ * @param shape - wire shape, by default from the device id
  */
-export function bonusOverride(deviceId: string, minutes: number): unknown[] {
+export function bonusOverride(
+	deviceId: string,
+	minutes: number,
+	shape: 'chromeos' | 'android' = bonusShape(deviceId),
+): unknown[] {
 	const seconds = Math.round(minutes * 60);
-	if (deviceId.length > 60) {
+	if (shape === 'chromeos') {
 		return [null, null, 6, deviceId, ...nulls(6), [String(seconds * 1000)]];
 	}
 	return [null, null, 10, deviceId, ...nulls(9), [[String(seconds), 0]]];
@@ -142,6 +161,51 @@ export function weeklyDailyLimitUpdate(childId: string, slotId: string, minutes:
  */
 export function weeklyWindowUpdate(childId: string, slotId: string, start: Hm, end: Hm): unknown[] {
 	return timeLimitUpdate(childId, [[null, null, null, [[slotId, start, end]]], null, null, null, []]);
+}
+
+/**
+ * Rewrite, create and delete weekly school time slots in one timeLimit:update (HA
+ * _async_put_weekly_school_time_slots): created rows at [1], rewrites at [3], deleted ids at [5] of the window
+ * block. Without creations and deletions the plain four-element block is sent.
+ *
+ * @param childId - user id of the child
+ * @param updated - [slotId, start, end] to rewrite
+ * @param created - [weekday, start, end, ruleId] to create
+ * @param deleted - slot ids to delete
+ */
+export function weeklySchoolSlotsUpdate(
+	childId: string,
+	updated: [string, Hm, Hm][],
+	created: [number, Hm, Hm, string][] = [],
+	deleted: string[] = [],
+): unknown[] {
+	const updateRows = updated.map(([slotId, start, end]) => [slotId, start, end]);
+	const block =
+		created.length || deleted.length
+			? [
+					null,
+					created.length
+						? created.map(([day, start, end, ruleId]) => [null, day, 2, start, end, null, null, ruleId])
+						: null,
+					null,
+					updateRows.length ? updateRows : null,
+					null,
+					deleted.length ? deleted : null,
+				]
+			: [null, null, null, updateRows];
+	return timeLimitUpdate(childId, [block, null, null, null, []]);
+}
+
+/**
+ * Switch one weekly window slot on (2) or off (1), keeping its hours: `[[slotId, state]]` at [2] of the window
+ * block (HA async_set_school_time_day_enabled).
+ *
+ * @param childId - user id of the child
+ * @param slotId - slot id
+ * @param enable - true = on
+ */
+export function weeklyWindowStateUpdate(childId: string, slotId: string, enable: boolean): unknown[] {
+	return timeLimitUpdate(childId, [[null, null, [[slotId, enable ? 2 : 1]], null, null, null], null, null, null, []]);
 }
 
 /**

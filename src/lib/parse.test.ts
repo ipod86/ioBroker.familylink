@@ -7,6 +7,7 @@ import {
 	parseLocation,
 	parseScreenTime,
 	remainingMinutes,
+	dailyLimitRemaining,
 	appsPerDevice,
 	formatDuration,
 	parseApps,
@@ -63,6 +64,7 @@ describe('parse', () => {
 				{
 					deviceId: 'd1',
 					displayInfo: { friendlyName: 'Tablet', model: 'Pad 2', lastActivityTimeMillis: '1700000000000' },
+					capabilityInfo: { capabilities: ['capabilityRing', 7] },
 				},
 				{ deviceId: 'd2', displayInfo: { model: 'A17' } },
 				{ displayInfo: {} },
@@ -70,8 +72,8 @@ describe('parse', () => {
 			apps: [{ packageName: 'com.a', title: 'App A' }, { packageName: 'com.b' }],
 		};
 		assert.deepEqual(parseDevices(data), [
-			{ id: 'd1', name: 'Tablet', model: 'Pad 2', lastActivity: 1700000000000 },
-			{ id: 'd2', name: 'A17', model: 'A17', lastActivity: 0 },
+			{ id: 'd1', name: 'Tablet', model: 'Pad 2', lastActivity: 1700000000000, capabilities: ['capabilityRing'] },
+			{ id: 'd2', name: 'A17', model: 'A17', lastActivity: 0, capabilities: [] },
 		]);
 		assert.deepEqual(parseAppNames(data), { 'com.a': 'App A' });
 	});
@@ -152,12 +154,21 @@ describe('parse', () => {
 			dailyLimitEnabled: true,
 			dailyLimitMinutes: 120,
 			bonusMinutes: 0,
+			usageDayStart: undefined,
+			usageDayEnd: undefined,
 		});
 		assert.equal(remainingMinutes(result[0]), 90);
+		assert.equal(dailyLimitRemaining(result[0]), 90);
+		// HA: no remaining time while the daily limit is off, a bonus replaces the rest of the limit
+		assert.equal(remainingMinutes({ ...result[0], dailyLimitEnabled: false, bonusMinutes: 20 }), null);
+		assert.equal(remainingMinutes({ ...result[0], bonusMinutes: 20 }), 20);
+		assert.equal(dailyLimitRemaining({ ...result[0], bonusMinutes: 20, usedMinutes: 150 }), 0);
 		assert.equal(result[1].deviceId, 'bonus-device');
 		assert.equal(result[1].locked, false);
 		assert.equal(result[1].bonusMinutes, 20);
-		assert.equal(remainingMinutes(result[1]), 20);
+		assert.ok(result[1].bonusOverrideId);
+		// no daily limit on this device: HA shows no remaining time, the bonus is in bonusMinutes
+		assert.equal(remainingMinutes(result[1]), result[1].dailyLimitEnabled ? 20 : null);
 		assert.equal(result[2].deviceId, 'free-device');
 		assert.equal(result[2].dailyLimitEnabled, undefined);
 		assert.equal(remainingMinutes(result[2]), null);
@@ -183,6 +194,10 @@ describe('parse', () => {
 			address: 'Some street 1',
 			sourceDeviceId: 'dev',
 			battery: 64,
+			batteryState: 1,
+			placeId: '',
+			placeName: '',
+			placeAddress: '',
 		});
 		assert.equal(
 			parseLocation([
@@ -288,6 +303,9 @@ describe('parse', () => {
 					timezone: 'Europe/Berlin',
 					restrictions: ['no_factory_reset', 'no_add_user'],
 					playServices: '26.49.34 (260400-1)',
+					batteryState: 1,
+					lastSync: undefined,
+					lastUsageUpload: undefined,
 				},
 				{
 					id: 'no-details',
@@ -297,6 +315,9 @@ describe('parse', () => {
 					timezone: '',
 					restrictions: [],
 					playServices: '',
+					batteryState: undefined,
+					lastSync: undefined,
+					lastUsageUpload: undefined,
 				},
 			],
 		);
@@ -369,6 +390,8 @@ describe('parse', () => {
 		];
 		assert.deepEqual(parseNotifications(data), [
 			{
+				id: 'b',
+				typeCode: 2,
 				time: 1797591562178,
 				title: 'Kid left School',
 				text: '18 Dec 11:59',
@@ -376,6 +399,8 @@ describe('parse', () => {
 				link: '/member/100/location/map',
 			},
 			{
+				id: 'a',
+				typeCode: 2,
 				time: 1797450080178,
 				title: 'New app installed',
 				text: 'Kid installed Some App',

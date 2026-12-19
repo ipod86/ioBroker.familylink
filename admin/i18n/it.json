@@ -5,6 +5,7 @@
 	"Device": "Dispositivo",
 	"Google account": "account Google",
 	"Google account (e-mail) of a parent": "Account Google (e-mail) di un genitore",
+	"Lock keeps the always allowed apps": "Il blocco mantiene le app sempre consentite",
 	"Name in places": "Nome nei luoghi",
 	"Password": "Password",
 	"Poll interval": "Intervallo di sondaggio",
@@ -13,6 +14,7 @@
 	"Store the raw API answers (debug)": "Memorizza le risposte API non elaborate (debug)",
 	"Wait for confirmation on the phone": "Attendi conferma al telefono",
 	"challengeHelp": "Quanto tempo l'accesso attende una conferma da Google (verifica in due passaggi). 0 = non aspettare.",
+	"lockKeepsAllowedAppsHelp": "Attivo: un dispositivo bloccato apre comunque le app sempre consentite dalla schermata di blocco (come fa l'app Family Link quando l'impostazione della schermata di blocco è attiva). Spento: una serratura lascia solo le chiamate di emergenza.",
 	"loginInfo": "L'adattatore accede con un Chrome invisibile, come il sito Web Family Link. Utilizza l'account di un genitore in Family Link. Se Google chiede conferma, confermala sul tuo telefono; il numero da scegliere è mostrato nello stato info.loginPageText. La password viene archiviata crittografata, i cookie di sessione vengono archiviati crittografati nella directory dei dati dell'istanza.",
 	"placesInfo": "Una riga per bambino (e dispositivo se lo si desidera): la posizione viene inviata ai luoghi con il nome indicato. \"Qualsiasi dispositivo\" invia la posizione qualunque sia il dispositivo del bambino che l'ha fornita; con un dispositivo selezionato, vengono inviate solo le posizioni di quel dispositivo. I bambini e i dispositivi vengono elencati una volta che l'adattatore è in esecuzione e ha effettuato l'accesso.",
 	"rawDataHelp": "Memorizza ogni risposta dell'API Family Link negli stati seguenti non elaborati e la scrive nel registro di debug. Solo a scopo di analisi, le risposte contengono dati personali come posizioni e nomi."

@@ -5,6 +5,7 @@
 	"Device": "Gerät",
 	"Google account": "Google-Konto",
 	"Google account (e-mail) of a parent": "Google-Konto (E-Mail) eines Elternteils",
+	"Lock keeps the always allowed apps": "Sperre lässt die immer erlaubten Apps zu",
 	"Name in places": "Name in places",
 	"Password": "Passwort",
 	"Poll interval": "Abfrageintervall",
@@ -13,6 +14,7 @@
 	"Store the raw API answers (debug)": "Rohantworten der API speichern (Debug)",
 	"Wait for confirmation on the phone": "Auf Bestätigung am Handy warten",
 	"challengeHelp": "Wie lange die Anmeldung auf eine Google-Bestätigung (Bestätigung in zwei Schritten) wartet. 0 = nicht warten.",
+	"lockKeepsAllowedAppsHelp": "Ein: Ein gesperrtes Gerät öffnet weiterhin die immer zugelassenen Apps über den Sperrbildschirm (wie es die Family Link-App tut, wenn die Sperrbildschirmeinstellung aktiviert ist). Aus: Eine Sperre lässt nur Notrufe zu.",
 	"loginInfo": "Der Adapter meldet sich mit einem unsichtbaren Chrome an, wie die Family-Link-Webseite. Verwende das Konto eines Elternteils in Family Link. Fragt Google nach einer Bestätigung, bestätige sie am Handy; die zu wählende Zahl steht im Datenpunkt info.loginPageText. Das Passwort wird verschlüsselt gespeichert, die Sitzungs-Cookies verschlüsselt im Datenverzeichnis der Instanz.",
 	"placesInfo": "Eine Zeile pro Kind (und auf Wunsch pro Gerät): Der Standort geht unter dem angegebenen Namen an places. „Beliebiges Gerät“ sendet den Standort, egal welches Gerät des Kindes ihn geliefert hat; mit gewähltem Gerät werden nur Standorte dieses Geräts gesendet. Kinder und Geräte erscheinen, sobald der Adapter läuft und angemeldet ist.",
 	"rawDataHelp": "Speichert jede Antwort der Family-Link-API in Datenpunkten unter raw und schreibt sie ins Debug-Log. Nur zur Analyse, die Antworten enthalten persönliche Daten wie Standorte und Namen."

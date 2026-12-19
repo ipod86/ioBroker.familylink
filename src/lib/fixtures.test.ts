@@ -39,8 +39,9 @@ const schoolRow = (day: number, key: string, flag: number): unknown[] => [
  * timeLimit answer: bedtime 20:00-07:00 every day, school 08:00-15:00 Mon-Fri, daily limit 120 min, switched off.
  *
  * @param overrides - override rows stored in the answer
+ * @param limitFlag - global daily limit switch (1 = off, 2 = on)
  */
-export function timeLimitAnswer(overrides: unknown[][] = []): unknown {
+export function timeLimitAnswer(overrides: unknown[][] = [], limitFlag = 1): unknown {
 	const windows: unknown[] = [];
 	for (let day = 1; day <= 7; day++) {
 		windows.push(bedtimeRow(day, `CAMQB${day}bedtime`));
@@ -56,7 +57,7 @@ export function timeLimitAnswer(overrides: unknown[][] = []): unknown {
 		[null, '1797712804025'],
 		[
 			[1, windows, '1786957656175', '1786957656175', 1],
-			[[1, [6, 0], limits, '1787081602196', '1787081602196']],
+			[[limitFlag, [6, 0], limits, '1787081602196', '1787081602196']],
 			overrides.length ? overrides : null,
 			null,
 			[1],
