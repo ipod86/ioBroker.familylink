@@ -19,6 +19,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var ids_exports = {};
 __export(ids_exports, {
   IdAllocator: () => IdAllocator,
+  MissingTracker: () => MissingTracker,
   firstName: () => firstName,
   isLegacyChildKey: () => isLegacyChildKey,
   isLegacyDeviceKey: () => isLegacyDeviceKey,
@@ -116,9 +117,48 @@ function isLegacyChildKey(key) {
 function isLegacyDeviceKey(key) {
   return key.startsWith("aannn") && key.length > 30;
 }
+class MissingTracker {
+  misses = /* @__PURE__ */ new Map();
+  /**
+   * Record one answer and return the keys to delete now.
+   *
+   * @param known - keys that have objects
+   * @param seen - keys in Google's answer
+   * @param answerOk - the request succeeded and the answer is not empty
+   * @param polls - consecutive answers a key must be missing in
+   */
+  observe(known, seen, answerOk, polls = 2) {
+    if (!answerOk) {
+      return [];
+    }
+    const present = new Set(seen);
+    const result = [];
+    const knownSet = new Set(known);
+    for (const key of knownSet) {
+      if (present.has(key)) {
+        this.misses.delete(key);
+        continue;
+      }
+      const count = (this.misses.get(key) ?? 0) + 1;
+      if (count >= polls) {
+        this.misses.delete(key);
+        result.push(key);
+      } else {
+        this.misses.set(key, count);
+      }
+    }
+    for (const key of [...this.misses.keys()]) {
+      if (!knownSet.has(key)) {
+        this.misses.delete(key);
+      }
+    }
+    return result;
+  }
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   IdAllocator,
+  MissingTracker,
   firstName,
   isLegacyChildKey,
   isLegacyDeviceKey,

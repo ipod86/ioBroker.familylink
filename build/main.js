@@ -94,6 +94,10 @@ class Familylink extends utils.Adapter {
   statesLists = /* @__PURE__ */ new Map();
   /** last location timestamp sent to places, per child */
   placesSent = /* @__PURE__ */ new Map();
+  /** state ids written in the current poll, to delete states a feature no longer delivers */
+  written = /* @__PURE__ */ new Set();
+  /** objects missing in Google's answers, deleted after two successful polls */
+  trackers = /* @__PURE__ */ new Map();
   /** optional reads Google refused with 403, logged once */
   forbidden = /* @__PURE__ */ new Set();
   /** last logged error, so the same error is not repeated every poll */
@@ -310,7 +314,11 @@ class Familylink extends utils.Adapter {
       if (!this.children.length) {
         this.logOnce("warn", "Family Link lists no supervised child for this account. Is it a parent account?");
       }
+      this.written.clear();
+      const fromGoogle = this.children;
       await this.loadIdMaps();
+      this.children = fromGoogle;
+      await this.deleteVanishedChildren(members);
       for (const child of this.children) {
         await this.updateChild(child);
       }
@@ -345,6 +353,50 @@ class Familylink extends utils.Adapter {
         this.schedulePoll(1e3);
       }
     }
+  }
+  /**
+   * Delete children no longer in the family: only from a successful members answer that lists at least one
+   * child, and only after two such answers in a row without the child.
+   *
+   * @param members - members answer (succeeded, else this is not called)
+   */
+  async deleteVanishedChildren(members) {
+    const known = [...this.childIds.entries()].map(([childId]) => childId);
+    const gone = this.missing("children").observe(
+      known,
+      this.children.map((c) => c.id),
+      members !== null && members !== void 0 && this.children.length > 0
+    );
+    for (const childId of gone) {
+      const key = this.childIds.get(childId);
+      if (!key) {
+        continue;
+      }
+      this.log.info(`Child ${key} is no longer in the family, deleting its states.`);
+      await this.delObjectAsync(`children.${key}`, { recursive: true }).catch(() => void 0);
+      this.forget(`children.${key}`);
+      const rawKey = childId.replace(this.FORBIDDEN_CHARS, "_").replace(/[.\s]/g, "_");
+      await this.delObjectAsync(`raw.${rawKey}`, { recursive: true }).catch(() => void 0);
+      this.forget(`raw.${rawKey}`);
+      this.childIds.remove(childId);
+      this.cache.delete(childId);
+      this.childDevices.delete(childId);
+      this.deviceIds.delete(childId);
+      this.appIds.delete(childId);
+    }
+  }
+  /**
+   * The tracker of one kind of object (children, devices or apps of a child).
+   *
+   * @param scope - kind and child
+   */
+  missing(scope) {
+    let tracker = this.trackers.get(scope);
+    if (!tracker) {
+      tracker = new import_ids.MissingTracker();
+      this.trackers.set(scope, tracker);
+    }
+    return tracker;
   }
   /** Delete children and devices of the old development versions, which used the Google ids as object ids. */
   async deleteLegacyObjects() {
@@ -497,10 +549,14 @@ class Familylink extends utils.Adapter {
       });
     }
     this.childDevices.set(child.id, deviceList);
-    if (devices.length && devicesRaw !== void 0) {
-      const known = /* @__PURE__ */ new Set([...seen, ...details.map((d) => d.id)]);
+    const goneDevices = this.missing(`devices|${child.id}`).observe(
+      [...allocator.entries()].map(([deviceId]) => deviceId),
+      [...seen, ...details.map((d) => d.id)],
+      devices.length > 0 && devicesRaw !== void 0
+    );
+    if (goneDevices.length) {
       for (const [deviceId, dKey] of allocator.entries()) {
-        if (!known.has(deviceId)) {
+        if (goneDevices.includes(deviceId)) {
           this.log.info(`Device ${dKey} of ${child.name} is no longer in Family Link, deleting its states.`);
           await this.delObjectAsync(`${base}.devices.${dKey}`, { recursive: true }).catch(() => void 0);
           this.forget(`${base}.devices.${dKey}`);
@@ -509,9 +565,23 @@ class Familylink extends utils.Adapter {
       }
     }
     await this.updateChildCommands(base, devices.length || deviceList.length);
+    if (devicesRaw !== void 0) {
+      for (const dKey of deviceList.map((d) => allocator.get(d.id)).filter(Boolean)) {
+        await this.pruneStates(`${base}.devices.${dKey}`);
+      }
+    }
     await this.updateToday(base, now, windows, timeLimit, policyToday);
     if (timeLimit && limitWeek) {
       await this.updateSchedule(base, timeLimit, limitWeek);
+      for (const channel of [
+        "today",
+        "schedule",
+        "schedule.dailyLimit",
+        "schedule.bedtime",
+        "schedule.schoolTime"
+      ]) {
+        await this.pruneStates(`${base}.${channel}`);
+      }
     }
     await this.updateSettings(base, timeLimit);
     await this.updateApps(base, child, apps, screen.perApp, now, deviceList);
@@ -852,6 +922,25 @@ class Familylink extends utils.Adapter {
         { name: "Restrictions on the device", type: "string", role: "json", ...RO },
         JSON.stringify(detail.restrictions)
       );
+    }
+  }
+  /**
+   * Delete the states directly below a channel that this poll did not write (a feature Google no longer delivers,
+   * or a state of an older version). Only called after the answers that feed the channel were read.
+   *
+   * @param channel - channel id without namespace
+   */
+  async pruneStates(channel) {
+    const prefix = `${this.namespace}.${channel}.`;
+    const view = await this.getObjectViewAsync("system", "state", { startkey: prefix, endkey: `${prefix}\u9999` });
+    for (const row of view.rows) {
+      const local = row.id.slice(this.namespace.length + 1);
+      if (local.slice(channel.length + 1).includes(".") || this.written.has(local)) {
+        continue;
+      }
+      this.log.debug(`Deleting ${local}: no longer delivered.`);
+      await this.delObjectAsync(local).catch(() => void 0);
+      this.ensured.delete(local);
     }
   }
   /**
@@ -1385,9 +1474,14 @@ class Familylink extends utils.Adapter {
         Math.round((usage[app.packageName] ?? 0) / 60)
       );
     }
-    if (apps.length) {
+    const goneApps = this.missing(`apps|${child.id}`).observe(
+      [...allocator.entries()].map(([pkg]) => pkg),
+      current,
+      apps.length > 0
+    );
+    if (goneApps.length) {
       for (const [pkg, aKey] of allocator.entries()) {
-        if (!current.has(pkg)) {
+        if (goneApps.includes(pkg)) {
           this.log.debug(`App ${pkg} of ${child.name} is gone, deleting its states.`);
           await this.delObjectAsync(`${base}.apps.${aKey}`, { recursive: true }).catch(() => void 0);
           this.forget(`${base}.apps.${aKey}`);
@@ -1587,6 +1681,7 @@ class Familylink extends utils.Adapter {
    * @param value - value to write, undefined = only create the object
    */
   async writeState(id, common, value) {
+    this.written.add(id);
     if (!this.ensured.has(id)) {
       await this.setObjectNotExistsAsync(id, { type: "state", common, native: {} });
       this.ensured.add(id);
