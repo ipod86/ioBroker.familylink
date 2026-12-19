@@ -1,0 +1,304 @@
+{
+	"$schema": "https://raw.githubusercontent.com/ioBroker/web-components/main/schemas/manifest.json",
+	"manifestVersion": 1,
+	"tag": "iob-familylink-child",
+	"name": {
+		"en": "Family Link child",
+		"de": "Family Link Kind"
+	},
+	"description": {
+		"en": "Screen time, devices, apps, bedtime/school time, location and control of a child in Google Family Link",
+		"de": "Bildschirmzeit, Geräte, Apps, Schlafens-/Schulzeit, Standort und Steuerung eines Kindes in Google Family Link"
+	},
+	"icon": "../familylink.png",
+	"module": "familylink-child.js",
+	"size": {
+		"width": 360,
+		"height": 520,
+		"autoHeight": true
+	},
+	"settings": {
+		"type": "tabs",
+		"items": {
+			"general": {
+				"type": "panel",
+				"label": {
+					"en": "General",
+					"de": "Allgemein"
+				},
+				"items": {
+					"mode": {
+						"type": "select",
+						"label": {
+							"en": "Source",
+							"de": "Quelle"
+						},
+						"default": "adapter",
+						"options": [
+							{
+								"value": "adapter",
+								"label": {
+									"en": "Widget from the adapter settings",
+									"de": "Widget aus den Adapter-Einstellungen"
+								}
+							},
+							{
+								"value": "custom",
+								"label": {
+									"en": "Own settings here",
+									"de": "Eigene Einstellungen hier"
+								}
+							}
+						]
+					},
+					"child": {
+						"type": "selectSendTo",
+						"command": "getChildFolders",
+						"label": {
+							"en": "Child",
+							"de": "Kind"
+						},
+						"help": {
+							"en": "The child shown, e.g. familylink.0.children.Name",
+							"de": "Angezeigtes Kind, z. B. familylink.0.children.Name"
+						}
+					},
+					"follow": {
+						"type": "checkbox",
+						"label": {
+							"en": "Use the colors of the visualization",
+							"de": "Farben der Visualisierung übernehmen"
+						},
+						"default": true,
+						"help": {
+							"en": "Text and accent color from the theme, transparent background",
+							"de": "Text- und Akzentfarbe aus dem Theme, Hintergrund durchsichtig"
+						}
+					},
+					"adapterInfo": {
+						"type": "staticText",
+						"text": {
+							"en": "Content and colors come from the tab \"Widget\" in the settings of the adapter instance.",
+							"de": "Inhalt und Farben kommen aus dem Reiter „Widget“ in den Einstellungen der Adapter-Instanz."
+						},
+						"hidden": "data.mode === 'custom'"
+					}
+				}
+			},
+			"content": {
+				"type": "panel",
+				"label": {
+					"en": "Content",
+					"de": "Inhalt"
+				},
+				"items": {
+					"showHeader": {
+						"type": "checkbox",
+						"label": {
+							"en": "Header with name and battery",
+							"de": "Kopf mit Name und Akku"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"showScreenTime": {
+						"type": "checkbox",
+						"label": {
+							"en": "Screen time today",
+							"de": "Bildschirmzeit heute"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"showDevices": {
+						"type": "checkbox",
+						"label": {
+							"en": "Devices with screen time, limit and battery",
+							"de": "Geräte mit Bildschirmzeit, Limit und Akku"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"showTopApps": {
+						"type": "checkbox",
+						"label": {
+							"en": "Most used apps today",
+							"de": "Meistgenutzte Apps heute"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"topAppsCount": {
+						"type": "number",
+						"label": {
+							"en": "Number of apps",
+							"de": "Anzahl Apps"
+						},
+						"min": 1,
+						"max": 20,
+						"default": 5,
+						"hidden": "data.mode !== 'custom' || !data.showTopApps"
+					},
+					"showSchedule": {
+						"type": "checkbox",
+						"label": {
+							"en": "Bedtime and school time today",
+							"de": "Schlafens- und Schulzeit heute"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"showMap": {
+						"type": "checkbox",
+						"label": {
+							"en": "Map with the location",
+							"de": "Karte mit dem Standort"
+						},
+						"default": false,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"mapHeight": {
+						"type": "number",
+						"label": {
+							"en": "Height of the map (px)",
+							"de": "Höhe der Karte (px)"
+						},
+						"min": 80,
+						"max": 600,
+						"default": 180,
+						"hidden": "data.mode !== 'custom' || !data.showMap"
+					},
+					"mapZoom": {
+						"type": "number",
+						"label": {
+							"en": "Zoom of the map",
+							"de": "Zoomstufe der Karte"
+						},
+						"min": 5,
+						"max": 19,
+						"default": 15,
+						"hidden": "data.mode !== 'custom' || !data.showMap"
+					},
+					"showControl": {
+						"type": "checkbox",
+						"label": {
+							"en": "Control: lock and bonus time",
+							"de": "Steuerung: Sperren und Bonuszeit"
+						},
+						"default": false,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"showApps": {
+						"type": "checkbox",
+						"label": {
+							"en": "App management: allow, block, limit",
+							"de": "App-Verwaltung: erlauben, sperren, Limit"
+						},
+						"default": false,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"appsHeight": {
+						"type": "number",
+						"label": {
+							"en": "Height of the app list (px)",
+							"de": "Höhe der App-Liste (px)"
+						},
+						"min": 120,
+						"max": 800,
+						"default": 260,
+						"hidden": "data.mode !== 'custom' || !data.showApps"
+					}
+				}
+			},
+			"look": {
+				"type": "panel",
+				"label": {
+					"en": "Appearance",
+					"de": "Darstellung"
+				},
+				"items": {
+					"fontScale": {
+						"type": "slider",
+						"label": {
+							"en": "Font size (%)",
+							"de": "Schriftgröße (%)"
+						},
+						"min": 70,
+						"max": 150,
+						"step": 5,
+						"default": 100,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"theme": {
+						"type": "select",
+						"label": {
+							"en": "Colors",
+							"de": "Farben"
+						},
+						"default": "dark",
+						"hidden": "data.mode !== 'custom' || data.follow",
+						"options": [
+							{
+								"value": "dark",
+								"label": {
+									"en": "Light text on dark background",
+									"de": "Helle Schrift auf dunklem Hintergrund"
+								}
+							},
+							{
+								"value": "light",
+								"label": {
+									"en": "Dark text on light background",
+									"de": "Dunkle Schrift auf hellem Hintergrund"
+								}
+							},
+							{
+								"value": "custom",
+								"label": {
+									"en": "Own colors",
+									"de": "Eigene Farben"
+								}
+							}
+						]
+					},
+					"bgColor": {
+						"type": "color",
+						"label": {
+							"en": "Background color",
+							"de": "Hintergrundfarbe"
+						},
+						"default": "#1e1e1e",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					},
+					"textColor": {
+						"type": "color",
+						"label": {
+							"en": "Text color",
+							"de": "Textfarbe"
+						},
+						"default": "#ffffff",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					},
+					"accentColor": {
+						"type": "color",
+						"label": {
+							"en": "Accent color",
+							"de": "Akzentfarbe"
+						},
+						"default": "#4caf50",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					},
+					"barColor": {
+						"type": "color",
+						"label": {
+							"en": "Bar color",
+							"de": "Balkenfarbe"
+						},
+						"default": "#2196f3",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					}
+				}
+			}
+		}
+	}
+}

@@ -54,7 +54,12 @@
 			"screen time",
 			"Bildschirmzeit",
 			"children",
-			"location"
+			"location",
+			"vis-2",
+			"aura",
+			"web component",
+			"dashboard",
+			"widget"
 		],
 		"licenseInformation": {
 			"type": "free",
@@ -86,7 +91,10 @@
 				"admin": ">=7.6.20"
 			}
 		],
-		"messagebox": true
+		"messagebox": true,
+		"webComponents": [
+			"webcomponents/familylink-child.json"
+		]
 	},
 	"native": {
 		"googleUsername": "",
@@ -97,7 +105,25 @@
 		"placesInstance": "",
 		"placesMapping": [],
 		"lockKeepsAllowedApps": true,
-		"rawData": false
+		"rawData": false,
+		"widgetShowHeader": true,
+		"widgetShowScreenTime": true,
+		"widgetShowDevices": true,
+		"widgetShowTopApps": true,
+		"widgetTopAppsCount": 5,
+		"widgetShowSchedule": true,
+		"widgetShowMap": false,
+		"widgetMapHeight": 180,
+		"widgetMapZoom": 15,
+		"widgetShowControl": false,
+		"widgetShowApps": false,
+		"widgetAppsHeight": 260,
+		"widgetFontScale": 100,
+		"widgetTheme": "dark",
+		"widgetBgColor": "#1e1e1e",
+		"widgetTextColor": "#ffffff",
+		"widgetAccentColor": "#4caf50",
+		"widgetBarColor": "#2196f3"
 	},
 	"objects": [],
 	"instanceObjects": [
@@ -177,6 +203,27 @@
 			"type": "folder",
 			"common": {
 				"name": "Supervised children"
+			},
+			"native": {}
+		},
+		{
+			"_id": "widget",
+			"type": "channel",
+			"common": {
+				"name": "Web component"
+			},
+			"native": {}
+		},
+		{
+			"_id": "widget.settings",
+			"type": "state",
+			"common": {
+				"role": "json",
+				"name": "Widget settings of the instance (used by the web component)",
+				"type": "string",
+				"read": true,
+				"write": false,
+				"def": "{}"
 			},
 			"native": {}
 		}

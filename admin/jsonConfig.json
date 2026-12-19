@@ -1,194 +1,433 @@
 {
+	"type": "tabs",
 	"i18n": true,
-	"type": "panel",
 	"items": {
-		"_hdrLogin": {
-			"type": "header",
-			"text": "Google account",
-			"size": 3,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 12,
-			"xl": 12
-		},
-		"_loginInfo": {
-			"type": "staticText",
-			"text": "loginInfo",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 12,
-			"xl": 12
-		},
-		"googleUsername": {
-			"type": "text",
-			"label": "Google account (e-mail) of a parent",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"googlePassword": {
-			"type": "password",
-			"label": "Password",
-			"repeat": false,
-			"visible": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"challengeTimeout": {
-			"type": "number",
-			"label": "Wait for confirmation on the phone",
-			"help": "challengeHelp",
-			"unit": "s",
-			"min": 0,
-			"max": 900,
-			"step": 10,
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"_hdrData": {
-			"type": "header",
-			"text": "Data",
-			"size": 3,
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 12,
-			"xl": 12
-		},
-		"pollInterval": {
-			"type": "number",
-			"label": "Poll interval",
-			"unit": "min",
-			"min": 1,
-			"max": 1440,
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"location": {
-			"type": "checkbox",
-			"label": "Read the location of the children",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"placesInstance": {
-			"type": "instance",
-			"adapter": "places",
-			"label": "Send the location to places",
-			"allowDeactivate": true,
-			"hidden": "!data.location",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
-		},
-		"_placesInfo": {
-			"type": "staticText",
-			"text": "placesInfo",
-			"hidden": "!data.location || !data.placesInstance",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 12,
-			"xl": 12
-		},
-		"placesMapping": {
-			"type": "table",
-			"hidden": "!data.location || !data.placesInstance",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 12,
-			"xl": 12,
-			"uniqueColumns": [
-				"child",
-				"device"
-			],
-			"items": [
-				{
+		"_tabMain": {
+			"type": "panel",
+			"label": "Main settings",
+			"items": {
+				"_hdrLogin": {
+					"type": "header",
+					"text": "Google account",
+					"size": 3,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"_loginInfo": {
+					"type": "staticText",
+					"text": "loginInfo",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"googleUsername": {
+					"type": "text",
+					"label": "Google account (e-mail) of a parent",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"googlePassword": {
+					"type": "password",
+					"label": "Password",
+					"repeat": false,
+					"visible": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"challengeTimeout": {
+					"type": "number",
+					"label": "Wait for confirmation on the phone",
+					"help": "challengeHelp",
+					"unit": "s",
+					"min": 0,
+					"max": 900,
+					"step": 10,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"_hdrData": {
+					"type": "header",
+					"text": "Data",
+					"size": 3,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"pollInterval": {
+					"type": "number",
+					"label": "Poll interval",
+					"unit": "min",
+					"min": 1,
+					"max": 1440,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"location": {
 					"type": "checkbox",
-					"attr": "enabled",
-					"title": "Active",
-					"width": "10%",
-					"default": true
+					"label": "Read the location of the children",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
 				},
-				{
-					"type": "selectSendTo",
-					"attr": "child",
-					"title": "Child",
-					"command": "getChildren",
-					"noTranslation": true,
-					"width": "30%",
-					"default": ""
+				"placesInstance": {
+					"type": "instance",
+					"adapter": "places",
+					"label": "Send the location to places",
+					"allowDeactivate": true,
+					"hidden": "!data.location",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
 				},
-				{
-					"type": "selectSendTo",
-					"attr": "device",
-					"title": "Device",
-					"command": "getDevices",
-					"noTranslation": true,
-					"width": "30%",
-					"default": "",
-					"jsonData": "{\"child\": \"${data.child}\"}",
-					"alsoDependsOn": [
-						"child"
+				"_placesInfo": {
+					"type": "staticText",
+					"text": "placesInfo",
+					"hidden": "!data.location || !data.placesInstance",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"placesMapping": {
+					"type": "table",
+					"hidden": "!data.location || !data.placesInstance",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12,
+					"uniqueColumns": [
+						"child",
+						"device"
+					],
+					"items": [
+						{
+							"type": "checkbox",
+							"attr": "enabled",
+							"title": "Active",
+							"width": "10%",
+							"default": true
+						},
+						{
+							"type": "selectSendTo",
+							"attr": "child",
+							"title": "Child",
+							"command": "getChildren",
+							"noTranslation": true,
+							"width": "30%",
+							"default": ""
+						},
+						{
+							"type": "selectSendTo",
+							"attr": "device",
+							"title": "Device",
+							"command": "getDevices",
+							"noTranslation": true,
+							"width": "30%",
+							"default": "",
+							"jsonData": "{\"child\": \"${data.child}\"}",
+							"alsoDependsOn": [
+								"child"
+							]
+						},
+						{
+							"type": "text",
+							"attr": "name",
+							"title": "Name in places",
+							"width": "30%",
+							"default": ""
+						}
 					]
 				},
-				{
-					"type": "text",
-					"attr": "name",
-					"title": "Name in places",
-					"width": "30%",
-					"default": ""
+				"lockKeepsAllowedApps": {
+					"type": "checkbox",
+					"label": "Lock keeps the always allowed apps",
+					"help": "lockKeepsAllowedAppsHelp",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 8,
+					"xl": 8
+				},
+				"rawData": {
+					"type": "checkbox",
+					"label": "Store the raw API answers (debug)",
+					"help": "rawDataHelp",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 8,
+					"xl": 8
 				}
-			]
+			}
 		},
-		"lockKeepsAllowedApps": {
-			"type": "checkbox",
-			"label": "Lock keeps the always allowed apps",
-			"help": "lockKeepsAllowedAppsHelp",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 8,
-			"xl": 8
-		},
-		"rawData": {
-			"type": "checkbox",
-			"label": "Store the raw API answers (debug)",
-			"help": "rawDataHelp",
-			"newLine": true,
-			"xs": 12,
-			"sm": 12,
-			"md": 12,
-			"lg": 8,
-			"xl": 8
+		"_tabWidget": {
+			"type": "panel",
+			"label": "Widget",
+			"items": {
+				"_wInfo": {
+					"type": "staticText",
+					"text": "widgetInfo",
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"_wHdrContent": {
+					"type": "header",
+					"text": "Content",
+					"size": 4
+				},
+				"widgetShowHeader": {
+					"type": "checkbox",
+					"label": "Header with name and battery",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetShowScreenTime": {
+					"type": "checkbox",
+					"label": "Screen time today",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetShowDevices": {
+					"type": "checkbox",
+					"label": "Devices with screen time, limit and battery",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetShowTopApps": {
+					"type": "checkbox",
+					"label": "Most used apps today",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetTopAppsCount": {
+					"type": "number",
+					"label": "Number of apps",
+					"min": 1,
+					"max": 20,
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "!data.widgetShowTopApps"
+				},
+				"widgetShowSchedule": {
+					"type": "checkbox",
+					"label": "Bedtime and school time today",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetShowMap": {
+					"type": "checkbox",
+					"label": "Map with the location",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetMapHeight": {
+					"type": "number",
+					"label": "Height of the map",
+					"min": 80,
+					"max": 600,
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "!data.widgetShowMap",
+					"unit": "px"
+				},
+				"widgetMapZoom": {
+					"type": "number",
+					"label": "Zoom of the map",
+					"min": 5,
+					"max": 19,
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "!data.widgetShowMap"
+				},
+				"widgetShowControl": {
+					"type": "checkbox",
+					"label": "Control: lock and bonus time",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetShowApps": {
+					"type": "checkbox",
+					"label": "App management: allow, block, limit",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetAppsHeight": {
+					"type": "number",
+					"label": "Height of the app list",
+					"min": 120,
+					"max": 800,
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "!data.widgetShowApps",
+					"unit": "px"
+				},
+				"_wHdrLook": {
+					"type": "header",
+					"text": "Appearance",
+					"size": 4
+				},
+				"widgetFontScale": {
+					"type": "slider",
+					"label": "Font size",
+					"min": 70,
+					"max": 150,
+					"step": 5,
+					"unit": "%",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4,
+					"newLine": true
+				},
+				"widgetTheme": {
+					"type": "select",
+					"label": "Colors (when the widget does not use the colors of the visualization)",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4,
+					"options": [
+						{
+							"value": "dark",
+							"label": "Light text on dark background"
+						},
+						{
+							"value": "light",
+							"label": "Dark text on light background"
+						},
+						{
+							"value": "custom",
+							"label": "Own colors"
+						}
+					]
+				},
+				"widgetBgColor": {
+					"type": "color",
+					"label": "Background color",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				},
+				"widgetTextColor": {
+					"type": "color",
+					"label": "Text color",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				},
+				"widgetAccentColor": {
+					"type": "color",
+					"label": "Accent color",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				},
+				"widgetBarColor": {
+					"type": "color",
+					"label": "Bar color",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				}
+			}
 		}
 	}
 }
