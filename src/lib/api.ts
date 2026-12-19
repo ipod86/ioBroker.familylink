@@ -117,6 +117,7 @@ export class FamilyLinkApi {
 		params: [string, string][] = [],
 		body?: unknown,
 		raw?: { endpoint: string; childId: string },
+		plainJson = false,
 	): Promise<unknown> {
 		const url = new URL(`${BASE_URL}/${path}`);
 		for (const [key, value] of params) {
@@ -126,7 +127,8 @@ export class FamilyLinkApi {
 		try {
 			response = await fetch(url, {
 				method,
-				headers: this.headers(),
+				// "application/json" makes Google answer with named fields, "+protobuf" with positional arrays
+				headers: { ...this.headers(), ...(plainJson ? { 'Content-Type': 'application/json' } : {}) },
 				body: body === undefined ? undefined : JSON.stringify(body),
 				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 			});
@@ -159,7 +161,7 @@ export class FamilyLinkApi {
 
 	/** Members of the family (parents and supervised children). */
 	getMembers(): Promise<unknown> {
-		return this.request('GET', 'families/mine/members', [], undefined, { endpoint: 'members', childId: '' });
+		return this.request('GET', 'families/mine/members', [], undefined, { endpoint: 'members', childId: '' }, true);
 	}
 
 	/**
@@ -177,6 +179,7 @@ export class FamilyLinkApi {
 			],
 			undefined,
 			{ endpoint: 'appsAndUsage', childId },
+			true,
 		);
 	}
 
