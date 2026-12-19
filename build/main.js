@@ -103,6 +103,8 @@ class Familylink extends utils.Adapter {
   forbidden = /* @__PURE__ */ new Set();
   /** last logged error, so the same error is not repeated every poll */
   lastError = "";
+  /** network errors in a row, for a quick retry before the normal interval */
+  networkErrors = 0;
   constructor(options = {}) {
     super({
       ...options,
@@ -170,6 +172,14 @@ class Familylink extends utils.Adapter {
     const minutes = Math.min(Math.max(Math.round(Number(this.config.pollInterval) || 5), 1), MAX_INTERVAL_MIN);
     return minutes * 6e4;
   }
+  /** Delay of the next poll: after a network error retry soon (30 s, 60 s, 120 s), then the normal interval. */
+  nextDelayMs() {
+    const interval = this.intervalMs();
+    if (this.networkErrors > 0 && this.networkErrors <= 3) {
+      return Math.min(interval, 3e4 * 2 ** (this.networkErrors - 1));
+    }
+    return interval;
+  }
   schedulePoll(delayMs) {
     if (this.unloading) {
       return;
@@ -179,7 +189,7 @@ class Familylink extends utils.Adapter {
     }
     this.pollTimer = this.setTimeout(() => {
       this.pollTimer = void 0;
-      void this.poll().finally(() => this.schedulePoll(this.intervalMs()));
+      void this.poll().finally(() => this.schedulePoll(this.nextDelayMs()));
     }, delayMs);
   }
   async isSessionWorking(cookies) {
@@ -315,6 +325,7 @@ class Familylink extends utils.Adapter {
       }
       await this.setConnected(true);
       this.lastError = "";
+      this.networkErrors = 0;
       this.children = (0, import_parse.parseChildren)(members);
       this.log.debug(`Supervised children: ${this.children.map((c) => c.name).join(", ") || "none"}`);
       if (!this.children.length) {
@@ -348,6 +359,7 @@ class Familylink extends utils.Adapter {
         this.api.setCookies([]);
       } else if (e instanceof import_api.ApiError && e.status === 0 || (0, import_session.isNetworkError)(e)) {
         await this.setConnected(false);
+        this.networkErrors++;
         this.logOnce("warn", `Google is not reachable: ${e.message}`);
       } else {
         this.logOnce("error", `Polling Family Link failed: ${e.message}`);
