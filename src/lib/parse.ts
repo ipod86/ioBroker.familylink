@@ -631,3 +631,43 @@ export function appsPerDevice(
 	}
 	return result;
 }
+
+/** A notification of the parent account. */
+export interface FamilyNotification {
+	/** Time (ms). */
+	time: number;
+	/** Title, e.g. "New app installed". */
+	title: string;
+	/** Text. */
+	text: string;
+	/** Child the notification is about, empty if none. */
+	childId: string;
+	/** Link in the Family Link web app, e.g. /member/<id>/app/<package>. */
+	link: string;
+}
+
+/**
+ * Notifications from `people/me/notificationElements`: `[meta, [[id, [sec, nanos], [title], [text], childId, ...,
+ * [null, [[link]]]]]]`, newest first.
+ *
+ * @param data - parsed answer
+ */
+export function parseNotifications(data: Json): FamilyNotification[] {
+	const list = at(data, 1);
+	const result: FamilyNotification[] = [];
+	for (const item of Array.isArray(list) ? list : []) {
+		const seconds = numberFrom(at(item, 1, 0));
+		const title = str(at(item, 2, 0)).trim();
+		if (seconds === undefined || !title) {
+			continue;
+		}
+		result.push({
+			time: seconds * 1000 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
+			title,
+			text: str(at(item, 3, 0)).trim(),
+			childId: str(at(item, 4)),
+			link: str(at(item, 7, 1, 0, 0)),
+		});
+	}
+	return result.sort((a, b) => b.time - a.time);
+}
