@@ -105,7 +105,7 @@ class FamilyLinkApi {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
     };
   }
-  async request(method, path, params = [], body, raw) {
+  async request(method, path, params = [], body, raw, plainJson = false) {
     const url = new URL(`${BASE_URL}/${path}`);
     for (const [key, value] of params) {
       url.searchParams.append(key, value);
@@ -114,7 +114,8 @@ class FamilyLinkApi {
     try {
       response = await fetch(url, {
         method,
-        headers: this.headers(),
+        // "application/json" makes Google answer with named fields, "+protobuf" with positional arrays
+        headers: { ...this.headers(), ...plainJson ? { "Content-Type": "application/json" } : {} },
         body: body === void 0 ? void 0 : JSON.stringify(body),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       });
@@ -146,7 +147,7 @@ class FamilyLinkApi {
   }
   /** Members of the family (parents and supervised children). */
   getMembers() {
-    return this.request("GET", "families/mine/members", [], void 0, { endpoint: "members", childId: "" });
+    return this.request("GET", "families/mine/members", [], void 0, { endpoint: "members", childId: "" }, true);
   }
   /**
    * Apps, devices and usage sessions of a child.
@@ -162,7 +163,8 @@ class FamilyLinkApi {
         ["capabilities", "CAPABILITY_SUPERVISION_CAPABILITIES"]
       ],
       void 0,
-      { endpoint: "appsAndUsage", childId }
+      { endpoint: "appsAndUsage", childId },
+      true
     );
   }
   /**

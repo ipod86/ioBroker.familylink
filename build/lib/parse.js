@@ -53,6 +53,17 @@ function numberFrom(value) {
   return void 0;
 }
 function parseChildren(data) {
+  if (Array.isArray(data)) {
+    const list = at(data, 0);
+    const result = [];
+    for (const member of Array.isArray(list) ? list : []) {
+      const id = str(at(member, 0));
+      if (id && at(member, 2) === 4) {
+        result.push({ id, name: str(at(member, 3, 0)) || id });
+      }
+    }
+    return result;
+  }
   const members = isObject(data) && Array.isArray(data.members) ? data.members : [];
   const children = [];
   for (const member of members) {
