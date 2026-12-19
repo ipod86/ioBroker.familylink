@@ -763,23 +763,31 @@ class FamilyLinkChild extends IobWebComponent {
 		if (this._appDevice && !devs.includes(this._appDevice)) {
 			this._appDevice = '';
 		}
-		// all apps of the child: merged from the lists of the devices
+		// all apps of the child: merged from the lists of the devices. A device filter only hides apps
+		// that are not installed on that device; the row still names every device the app is on, because
+		// a change applies to the whole child.
 		const apps = new Map();
 		for (const d of devs) {
-			if (this._appDevice && this._appDevice !== d) {
-				continue;
-			}
 			for (const a of parse(this.dv(d, 'apps'), [])) {
 				if (!a || !a.app) {
 					continue;
 				}
+				const minutes = Number(a.minutesToday) || 0;
 				const prev = apps.get(a.app);
 				if (prev) {
-					prev.minutesToday += Number(a.minutesToday) || 0;
+					prev.minutesAll += minutes;
+					prev.byDevice[d] = minutes;
 					prev.on.push(d);
 				} else {
-					apps.set(a.app, { ...a, minutesToday: Number(a.minutesToday) || 0, on: [d] });
+					apps.set(a.app, { ...a, minutesAll: minutes, byDevice: { [d]: minutes }, on: [d] });
 				}
+			}
+		}
+		for (const [key, a] of apps) {
+			if (this._appDevice && !a.on.includes(this._appDevice)) {
+				apps.delete(key);
+			} else {
+				a.minutesToday = this._appDevice ? a.byDevice[this._appDevice] || 0 : a.minutesAll;
 			}
 		}
 		const q = this._appSearch.trim().toLowerCase();
