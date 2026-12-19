@@ -33,6 +33,15 @@ describe('parse', () => {
 		]);
 		assert.deepEqual(parseChildren(null), []);
 		assert.deepEqual(parseChildren([1, 2]), []);
+		const positional = [
+			[
+				['10', null, 1, ['Parent', null, 'url', 'mail']],
+				['11', null, 4, ['Kid Two', null, 'url', 'mail']],
+			],
+			[null, '1'],
+			'10',
+		];
+		assert.deepEqual(parseChildren(positional), [{ id: '11', name: 'Kid Two' }]);
 	});
 
 	it('reads devices and app names', () => {

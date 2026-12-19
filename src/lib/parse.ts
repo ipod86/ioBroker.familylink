@@ -107,6 +107,19 @@ function numberFrom(value: Json): number | undefined {
  * @param data - parsed JSON answer
  */
 export function parseChildren(data: Json): Child[] {
+	// positional answer ("application/json+protobuf"): [[member...], meta, ownId], member = [id, null, role, [name, ...]]
+	// with role 1 = family manager, 2 = parent, 4 = supervised child
+	if (Array.isArray(data)) {
+		const list = at(data, 0);
+		const result: Child[] = [];
+		for (const member of Array.isArray(list) ? list : []) {
+			const id = str(at(member, 0));
+			if (id && at(member, 2) === 4) {
+				result.push({ id, name: str(at(member, 3, 0)) || id });
+			}
+		}
+		return result;
+	}
 	const members = isObject(data) && Array.isArray(data.members) ? data.members : [];
 	const children: Child[] = [];
 	for (const member of members) {
