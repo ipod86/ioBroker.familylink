@@ -828,11 +828,7 @@ class FamilyLinkChild extends IobWebComponent {
 	_placeMap(cfg) {
 		const slot = this.shadowRoot.getElementById('map');
 		if (!slot) {
-			if (this._map) {
-				this._map.remove();
-				this._map = null;
-				this._mapEl = null;
-			}
+			this._removeMap();
 			return;
 		}
 		const lat = Number(this.cv('location.latitude'));
@@ -843,6 +839,7 @@ class FamilyLinkChild extends IobWebComponent {
 			this._mapEl.style.height = '100%';
 		}
 		slot.appendChild(this._mapEl);
+		const color = this._markerColor();
 		if (!this._map) {
 			this._map = Leaflet.map(this._mapEl, {
 				zoomControl: true,
@@ -858,17 +855,51 @@ class FamilyLinkChild extends IobWebComponent {
 				radius: 9,
 				weight: 3,
 				color: '#fff',
-				fillColor: getComputedStyle(this).getPropertyValue('--fl-accent').trim() || '#4caf50',
+				fillColor: color,
 				fillOpacity: 1,
 			}).addTo(this._map);
 			this._map.setView([lat, lon], cfg.mapZoom);
-			this._mapPos = `${lat},${lon},${cfg.mapZoom}`;
+			// The map may be created while its box has no size yet (first layout, autoHeight, zoom):
+			// Leaflet then sizes the SVG layer of the marker to 0 and the marker stays invisible.
+			// Whenever the box gets a real size, measure again and redraw the view.
+			if (typeof ResizeObserver !== 'undefined') {
+				this._mapRo = new ResizeObserver(() => this._refreshMap());
+				this._mapRo.observe(this._mapEl);
+			}
 		} else if (this._mapPos !== `${lat},${lon},${cfg.mapZoom}`) {
 			this._marker.setLatLng([lat, lon]);
 			this._map.setView([lat, lon], cfg.mapZoom);
-			this._mapPos = `${lat},${lon},${cfg.mapZoom}`;
 		}
-		setTimeout(() => this._map && this._map.invalidateSize(), 0);
+		this._marker.setStyle({ fillColor: color });
+		this._mapPos = `${lat},${lon},${cfg.mapZoom}`;
+		this._mapView = { center: [lat, lon], zoom: cfg.mapZoom };
+		setTimeout(() => this._refreshMap(), 0);
+	}
+
+	/** Re-measures the map and redraws view and marker once its box has a size */
+	_refreshMap() {
+		const map = this._map;
+		const el = this._mapEl;
+		if (!map || !el || !el.isConnected || !el.clientWidth || !el.clientHeight) {
+			return;
+		}
+		const size = `${el.clientWidth}x${el.clientHeight}`;
+		if (size === this._mapSize) {
+			return;
+		}
+		this._mapSize = size;
+		map.invalidateSize({ pan: false });
+		const view = this._mapView;
+		view && map.setView(view.center, view.zoom, { reset: true });
+	}
+
+	/** @returns {string} fill color of the marker: a real color, SVG attributes take no CSS variables */
+	_markerColor() {
+		const cfg = this.cfg;
+		if (cfg.follow) {
+			return (this.theme && this.theme.primary) || '#1976d2';
+		}
+		return cfg.theme === 'custom' ? cfg.accentColor : DEFAULTS.accentColor;
 	}
 
 	/** @param {HTMLElement} wrap the content */
@@ -935,7 +966,8 @@ class FamilyLinkChild extends IobWebComponent {
 		if (need > avail + 1 && avail > 20) {
 			wrap.style.zoom = String(Math.max(0.5, avail / need));
 		}
-		this._map && this._map.invalidateSize();
+		this._mapSize = '';
+		this._refreshMap();
 	}
 
 	connectedCallback() {
@@ -962,11 +994,17 @@ class FamilyLinkChild extends IobWebComponent {
 		this._ro && this._ro.disconnect();
 		clearInterval(this._rediscover);
 		clearTimeout(this._toastTimer);
-		if (this._map) {
-			this._map.remove();
-			this._map = null;
-			this._mapEl = null;
-		}
+		this._removeMap();
+	}
+
+	/** Removes the map and its observer */
+	_removeMap() {
+		this._mapRo && this._mapRo.disconnect();
+		this._mapRo = null;
+		this._map && this._map.remove();
+		this._map = null;
+		this._mapEl = null;
+		this._mapSize = '';
 	}
 }
 
