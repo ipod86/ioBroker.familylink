@@ -49,7 +49,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 ### Web component "Family Link child"
 
-In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org.
+In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
 The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is downloaded on the first start if it is missing.
 
