@@ -18,7 +18,12 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var parse_exports = {};
 __export(parse_exports, {
+  CAP: () => CAP,
+  CAPS_BONUS: () => CAPS_BONUS,
+  CAPS_TIME_LIMIT: () => CAPS_TIME_LIMIT,
   appsPerDevice: () => appsPerDevice,
+  dailyLimitRemaining: () => dailyLimitRemaining,
+  deviceSupports: () => deviceSupports,
   formatDuration: () => formatDuration,
   parseAppNames: () => parseAppNames,
   parseAppliedLimits: () => parseAppliedLimits,
@@ -29,6 +34,7 @@ __export(parse_exports, {
   parseDevices: () => parseDevices,
   parseLocation: () => parseLocation,
   parseNotifications: () => parseNotifications,
+  parsePlayCategories: () => parsePlayCategories,
   parsePlayCategory: () => parsePlayCategory,
   parseScreenTime: () => parseScreenTime,
   parseSettingChoice: () => parseSettingChoice,
@@ -96,7 +102,9 @@ function parseChildren(data) {
       email: str(profile.email),
       birthday: year && month && day ? `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "",
       role: str(member.role),
-      ageBand: str(member.ageBandLabel)
+      ageBand: str(member.ageBandLabel),
+      givenName: str(profile.givenName),
+      familyName: str(profile.familyName)
     });
   }
   return children;
@@ -118,7 +126,8 @@ function parseDevices(data) {
       id,
       name: str(display.friendlyName).trim() || model || id,
       model,
-      lastActivity: numberFrom(display.lastActivityTimeMillis) ?? 0
+      lastActivity: numberFrom(display.lastActivityTimeMillis) ?? 0,
+      capabilities: isObject(entry.capabilityInfo) && Array.isArray(entry.capabilityInfo.capabilities) ? entry.capabilityInfo.capabilities.filter((c) => typeof c === "string") : []
     });
   }
   return devices;
@@ -199,11 +208,16 @@ function parseAppliedLimits(data, now) {
       const ms = numberFrom(at(override, 10, 0));
       bonusSeconds = ms === void 0 ? void 0 : ms / 1e3;
     }
+    if (action === 10 || action === 6) {
+      limits.bonusOverrideId = str(at(override, 0)) || void 0;
+    }
     if (bonusSeconds !== void 0) {
       const created = numberFrom(at(override, 1));
       const left = created === void 0 ? bonusSeconds : bonusSeconds - (now.getTime() - created) / 1e3;
       limits.bonusMinutes = Math.max(0, Math.ceil(left / 60));
     }
+    limits.usageDayStart = numberFrom(row[13]);
+    limits.usageDayEnd = numberFrom(row[9]);
     const usedMs = numberFrom(row[20]);
     if (usedMs !== void 0) {
       limits.usedMinutes = Math.floor(usedMs / 6e4);
@@ -229,13 +243,19 @@ function parseAppliedLimits(data, now) {
   return result;
 }
 function remainingMinutes(limits) {
+  if (!limits.dailyLimitEnabled) {
+    return null;
+  }
   if (limits.bonusMinutes > 0) {
     return limits.bonusMinutes;
   }
-  if (limits.dailyLimitEnabled) {
-    return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
+  return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
+}
+function dailyLimitRemaining(limits) {
+  if (!limits.dailyLimitEnabled) {
+    return null;
   }
-  return null;
+  return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
 }
 function parseLocation(data) {
   const location = at(data, 1, 2);
@@ -251,9 +271,14 @@ function parseLocation(data) {
     timestamp: numberFrom(at(location, 1)) ?? Date.now(),
     address: str(at(location, 5)),
     sourceDeviceId: str(at(location, 6)),
-    battery: numberFrom(at(location, 8, 0))
+    battery: numberFrom(at(location, 8, 0)),
+    batteryState: numberFrom(at(location, 8, 1)),
+    placeId: Array.isArray(at(location, 4)) ? str(at(location, 4, 0)) : "",
+    placeName: Array.isArray(at(location, 4)) ? str(at(location, 4, 1)) : "",
+    placeAddress: Array.isArray(at(location, 4)) ? str(at(location, 4, 2)) : ""
   };
 }
+const MIN_INSTALL_TIME = Date.UTC(2010, 0, 2);
 function parseApps(data) {
   const list = isObject(data) && Array.isArray(data.apps) ? data.apps : [];
   const apps = [];
@@ -275,9 +300,13 @@ function parseApps(data) {
       blocked: setting.hidden === true,
       alwaysAllowed: !!always && str(always.alwaysAllowedState) !== "alwaysAllowedStateDisabled",
       limitMinutes: limit ? limitMinutes ?? 0 : void 0,
-      installTime: numberFrom(app.installTimeMillis) ?? 0,
+      installTime: (numberFrom(app.installTimeMillis) ?? 0) >= MIN_INSTALL_TIME ? numberFrom(app.installTimeMillis) : 0,
       deviceIds: Array.isArray(app.deviceIds) ? app.deviceIds.filter((d) => typeof d === "string") : [],
-      capabilities: Array.isArray(app.supervisionCapabilities) ? app.supervisionCapabilities.filter((c) => typeof c === "string") : []
+      capabilities: Array.isArray(app.supervisionCapabilities) ? app.supervisionCapabilities.filter((c) => typeof c === "string") : [],
+      appSource: str(app.appSource),
+      iconUrl: str(app.iconUrl),
+      hasUsageLimit: !!limit && Object.keys(limit).length > 0,
+      hasAlwaysAllowedInfo: !!always && Object.keys(always).length > 0
     });
   }
   return apps;
@@ -308,7 +337,10 @@ function parseDeviceDetails(data) {
       build: str(at(device, 9, 0, 1)),
       timezone: str(at(device, 11, 0)),
       restrictions,
-      playServices: str(at(device, 9, 2, 0))
+      playServices: str(at(device, 9, 2, 0)),
+      batteryState: numberFrom(at(device, 22, 1)),
+      lastSync: numberFrom(at(device, 11, 10, 0)),
+      lastUsageUpload: numberFrom(at(device, 17, 0))
     });
   }
   return result;
@@ -365,6 +397,16 @@ function parsePlayCategory(data) {
   const subkey = at(settingRows(data, "11")[0], 0, 1);
   return typeof subkey === "string" ? subkey : void 0;
 }
+function parsePlayCategories(data) {
+  const result = [];
+  for (const row of settingRows(data, "11")) {
+    const subkey = at(row, 0, 1);
+    if (typeof subkey === "string" && !result.includes(subkey)) {
+      result.push(subkey);
+    }
+  }
+  return result;
+}
 function formatDuration(minutes) {
   const total = Math.max(0, Math.round(minutes));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
@@ -401,6 +443,8 @@ function parseNotifications(data) {
       continue;
     }
     result.push({
+      id: str(at(item, 0)),
+      typeCode: numberFrom(at(item, 6)),
       time: seconds * 1e3 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
       title,
       text: str(at(item, 3, 0)).trim(),
@@ -410,9 +454,33 @@ function parseNotifications(data) {
   }
   return result.sort((a, b) => b.time - a.time);
 }
+const CAP = {
+  onDemandLock: "capabilityOnDemandLockDevice",
+  ring: "capabilityRing",
+  unlockFor: "capabilityUnlockFor",
+  unlockUntilDeadline: "capabilityTimeLimitUnlockUntilLockDeadline",
+  bedtime: "capabilityBedtime",
+  schoolTime: "capabilitySchoolTimeMode",
+  lockWithDeadline: "capabilityLockWithDeadline",
+  appActivity: "capabilityAppActivity",
+  batteryReporting: "capabilityBatteryReporting"
+};
+const CAPS_TIME_LIMIT = [CAP.bedtime, CAP.lockWithDeadline];
+const CAPS_BONUS = [CAP.unlockFor, CAP.unlockUntilDeadline];
+function deviceSupports(capabilities, ...needed) {
+  if (!capabilities?.length) {
+    return true;
+  }
+  return needed.some((c) => capabilities.includes(c));
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  CAP,
+  CAPS_BONUS,
+  CAPS_TIME_LIMIT,
   appsPerDevice,
+  dailyLimitRemaining,
+  deviceSupports,
   formatDuration,
   parseAppNames,
   parseAppliedLimits,
@@ -423,6 +491,7 @@ function parseNotifications(data) {
   parseDevices,
   parseLocation,
   parseNotifications,
+  parsePlayCategories,
   parsePlayCategory,
   parseScreenTime,
   parseSettingChoice,

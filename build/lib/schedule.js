@@ -27,18 +27,26 @@ __export(schedule_exports, {
   classifyWindow: () => classifyWindow,
   dailyLimitOverrideIds: () => dailyLimitOverrideIds,
   dailyLimitSlotId: () => dailyLimitSlotId,
+  dailyLimitWeek: () => dailyLimitWeek,
+  describeTimeAt: () => describeTimeAt,
+  deviceNextRestriction: () => deviceNextRestriction,
   findOverrides: () => findOverrides,
   formatHm: () => formatHm,
+  gateWindows: () => gateWindows,
   isHm: () => isHm,
   isoWeekday: () => isoWeekday,
   nextRestriction: () => nextRestriction,
   parseHm: () => parseHm,
   parseTimeLimit: () => parseTimeLimit,
   parseTodayWindows: () => parseTodayWindows,
+  ruleOverridesToday: () => ruleOverridesToday,
+  schoolDay: () => schoolDay,
   schoolTimeOverrideIds: () => schoolTimeOverrideIds,
-  slotRuleType: () => slotRuleType
+  slotRuleType: () => slotRuleType,
+  todayPolicyStates: () => todayPolicyStates
 });
 module.exports = __toCommonJS(schedule_exports);
+const DAY_MS = 24 * 60 * 60 * 1e3;
 const BEDTIME_POLICY_ID = "487088e7-38b4-4f18-a5fb-4aab64ba9d2f";
 const SCHOOLTIME_POLICY_ID = "579e5e01-8dfd-42f3-be6b-d77984842202";
 const DAY_CODES = {
@@ -130,6 +138,8 @@ function parseTimeLimit(response) {
   if (!Array.isArray(data)) {
     return info;
   }
+  info.bedtimeEnabled = false;
+  info.schoolTimeEnabled = false;
   for (let index = data.length - 1; index >= 0; index--) {
     const element = data[index];
     if (!Array.isArray(element)) {
@@ -350,6 +360,236 @@ function nextRestriction(now, today, info) {
   }
   return void 0;
 }
+function startOfDay(now) {
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  return midnight.getTime();
+}
+function ruleOverridesToday(response, ruleId, weekday, sinceMs) {
+  const result = [];
+  const data = Array.isArray(response) && response.length > 1 ? response[1] : void 0;
+  if (!Array.isArray(data)) {
+    return result;
+  }
+  for (const element of data) {
+    if (!Array.isArray(element)) {
+      continue;
+    }
+    for (const item of element) {
+      if (!Array.isArray(item) || item.length < 13 || typeof item[0] !== "string" || item[2] !== 9) {
+        continue;
+      }
+      const payload = item[12];
+      if (!Array.isArray(payload) || payload.length < 5) {
+        continue;
+      }
+      const ref = payload[4];
+      if (!Array.isArray(ref) || ref.length < 2 || ref[0] !== weekday || ref[1] !== ruleId) {
+        continue;
+      }
+      const action = payload[0];
+      if (action !== 1 && action !== 2) {
+        continue;
+      }
+      const created = Number(item[1]);
+      const ts = Number.isFinite(created) ? created : -1;
+      if (ts >= sinceMs) {
+        result.push({ id: item[0], created: ts, action });
+      }
+    }
+  }
+  return result;
+}
+function todayPolicyStates(response, info, now) {
+  const result = {
+    bedtimeEnabledToday: info.bedtimeEnabled,
+    schoolTimeEnabledToday: info.schoolTimeEnabled
+  };
+  const weekday = isoWeekday(now);
+  const since = startOfDay(now);
+  const data = Array.isArray(response) && response.length > 1 ? response[1] : void 0;
+  if (Array.isArray(data)) {
+    const todayCodes = /* @__PURE__ */ new Set([DAY_CODES[weekday], bedtimeSlotId(info, weekday)]);
+    let latestTs = -1;
+    let latestAction;
+    for (const element of data) {
+      if (!Array.isArray(element)) {
+        continue;
+      }
+      for (const item of element) {
+        if (!Array.isArray(item) || item.length <= 2 || item[2] !== 9) {
+          continue;
+        }
+        const payload = item.find(
+          (p) => Array.isArray(p) && p.length === 4 && typeof p[3] === "string" && todayCodes.has(p[3])
+        );
+        if (!payload || payload[0] !== 1 && payload[0] !== 2) {
+          continue;
+        }
+        const created = Number(item[1]);
+        const ts = Number.isFinite(created) ? created : -1;
+        if (ts >= since && ts >= latestTs) {
+          latestTs = ts;
+          latestAction = payload[0];
+        }
+      }
+    }
+    if (info.bedtimeRuleId) {
+      for (const o of ruleOverridesToday(response, info.bedtimeRuleId, weekday, since)) {
+        if (o.created >= latestTs) {
+          latestTs = o.created;
+          latestAction = o.action;
+        }
+      }
+    }
+    if (latestAction !== void 0) {
+      result.bedtimeEnabledToday = latestAction === 2;
+    }
+  }
+  if (info.schoolRuleId) {
+    const overrides = ruleOverridesToday(response, info.schoolRuleId, weekday, since);
+    if (overrides.length) {
+      const latest = overrides.reduce((a, b) => b.created > a.created ? b : a);
+      result.schoolTimeEnabledToday = latest.action === 2;
+      result.schoolTimeTodayOverride = latest.action === 2;
+    }
+  }
+  return result;
+}
+function gateWindows(windows, bedtimeToday, schoolTimeToday) {
+  for (const [kind, enabled] of [
+    ["bedtime", bedtimeToday],
+    ["schooltime", schoolTimeToday]
+  ]) {
+    if (enabled === false) {
+      windows[kind] = { enabledToday: false, active: false };
+    }
+  }
+}
+function dailyLimitWeek(response, info, today) {
+  const codeDays = new Map(Object.entries(DAY_CODES).map(([day, code]) => [code, Number(day)]));
+  for (const row of info.dailyLimit) {
+    codeDays.set(row.slotId, row.day);
+  }
+  const overrides = /* @__PURE__ */ new Map();
+  const data = Array.isArray(response) && response.length > 1 ? response[1] : void 0;
+  for (const item of walkLists(data ?? [])) {
+    if (item.length < 5 || item[2] !== 8 || typeof item[3] !== "string" || !item[3]) {
+      continue;
+    }
+    const payload = item.slice(4).reverse().find(
+      (p) => Array.isArray(p) && p.length >= 3 && isInt(p[1]) && typeof p[2] === "string" && codeDays.has(p[2])
+    );
+    if (!payload) {
+      continue;
+    }
+    const day = codeDays.get(payload[2]);
+    const created = Number(item[1]);
+    const createdMs = Number.isFinite(created) ? created : 0;
+    const perDevice = overrides.get(day) ?? /* @__PURE__ */ new Map();
+    overrides.set(day, perDevice);
+    const previous = perDevice.get(item[3]);
+    if (!previous || createdMs >= previous[1]) {
+      perDevice.set(item[3], [payload[1], createdMs]);
+    }
+  }
+  let latest;
+  for (const [day, perDevice] of overrides) {
+    for (const [minutes, created] of perDevice.values()) {
+      if (!latest || created >= latest[2]) {
+        latest = [day, minutes, created];
+      }
+    }
+  }
+  const week = [];
+  for (let day = 1; day <= 7; day++) {
+    const row = info.dailyLimit.find((d) => d.day === day);
+    let override;
+    for (const value of overrides.get(day)?.values() ?? []) {
+      if (!override || value[1] >= override[1]) {
+        override = value;
+      }
+    }
+    const applied = day === today && latest !== void 0 && latest[0] === day && override !== void 0;
+    week.push({
+      day,
+      weeklyMinutes: row?.minutes,
+      overrideMinutes: override?.[0],
+      appliedOverride: applied,
+      effectiveMinutes: applied ? override[0] : row?.minutes,
+      enabled: row?.enabled
+    });
+  }
+  return week;
+}
+function schoolDay(info, day) {
+  const all = info.schoolTime.filter((s) => s.day === day);
+  if (!all.length) {
+    return void 0;
+  }
+  const slots = all.filter((s) => s.enabled).sort((a, b) => a.start[0] - b.start[0] || a.start[1] - b.start[1]);
+  if (!slots.length) {
+    return { enabled: false, windows: [] };
+  }
+  const last = slots.reduce((a, b) => b.end[0] * 60 + b.end[1] > a.end[0] * 60 + a.end[1] ? b : a);
+  return {
+    enabled: true,
+    start: slots[0].start,
+    end: last.end,
+    windows: slots.map((s) => `${formatHm(s.start)}-${formatHm(s.end)}`),
+    firstSlot: slots[0],
+    lastSlot: last
+  };
+}
+function describeTimeAt(target, now) {
+  const date = new Date(target);
+  const dayOf = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS;
+  const days = dayOf(date) - dayOf(now);
+  const clock = formatHm([date.getHours(), date.getMinutes()]);
+  if (days <= 0 || days === 1 && clock === "00:00") {
+    return `at ${clock}`;
+  }
+  if (days === 1) {
+    return `tomorrow ${clock}`;
+  }
+  return `${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][isoWeekday(date) - 1]} ${clock}`;
+}
+function deviceNextRestriction(now, today, info, limit) {
+  const kinds = [
+    ["Bedtime", "bedtime", today.bedtime],
+    ["School time", "school_time", today.schooltime]
+  ];
+  for (const [label, kind, window] of kinds) {
+    if (window.active && window.end) {
+      return { text: `${label} (ends ${describeTimeAt(window.end, now)})`, kind, time: window.end };
+    }
+  }
+  for (const [label, kind, window] of kinds) {
+    if (window.start && window.start > now.getTime()) {
+      return { text: `${label} ${describeTimeAt(window.start, now)}`, kind, time: window.start };
+    }
+  }
+  const remaining = limit.remaining ?? 0;
+  if (limit.dailyLimitEnabled && remaining > 0 && remaining <= 30) {
+    return { text: "Daily limit soon reached", kind: "daily_limit", time: now.getTime() + remaining * 6e4 };
+  }
+  if (info) {
+    const upcoming = nextRestriction(
+      now,
+      { bedtime: { enabledToday: false, active: false }, schooltime: { enabledToday: false, active: false } },
+      info
+    );
+    if (upcoming) {
+      const label = upcoming.kind === "bedtime" ? "Bedtime" : "School time";
+      return {
+        text: `${label} ${describeTimeAt(upcoming.start, now)}`,
+        kind: upcoming.kind === "bedtime" ? "bedtime" : "school_time",
+        time: upcoming.start
+      };
+    }
+  }
+  return { text: "No restrictions", kind: "", time: null };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   BEDTIME_POLICY_ID,
@@ -361,15 +601,22 @@ function nextRestriction(now, today, info) {
   classifyWindow,
   dailyLimitOverrideIds,
   dailyLimitSlotId,
+  dailyLimitWeek,
+  describeTimeAt,
+  deviceNextRestriction,
   findOverrides,
   formatHm,
+  gateWindows,
   isHm,
   isoWeekday,
   nextRestriction,
   parseHm,
   parseTimeLimit,
   parseTodayWindows,
+  ruleOverridesToday,
+  schoolDay,
   schoolTimeOverrideIds,
-  slotRuleType
+  slotRuleType,
+  todayPolicyStates
 });
 //# sourceMappingURL=schedule.js.map

@@ -22,6 +22,8 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 var utils = __toESM(require("@iobroker/adapter-core"));
+var import_promises = require("node:fs/promises");
+var import_node_path = require("node:path");
 var import_actions = require("./lib/actions");
 var import_api = require("./lib/api");
 var import_ids = require("./lib/ids");
@@ -46,6 +48,19 @@ const WEB_FILTER_STATES = {
 };
 const RO = { read: true, write: false };
 const RW = { read: true, write: true };
+const ANY_DEVICE = {
+  en: "Any device",
+  de: "Jedes Ger\xE4t",
+  ru: "\u041B\u044E\u0431\u043E\u0435 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E",
+  pt: "Qualquer dispositivo",
+  nl: "Elk apparaat",
+  fr: "N'importe quel appareil",
+  it: "Qualsiasi dispositivo",
+  es: "Cualquier dispositivo",
+  pl: "Dowolne urz\u0105dzenie",
+  uk: "\u0411\u0443\u0434\u044C-\u044F\u043A\u0438\u0439 \u043F\u0440\u0438\u0441\u0442\u0440\u0456\u0439",
+  "zh-cn": "\u4EFB\u4F55\u8BBE\u5907"
+};
 class Familylink extends utils.Adapter {
   api;
   actions;
@@ -60,6 +75,10 @@ class Familylink extends utils.Adapter {
   loggedIn = false;
   legacyCleaned = false;
   notificationsReadAt = 0;
+  systemLanguage = "en";
+  stored = { paused: {}, siteSync: {} };
+  /** unsupported commands already logged */
+  unsupportedLogged = /* @__PURE__ */ new Set();
   children = [];
   /** per child id: what the last poll found */
   cache = /* @__PURE__ */ new Map();
@@ -75,6 +94,8 @@ class Familylink extends utils.Adapter {
   statesLists = /* @__PURE__ */ new Map();
   /** last location timestamp sent to places, per child */
   placesSent = /* @__PURE__ */ new Map();
+  /** optional reads Google refused with 403, logged once */
+  forbidden = /* @__PURE__ */ new Set();
   /** last logged error, so the same error is not repeated every poll */
   lastError = "";
   constructor(options = {}) {
@@ -95,7 +116,13 @@ class Familylink extends utils.Adapter {
       native: {}
     });
     this.api = new import_api.FamilyLinkApi((endpoint, childId, data) => void this.storeRaw(endpoint, childId, data));
-    this.actions = new import_actions.FamilyLinkActions(this.api);
+    this.actions = new import_actions.FamilyLinkActions(this.api, void 0, (ms) => this.delay(ms), {
+      lockKeepsAllowedApps: this.config.lockKeepsAllowedApps !== false
+    });
+    await this.loadStored();
+    const systemConfig = await this.getForeignObjectAsync("system.config");
+    const language = systemConfig?.common?.language;
+    this.systemLanguage = typeof language === "string" && language in ANY_DEVICE ? language : "en";
     this.session = new import_session.GoogleSession(
       this,
       utils.getAbsoluteInstanceDataDir(this),
@@ -110,6 +137,24 @@ class Familylink extends utils.Adapter {
       await this.delObjectAsync("raw", { recursive: true }).catch(() => void 0);
     }
     this.schedulePoll(Math.floor(Math.random() * 1e4) + 2e3);
+  }
+  storedFile() {
+    return (0, import_node_path.join)(utils.getAbsoluteInstanceDataDir(this), "commands.json");
+  }
+  async loadStored() {
+    try {
+      const data = JSON.parse(await (0, import_promises.readFile)(this.storedFile(), "utf8"));
+      this.stored = { paused: data.paused ?? {}, siteSync: data.siteSync ?? {} };
+    } catch {
+      this.stored = { paused: {}, siteSync: {} };
+    }
+  }
+  async saveStored() {
+    try {
+      await (0, import_promises.writeFile)(this.storedFile(), JSON.stringify(this.stored));
+    } catch (e) {
+      this.log.warn(`Could not save the paused apps and site list sync: ${e.message}`);
+    }
   }
   intervalMs() {
     const minutes = Math.min(Math.max(Math.round(Number(this.config.pollInterval) || 5), 1), MAX_INTERVAL_MIN);
@@ -353,13 +398,20 @@ class Familylink extends utils.Adapter {
       if (e instanceof import_api.SessionExpiredError) {
         throw e;
       }
+      if (e instanceof import_api.ApiError && e.status === 403) {
+        if (!this.forbidden.has(what)) {
+          this.forbidden.add(what);
+          this.log.warn(`Google refuses ${what} (HTTP 403): the account lacks the permission for it.`);
+        }
+        return void 0;
+      }
       this.log.debug(`${what} not available: ${e.message}`);
       return void 0;
     }
   }
   async updateChild(child) {
     const base = this.childBase(child);
-    const cache = this.cache.get(child.id) ?? { child, settingsReadAt: 0 };
+    const cache = this.cache.get(child.id) ?? { child, settingsReadAt: 0, devices: [], limits: [] };
     cache.child = child;
     this.cache.set(child.id, cache);
     await this.ensureObject(base, "device", child.name, { childId: child.id });
@@ -374,6 +426,10 @@ class Familylink extends utils.Adapter {
     const applied = (0, import_parse.parseAppliedLimits)(limitsRaw, now);
     const timeLimitRaw = await this.optional("timeLimit", () => this.api.getTimeLimit(child.id));
     const timeLimit = timeLimitRaw === void 0 ? void 0 : (0, import_schedule.parseTimeLimit)(timeLimitRaw);
+    const policyToday = timeLimit ? (0, import_schedule.todayPolicyStates)(timeLimitRaw, timeLimit, now) : {};
+    const limitWeek = timeLimit ? (0, import_schedule.dailyLimitWeek)(timeLimitRaw, timeLimit, (0, import_schedule.isoWeekday)(now)) : void 0;
+    cache.devices = devices;
+    cache.limits = applied;
     const devicesRaw = await this.optional("devices", () => this.api.getDevices(child.id));
     const details = devicesRaw === void 0 ? [] : (0, import_parse.parseDeviceDetails)(devicesRaw);
     const total = Math.round(screen.total / 60);
@@ -418,19 +474,27 @@ class Familylink extends utils.Adapter {
       const row = appliedRows.find(
         (r) => Array.isArray(r) && (r[25] === deviceId || Array.isArray(r[0]) && r[0][3] === deviceId)
       );
+      const deviceWindows = row ? (0, import_schedule.parseTodayWindows)(row, now, timeLimit) : {
+        bedtime: { enabledToday: false, active: false },
+        schooltime: { enabledToday: false, active: false }
+      };
+      (0, import_schedule.gateWindows)(deviceWindows, policyToday.bedtimeEnabledToday, policyToday.schoolTimeEnabledToday);
       if (row) {
-        windows.push((0, import_schedule.parseTodayWindows)(row, now, timeLimit));
+        windows.push(deviceWindows);
       }
-      await this.updateDevice(
-        `${base}.devices.${dKey}`,
+      await this.updateDevice(`${base}.devices.${dKey}`, {
+        childId: child.id,
         deviceId,
         name,
         device,
-        applied.find((a) => a.deviceId === deviceId),
-        details.find((d) => d.id === deviceId),
-        Math.round((screen.perDevice[deviceId] ?? 0) / 60),
-        appsByDevice.get(deviceId) ?? []
-      );
+        limit: applied.find((a) => a.deviceId === deviceId),
+        detail: details.find((d) => d.id === deviceId),
+        screenMinutes: Math.round((screen.perDevice[deviceId] ?? 0) / 60),
+        deviceApps: appsByDevice.get(deviceId) ?? [],
+        windows: deviceWindows,
+        timeLimit,
+        now
+      });
     }
     this.childDevices.set(child.id, deviceList);
     if (devices.length && devicesRaw !== void 0) {
@@ -444,9 +508,10 @@ class Familylink extends utils.Adapter {
         }
       }
     }
-    await this.updateToday(base, now, windows, timeLimit);
-    if (timeLimit) {
-      await this.updateSchedule(base, timeLimit);
+    await this.updateChildCommands(base, devices.length || deviceList.length);
+    await this.updateToday(base, now, windows, timeLimit, policyToday);
+    if (timeLimit && limitWeek) {
+      await this.updateSchedule(base, timeLimit, limitWeek);
     }
     await this.updateSettings(base, timeLimit);
     await this.updateApps(base, child, apps, screen.perApp, now, deviceList);
@@ -455,8 +520,59 @@ class Familylink extends utils.Adapter {
       await this.updateRareSettings(base, cache);
     }
     if (this.config.location) {
-      await this.updateLocation(child, false);
+      await this.optional("location", () => this.updateLocation(child, false));
     }
+  }
+  async updateChildCommands(base, deviceCount) {
+    await this.writeState(
+      `${base}.deviceCount`,
+      { name: "Number of devices", type: "number", role: "value", ...RO },
+      deviceCount
+    );
+    await this.writeState(
+      `${base}.dailyLimitToday`,
+      {
+        name: "Daily limit today on all devices (write minutes)",
+        type: "number",
+        role: "level",
+        unit: "min",
+        min: 0,
+        max: 1440,
+        ...RW
+      },
+      void 0
+    );
+    await this.writeState(
+      `${base}.blockDeviceForSchool`,
+      {
+        name: "Block all apps except phone, messages, maps ...",
+        type: "boolean",
+        role: "button",
+        read: false,
+        write: true
+      },
+      void 0
+    );
+    await this.writeState(
+      `${base}.unblockAllApps`,
+      { name: "Unblock all apps", type: "boolean", role: "button", read: false, write: true },
+      void 0
+    );
+    await this.writeState(
+      `${base}.pauseApps`,
+      { name: "Pause apps (package names, comma separated)", type: "string", role: "text", ...RW },
+      void 0
+    );
+    await this.writeState(
+      `${base}.resumeApps`,
+      {
+        name: "Resume paused apps (package names, comma separated, empty = all)",
+        type: "string",
+        role: "text",
+        ...RW
+      },
+      void 0
+    );
   }
   async updateChildInfo(base, child) {
     await this.writeState(`${base}.name`, { name: "Name", type: "string", role: "text", ...RO }, child.name);
@@ -476,8 +592,26 @@ class Familylink extends utils.Adapter {
       { name: "Role in the family", type: "string", role: "text", ...RO },
       child.role ?? ""
     );
+    await this.writeState(
+      `${base}.ageBand`,
+      { name: "Age band", type: "string", role: "text", ...RO },
+      child.ageBand ?? ""
+    );
+    await this.writeState(
+      `${base}.givenName`,
+      { name: "Given name", type: "string", role: "text", ...RO },
+      child.givenName ?? ""
+    );
+    await this.writeState(
+      `${base}.familyName`,
+      { name: "Family name", type: "string", role: "text", ...RO },
+      child.familyName ?? ""
+    );
   }
-  async updateDevice(dBase, deviceId, name, device, limit, detail, screenMinutes, deviceApps) {
+  async updateDevice(dBase, d) {
+    const { deviceId, name, device, limit, detail } = d;
+    const caps = device?.capabilities ?? [];
+    const timeLimits = (0, import_parse.deviceSupports)(caps, ...import_parse.CAPS_TIME_LIMIT);
     await this.ensureObject(dBase, "channel", name, { deviceId });
     await this.writeState(`${dBase}.name`, { name: "Device name", type: "string", role: "info.name", ...RO }, name);
     await this.writeState(
@@ -496,9 +630,14 @@ class Familylink extends utils.Adapter {
       device?.lastActivity || null
     );
     await this.writeState(
+      `${dBase}.capabilities`,
+      { name: "What the device supports", type: "string", role: "json", ...RO },
+      JSON.stringify(caps)
+    );
+    await this.writeState(
       `${dBase}.screenTimeToday`,
       { name: "Screen time today", type: "number", role: "value", unit: "min", ...RO },
-      screenMinutes
+      d.screenMinutes
     );
     await this.writeState(
       `${dBase}.usedToday`,
@@ -512,62 +651,150 @@ class Familylink extends utils.Adapter {
       limit?.usedMinutes ?? null
     );
     await this.writeState(
-      `${dBase}.dailyLimitEnabled`,
-      { name: "Daily limit active today", type: "boolean", role: "indicator", ...RO },
-      limit?.dailyLimitEnabled ?? false
+      `${dBase}.usageDayStart`,
+      { name: "Start of the usage day", type: "number", role: "value.time", ...RO },
+      limit?.usageDayStart ?? null
     );
     await this.writeState(
-      `${dBase}.dailyLimit`,
-      {
-        name: "Daily limit today (write minutes to change today on this device)",
-        type: "number",
-        role: "level",
-        unit: "min",
-        min: 0,
-        max: 1440,
-        ...RW
-      },
-      limit?.dailyLimitMinutes ?? 0
+      `${dBase}.usageDayEnd`,
+      { name: "End of the usage day", type: "number", role: "value.time", ...RO },
+      limit?.usageDayEnd ?? null
+    );
+    await this.writeState(
+      `${dBase}.dailyLimitEnabled`,
+      { name: "Daily limit active today (empty = unknown)", type: "boolean", role: "indicator", ...RO },
+      limit?.dailyLimitEnabled ?? null
     );
     const remaining = limit ? (0, import_parse.remainingMinutes)(limit) : null;
-    await this.writeState(
-      `${dBase}.remaining`,
-      { name: "Time left today (empty = no limit)", type: "number", role: "value", unit: "min", ...RO },
-      remaining
-    );
-    await this.writeState(
-      `${dBase}.dailyLimitReached`,
-      { name: "Daily limit reached", type: "boolean", role: "indicator", ...RO },
-      remaining !== null && remaining <= 0
-    );
-    await this.writeState(
-      `${dBase}.bonusRemaining`,
-      { name: "Time bonus left", type: "number", role: "value", unit: "min", ...RO },
-      limit?.bonusMinutes ?? 0
-    );
-    await this.writeState(
-      `${dBase}.locked`,
-      { name: "Device locked (write true to lock, false to unlock)", type: "boolean", role: "switch", ...RW },
-      limit?.locked ?? false
-    );
-    await this.writeState(
-      `${dBase}.addBonus`,
-      {
-        name: "Grant time bonus (minutes, replaces the rest of today)",
-        type: "number",
-        role: "level",
-        unit: "min",
-        min: 0,
-        max: 1440,
-        def: 0,
-        ...RW
-      },
-      void 0
-    );
+    const limitLeft = limit ? (0, import_parse.dailyLimitRemaining)(limit) : null;
+    if (timeLimits) {
+      await this.writeState(
+        `${dBase}.dailyLimit`,
+        {
+          name: "Daily limit today (write minutes to change today on this device)",
+          type: "number",
+          role: "level",
+          unit: "min",
+          min: 0,
+          max: 1440,
+          ...RW
+        },
+        limit?.dailyLimitEnabled === void 0 ? null : limit.dailyLimitMinutes
+      );
+      await this.writeState(
+        `${dBase}.remaining`,
+        {
+          name: "Time left today (bonus included, empty = daily limit off)",
+          type: "number",
+          role: "value",
+          unit: "min",
+          ...RO
+        },
+        remaining
+      );
+      await this.writeState(
+        `${dBase}.dailyLimitReached`,
+        { name: "Daily limit reached (bonus not counted)", type: "boolean", role: "indicator", ...RO },
+        limitLeft !== null && limitLeft <= 0
+      );
+      const next = (0, import_schedule.deviceNextRestriction)(d.now, d.windows, d.timeLimit, {
+        dailyLimitEnabled: limit?.dailyLimitEnabled,
+        remaining
+      });
+      await this.writeState(
+        `${dBase}.nextRestriction`,
+        { name: "Next restriction", type: "string", role: "text", ...RO },
+        next.text
+      );
+      await this.writeState(
+        `${dBase}.nextRestrictionType`,
+        {
+          name: "Type of the next restriction",
+          type: "string",
+          role: "text",
+          states: { "": "none", bedtime: "bedtime", school_time: "school time", daily_limit: "daily limit" },
+          ...RO
+        },
+        next.kind
+      );
+      await this.writeState(
+        `${dBase}.nextRestrictionTime`,
+        { name: "When the next restriction starts or ends", type: "number", role: "value.time", ...RO },
+        next.time
+      );
+      for (const [kind, prefix, label] of [
+        ["bedtime", "bedtime", "Bedtime"],
+        ["schooltime", "schoolTime", "School time"]
+      ]) {
+        await this.writeState(
+          `${dBase}.${prefix}Active`,
+          { name: `${label} running now`, type: "boolean", role: "indicator", ...RO },
+          d.windows[kind].active
+        );
+      }
+    } else {
+      await this.removeStates(dBase, [
+        "dailyLimit",
+        "remaining",
+        "dailyLimitReached",
+        "nextRestriction",
+        "nextRestrictionType",
+        "nextRestrictionTime",
+        "bedtimeActive",
+        "schoolTimeActive"
+      ]);
+    }
+    const bonus = (0, import_parse.deviceSupports)(caps, ...import_parse.CAPS_BONUS);
+    if (bonus) {
+      await this.writeState(
+        `${dBase}.bonusRemaining`,
+        { name: "Time bonus left", type: "number", role: "value", unit: "min", ...RO },
+        limit?.bonusMinutes ?? 0
+      );
+      await this.writeState(
+        `${dBase}.addBonus`,
+        {
+          name: "Grant time bonus (minutes, replaces the rest of today)",
+          type: "number",
+          role: "level",
+          unit: "min",
+          min: 0,
+          max: 1440,
+          def: 0,
+          ...RW
+        },
+        void 0
+      );
+      await this.writeState(
+        `${dBase}.cancelBonus`,
+        { name: "Cancel the time bonuses of today", type: "boolean", role: "button", read: false, write: true },
+        void 0
+      );
+    } else {
+      await this.removeStates(dBase, ["bonusRemaining", "addBonus", "cancelBonus"]);
+    }
+    if ((0, import_parse.deviceSupports)(caps, import_parse.CAP.onDemandLock)) {
+      await this.writeState(
+        `${dBase}.locked`,
+        { name: "Device locked (write true to lock, false to unlock)", type: "boolean", role: "switch", ...RW },
+        limit?.locked ?? false
+      );
+    } else {
+      await this.removeStates(dBase, ["locked"]);
+    }
+    if ((0, import_parse.deviceSupports)(caps, import_parse.CAP.ring)) {
+      await this.writeState(
+        `${dBase}.ring`,
+        { name: "Let the device ring", type: "boolean", role: "button", read: false, write: true },
+        void 0
+      );
+    } else {
+      await this.removeStates(dBase, ["ring"]);
+    }
     await this.writeState(
       `${dBase}.appCount`,
       { name: "Number of apps on the device", type: "number", role: "value", ...RO },
-      deviceApps.length
+      d.deviceApps.length
     );
     await this.writeState(
       `${dBase}.apps`,
@@ -577,23 +804,28 @@ class Familylink extends utils.Adapter {
         role: "json",
         ...RO
       },
-      JSON.stringify(deviceApps)
-    );
-    await this.writeState(
-      `${dBase}.cancelBonus`,
-      { name: "Cancel the time bonuses of today", type: "boolean", role: "button", read: false, write: true },
-      void 0
-    );
-    await this.writeState(
-      `${dBase}.ring`,
-      { name: "Let the device ring", type: "boolean", role: "button", read: false, write: true },
-      void 0
+      JSON.stringify(d.deviceApps)
     );
     if (detail) {
       await this.writeState(
         `${dBase}.battery`,
         { name: "Battery", type: "number", role: "value.battery", unit: "%", ...RO },
         detail.battery ?? null
+      );
+      await this.writeState(
+        `${dBase}.batteryState`,
+        { name: "Battery state code (raw, meaning not confirmed)", type: "number", role: "value", ...RO },
+        detail.batteryState ?? null
+      );
+      await this.writeState(
+        `${dBase}.lastSync`,
+        { name: "Last sync with Google", type: "number", role: "value.time", ...RO },
+        detail.lastSync ?? null
+      );
+      await this.writeState(
+        `${dBase}.lastUsageUpload`,
+        { name: "Last upload of the app usage", type: "number", role: "value.time", ...RO },
+        detail.lastUsageUpload ?? null
       );
       await this.writeState(
         `${dBase}.androidVersion`,
@@ -622,10 +854,35 @@ class Familylink extends utils.Adapter {
       );
     }
   }
-  async updateToday(base, now, windows, timeLimit) {
+  /**
+   * Delete states a device does not support (once, they may exist from an older version).
+   *
+   * @param dBase - device channel
+   * @param names - state names
+   */
+  async removeStates(dBase, names) {
+    for (const name of names) {
+      const id = `${dBase}.${name}`;
+      if (this.ensured.has(`${id}#removed`)) {
+        continue;
+      }
+      this.ensured.add(`${id}#removed`);
+      this.ensured.delete(id);
+      await this.delObjectAsync(id).catch(() => void 0);
+    }
+  }
+  async updateToday(base, now, windows, timeLimit, policy) {
     const tBase = `${base}.today`;
     await this.ensureObject(tBase, "channel", "Today");
     const pick = (kind) => windows.map((w) => w[kind]).find((w) => w.active) ?? windows.map((w) => w[kind]).find((w) => w.start !== void 0) ?? { enabledToday: false, active: false };
+    const scheduled = {
+      bedtime: windows.some((w) => w.bedtime.enabledToday),
+      schooltime: windows.some((w) => w.schooltime.enabledToday)
+    };
+    const enabledToday = {
+      bedtime: policy.bedtimeEnabledToday ?? scheduled.bedtime,
+      schooltime: policy.schoolTimeEnabledToday ?? scheduled.schooltime
+    };
     for (const [kind, prefix, label] of [
       ["bedtime", "bedtime", "Bedtime"],
       ["schooltime", "schoolTime", "School time"]
@@ -633,8 +890,13 @@ class Familylink extends utils.Adapter {
       const window = pick(kind);
       await this.writeState(
         `${tBase}.${prefix}EnabledToday`,
-        { name: `${label} applies today`, type: "boolean", role: "indicator", ...RO },
-        windows.some((w) => w[kind].enabledToday)
+        {
+          name: `${label} applies today (overrides of today included)`,
+          type: "boolean",
+          role: "indicator",
+          ...RO
+        },
+        enabledToday[kind]
       );
       await this.writeState(
         `${tBase}.${prefix}Active`,
@@ -652,6 +914,36 @@ class Familylink extends utils.Adapter {
         window.end ?? null
       );
     }
+    await this.writeState(
+      `${tBase}.schoolTimeScheduledToday`,
+      {
+        name: "School time window scheduled today (overrides ignored)",
+        type: "boolean",
+        role: "indicator",
+        ...RO
+      },
+      scheduled.schooltime
+    );
+    await this.writeState(
+      `${tBase}.schoolTimeTodayOverride`,
+      {
+        name: "School time switched for today only (empty = no override today)",
+        type: "boolean",
+        role: "indicator",
+        ...RO
+      },
+      policy.schoolTimeTodayOverride ?? null
+    );
+    await this.writeState(
+      `${tBase}.setBedtime`,
+      { name: "Bedtime for today only (write HH:MM-HH:MM)", type: "string", role: "text", ...RW },
+      void 0
+    );
+    await this.writeState(
+      `${tBase}.setSchoolTime`,
+      { name: "School time for today only (write HH:MM-HH:MM)", type: "string", role: "text", ...RW },
+      void 0
+    );
     const next = timeLimit ? (0, import_schedule.nextRestriction)(now, { bedtime: pick("bedtime"), schooltime: pick("schooltime") }, timeLimit) : void 0;
     let text = "none";
     if (next) {
@@ -679,24 +971,37 @@ class Familylink extends utils.Adapter {
       next?.end ?? null
     );
   }
-  async updateSchedule(base, info) {
+  async updateSchedule(base, info, week) {
     const sBase = `${base}.schedule`;
     await this.ensureObject(sBase, "channel", "Weekly schedule");
-    const slots = (list, day) => list.filter((s) => s.day === day).map((s) => ({ start: (0, import_schedule.formatHm)(s.start), end: (0, import_schedule.formatHm)(s.end), enabled: s.enabled }));
-    const week = import_schedule.DAY_NAMES.slice(1).map((dayName, index) => {
-      const limit = info.dailyLimit.find((d) => d.day === index + 1);
+    const limitOff = info.dailyLimitEnabled === false;
+    const json = import_schedule.DAY_NAMES.slice(1).map((dayName, index) => {
+      const day = index + 1;
+      const quota = week.find((w) => w.day === day);
+      const school = (0, import_schedule.schoolDay)(info, day);
+      const bedtime = info.bedtime.find((s) => s.day === day);
       return {
         day: dayName,
-        dailyLimitMinutes: limit?.minutes ?? null,
-        dailyLimitEnabled: limit?.enabled ?? false,
-        bedtime: slots(info.bedtime, index + 1),
-        schoolTime: slots(info.schoolTime, index + 1)
+        dailyLimitMinutes: quota?.effectiveMinutes ?? null,
+        dailyLimitWeeklyMinutes: quota?.weeklyMinutes ?? null,
+        dailyLimitOverrideMinutes: quota?.overrideMinutes ?? null,
+        dailyLimitOverrideApplied: quota?.appliedOverride ?? false,
+        dailyLimitEnabled: limitOff ? false : quota?.enabled ?? null,
+        bedtime: bedtime ? { start: (0, import_schedule.formatHm)(bedtime.start), end: (0, import_schedule.formatHm)(bedtime.end), enabled: bedtime.enabled } : null,
+        bedtimeEnabled: info.bedtimeEnabled === false ? false : bedtime?.enabled ?? null,
+        schoolTime: school ? {
+          start: school.start ? (0, import_schedule.formatHm)(school.start) : null,
+          end: school.end ? (0, import_schedule.formatHm)(school.end) : null,
+          enabled: school.enabled,
+          windows: school.windows
+        } : null,
+        schoolTimeEnabled: info.schoolTimeEnabled === false ? false : school?.enabled ?? null
       };
     });
     await this.writeState(
       `${sBase}.json`,
       { name: "Weekly schedule", type: "string", role: "json", ...RO },
-      JSON.stringify(week)
+      JSON.stringify(json)
     );
     await this.ensureObject(`${sBase}.dailyLimit`, "channel", "Daily limit per weekday");
     await this.ensureObject(`${sBase}.bedtime`, "channel", "Bedtime per weekday");
@@ -704,32 +1009,77 @@ class Familylink extends utils.Adapter {
     for (let day = 1; day <= 7; day++) {
       const dayName = import_schedule.DAY_NAMES[day];
       const label = dayName[0].toUpperCase() + dayName.slice(1);
+      const entry = json[day - 1];
       await this.writeState(
         `${sBase}.dailyLimit.${dayName}`,
-        { name: `Daily limit ${label}`, type: "number", role: "level", unit: "min", min: 0, max: 1440, ...RW },
-        info.dailyLimit.find((d) => d.day === day)?.minutes ?? null
+        {
+          name: `Daily limit ${label} (quota in force; today also on the devices)`,
+          type: "number",
+          role: "level",
+          unit: "min",
+          min: 0,
+          max: 1440,
+          ...RW
+        },
+        entry.dailyLimitMinutes
       );
-      for (const [channel, list, what] of [
-        ["bedtime", info.bedtime, "Bedtime"],
-        ["schoolTime", info.schoolTime, "School time"]
-      ]) {
-        const slot = list.find((s) => s.day === day);
-        await this.writeState(
-          `${sBase}.${channel}.${dayName}Start`,
-          { name: `${what} ${label} start (HH:MM)`, type: "string", role: "text", ...RW },
-          slot ? (0, import_schedule.formatHm)(slot.start) : ""
-        );
-        await this.writeState(
-          `${sBase}.${channel}.${dayName}End`,
-          { name: `${what} ${label} end (HH:MM)`, type: "string", role: "text", ...RW },
-          slot ? (0, import_schedule.formatHm)(slot.end) : ""
-        );
-        await this.writeState(
-          `${sBase}.${channel}.${dayName}Enabled`,
-          { name: `${what} ${label} on`, type: "boolean", role: "indicator", ...RO },
-          slot?.enabled ?? false
-        );
-      }
+      await this.writeState(
+        `${sBase}.dailyLimit.${dayName}Enabled`,
+        { name: `Daily limit ${label} applies`, type: "boolean", role: "indicator", ...RO },
+        entry.dailyLimitEnabled
+      );
+      const bedtime = info.bedtime.find((s) => s.day === day);
+      await this.writeState(
+        `${sBase}.bedtime.${dayName}Start`,
+        { name: `Bedtime ${label} start (HH:MM)`, type: "string", role: "text", ...RW },
+        bedtime ? (0, import_schedule.formatHm)(bedtime.start) : null
+      );
+      await this.writeState(
+        `${sBase}.bedtime.${dayName}End`,
+        { name: `Bedtime ${label} end (HH:MM)`, type: "string", role: "text", ...RW },
+        bedtime ? (0, import_schedule.formatHm)(bedtime.end) : null
+      );
+      await this.writeState(
+        `${sBase}.bedtime.${dayName}Enabled`,
+        {
+          name: `Bedtime ${label} on (write to switch the day)`,
+          type: "boolean",
+          role: "switch.enable",
+          ...RW
+        },
+        bedtime ? bedtime.enabled : null
+      );
+      const school = (0, import_schedule.schoolDay)(info, day);
+      await this.writeState(
+        `${sBase}.schoolTime.${dayName}Start`,
+        { name: `School time ${label} start (HH:MM, first window)`, type: "string", role: "text", ...RW },
+        school?.start ? (0, import_schedule.formatHm)(school.start) : null
+      );
+      await this.writeState(
+        `${sBase}.schoolTime.${dayName}End`,
+        { name: `School time ${label} end (HH:MM, last window)`, type: "string", role: "text", ...RW },
+        school?.end ? (0, import_schedule.formatHm)(school.end) : null
+      );
+      await this.writeState(
+        `${sBase}.schoolTime.${dayName}Enabled`,
+        {
+          name: `School time ${label} on (write to switch the day)`,
+          type: "boolean",
+          role: "switch.enable",
+          ...RW
+        },
+        school ? school.enabled : null
+      );
+      await this.writeState(
+        `${sBase}.schoolTime.${dayName}Windows`,
+        {
+          name: `School time ${label} windows (write HH:MM-HH:MM, two windows comma separated for a break)`,
+          type: "string",
+          role: "text",
+          ...RW
+        },
+        school ? school.windows.join(",") : null
+      );
     }
   }
   async updateSettings(base, info) {
@@ -799,12 +1149,22 @@ class Familylink extends utils.Adapter {
         JSON.stringify(lists.blocked)
       );
       for (const [id, what] of [
-        ["allowSite", "Allow a site (write e.g. example.com)"],
-        ["blockSite", "Block a site (write e.g. example.com)"],
-        ["removeSite", "Remove a site from the lists"]
+        ["allowSite", "Allow sites (write e.g. example.com, several comma separated)"],
+        ["blockSite", "Block sites (write e.g. example.com, several comma separated)"],
+        ["removeSite", "Remove sites from the lists (several comma separated)"],
+        [
+          "syncSiteList",
+          "Keep the blocked list in step with a list (https URL or domains; empty = stop and remove its entries)"
+        ]
       ]) {
         await this.writeState(`${wBase}.${id}`, { name: what, type: "string", role: "text", ...RW }, void 0);
       }
+      const sync = this.stored.siteSync[childId];
+      await this.writeState(
+        `${wBase}.syncedSites`,
+        { name: "Blocked sites added by the site list sync", type: "string", role: "json", ...RO },
+        JSON.stringify(sync?.pushed ?? [])
+      );
     }
     const play = await this.optional(
       "Google Play settings",
@@ -831,6 +1191,27 @@ class Familylink extends utils.Adapter {
       }
       const category = (0, import_parse.parsePlayCategory)(play);
       cache.playCategory = category;
+      for (const other of (0, import_parse.parsePlayCategories)(play).filter((c) => c !== category)) {
+        const key = other.replace(this.FORBIDDEN_CHARS, "_").replace(/[^A-Za-z0-9]+/g, "");
+        const data = await this.optional(
+          `Google Play rating ${other}`,
+          () => this.api.getSettingResources(childId, [["13", other]], "playRating")
+        );
+        const choice = data === void 0 ? void 0 : (0, import_parse.parseSettingChoice)(data, "13");
+        if (choice && key) {
+          await this.writeState(
+            `${pBase}.rating${key}`,
+            { name: `Rating ${other}`, type: "string", role: "text", states: choice.options, ...RO },
+            void 0
+          );
+          await this.setStateChangedAsync(`${pBase}.rating${key}`, choice.value, true);
+          await this.writeState(
+            `${pBase}.rating${key}Label`,
+            { name: `Rating ${other} (label)`, type: "string", role: "text", ...RO },
+            choice.options[choice.value] ?? choice.value
+          );
+        }
+      }
       if (category) {
         const ratingData = await this.optional(
           "Google Play rating",
@@ -876,14 +1257,29 @@ class Familylink extends utils.Adapter {
         blocked: a.blocked,
         alwaysAllowed: a.alwaysAllowed,
         limitMinutes: a.limitMinutes ?? null,
-        installed: a.installTime || null
+        installed: a.installTime || null,
+        source: a.appSource,
+        icon: a.iconUrl
       }))
     );
     const groups = [
       ["count", "all", "apps", apps],
       ["blockedCount", "blocked", "blocked apps", apps.filter((a) => a.blocked)],
       ["alwaysAllowedCount", "alwaysAllowed", "always allowed apps", apps.filter((a) => a.alwaysAllowed)],
-      ["limitedCount", "limited", "apps with an own limit", apps.filter((a) => a.limitMinutes !== void 0)]
+      ["limitedCount", "limited", "apps with an own limit", apps.filter((a) => a.limitMinutes !== void 0)],
+      // HA apps_without_limits: not blocked, no limit and no always allowed setting
+      [
+        "withoutLimitsCount",
+        "withoutLimits",
+        "apps without limits",
+        apps.filter((a) => !a.blocked && !a.hasUsageLimit && !a.hasAlwaysAllowedInfo)
+      ],
+      [
+        "sideloadedCount",
+        "sideloaded",
+        "apps not from Google Play",
+        apps.filter((a) => a.appSource && a.appSource !== "googlePlay")
+      ]
     ];
     for (const [countId, listId, what, list] of groups) {
       await this.writeState(
@@ -898,6 +1294,12 @@ class Familylink extends utils.Adapter {
       );
     }
     const byInstall = apps.filter((a) => a.installTime > 0).sort((a, b) => b.installTime - a.installTime);
+    const paused = this.stored.paused[child.id] ?? {};
+    await this.writeState(
+      `${sBase}.paused`,
+      { name: "Apps paused by the adapter (setting before the pause)", type: "string", role: "json", ...RO },
+      JSON.stringify(paused)
+    );
     await this.writeState(
       `${sBase}.lastInstalled`,
       { name: "Newest app", type: "string", role: "text", ...RO },
@@ -953,6 +1355,31 @@ class Familylink extends utils.Adapter {
         [...new Set(app.deviceIds)].map((id) => deviceList.find((d) => d.id === id)?.name ?? id).sort().join(", ")
       );
       await this.writeState(
+        `${aBase}.source`,
+        { name: "Source (googlePlay, unknownAppSource)", type: "string", role: "text", ...RO },
+        app.appSource
+      );
+      await this.writeState(
+        `${aBase}.sideloaded`,
+        { name: "Not installed from Google Play", type: "boolean", role: "indicator", ...RO },
+        !!app.appSource && app.appSource !== "googlePlay"
+      );
+      await this.writeState(
+        `${aBase}.icon`,
+        { name: "Icon", type: "string", role: "url.icon", ...RO },
+        app.iconUrl
+      );
+      await this.writeState(
+        `${aBase}.installTime`,
+        { name: "Install time (empty = unknown)", type: "number", role: "value.time", ...RO },
+        app.installTime || null
+      );
+      await this.writeState(
+        `${aBase}.paused`,
+        { name: "Paused (1-minute limit; write false to resume)", type: "boolean", role: "switch", ...RW },
+        app.packageName in paused
+      );
+      await this.writeState(
         `${aBase}.usageToday`,
         { name: "Used today", type: "number", role: "value", unit: "min", ...RO },
         Math.round((usage[app.packageName] ?? 0) / 60)
@@ -990,6 +1417,28 @@ class Familylink extends utils.Adapter {
       JSON.stringify(notifications)
     );
     const latest = notifications[0];
+    const previous = await this.getStateAsync("notifications.latestId");
+    await this.writeState(
+      "notifications.latestId",
+      { name: "Id of the latest notification", type: "string", role: "text", ...RO },
+      latest?.id ?? ""
+    );
+    await this.writeState(
+      "notifications.latestType",
+      { name: "Type code of the latest notification", type: "number", role: "value", ...RO },
+      latest?.typeCode ?? null
+    );
+    await this.writeState(
+      "notifications.newNotification",
+      { name: "New notification (written once per new notification)", type: "string", role: "json", ...RO },
+      void 0
+    );
+    if (latest?.id && previous?.val && previous.val !== latest.id) {
+      const known = notifications.findIndex((n) => n.id === previous.val);
+      for (const n of (known < 0 ? [latest] : notifications.slice(0, known)).reverse()) {
+        await this.setStateAsync("notifications.newNotification", JSON.stringify(n), true);
+      }
+    }
     await this.writeState(
       "notifications.latest",
       { name: "Latest notification", type: "string", role: "text", ...RO },
@@ -1055,6 +1504,26 @@ class Familylink extends utils.Adapter {
       `${base}.battery`,
       { name: "Battery of the locating device", type: "number", role: "value.battery", unit: "%", ...RO },
       location.battery ?? null
+    );
+    await this.writeState(
+      `${base}.batteryState`,
+      { name: "Battery state code of the locating device (raw)", type: "number", role: "value", ...RO },
+      location.batteryState ?? null
+    );
+    await this.writeState(
+      `${base}.placeName`,
+      { name: "Saved place (empty = none)", type: "string", role: "text", ...RO },
+      location.placeName
+    );
+    await this.writeState(
+      `${base}.placeId`,
+      { name: "Id of the saved place", type: "string", role: "text", ...RO },
+      location.placeId
+    );
+    await this.writeState(
+      `${base}.placeAddress`,
+      { name: "Address of the saved place", type: "string", role: "text", ...RO },
+      location.placeAddress
     );
     const sourceName = this.childDevices.get(child.id)?.find((d) => d.id === location.sourceDeviceId)?.name;
     await this.writeState(
@@ -1197,13 +1666,44 @@ class Familylink extends utils.Adapter {
       }
       this.schedulePoll(5e3);
     } catch (e) {
-      if (e instanceof import_actions.ActionError) {
+      if (e instanceof UnsupportedError) {
+      } else if (e instanceof import_actions.ActionError) {
         this.log.warn(`${local}: ${e.message}`);
       } else {
         this.log.error(`Command ${local} failed: ${e.message}`);
       }
       this.schedulePoll(2e3);
     }
+  }
+  /**
+   * Refuse a command the device does not support (logged once per device and command).
+   *
+   * @param cache - child cache
+   * @param deviceId - device
+   * @param what - command
+   * @param caps - any of these capabilities
+   */
+  requireCapability(cache, deviceId, what, ...caps) {
+    const device = cache.devices.find((d) => d.id === deviceId);
+    if ((0, import_parse.deviceSupports)(device?.capabilities, ...caps)) {
+      return;
+    }
+    const key = `${deviceId}|${what}`;
+    if (!this.unsupportedLogged.has(key)) {
+      this.unsupportedLogged.add(key);
+      this.log.warn(
+        `${device?.name ?? deviceId} does not support "${what}" (Google lists no ${caps.join(" or ")}).`
+      );
+    }
+    throw new UnsupportedError();
+  }
+  /**
+   * Devices of a child that take time limits (HA devices.time_limit_device_ids).
+   *
+   * @param cache - child cache
+   */
+  timeLimitDevices(cache) {
+    return cache.devices.filter((d) => (0, import_parse.deviceSupports)(d.capabilities, ...import_parse.CAPS_TIME_LIMIT)).map((d) => d.id);
   }
   /**
    * Run a command. Returns the value to confirm with ack, undefined if the state is no command.
@@ -1219,6 +1719,7 @@ class Familylink extends utils.Adapter {
     const last = parts[parts.length - 1];
     const val = state.val;
     const bool = val === true || val === "true" || val === 1 || val === "1";
+    const text = typeof val === "string" ? val : String(val ?? "");
     if (section === "location" && last === "refresh") {
       const child = cache.child;
       await this.updateLocation(child, true);
@@ -1230,39 +1731,97 @@ class Familylink extends utils.Adapter {
       );
       return void 0;
     }
+    if (parts.length === 3) {
+      switch (section) {
+        case "dailyLimitToday": {
+          const minutes = Math.round(Number(val));
+          const how = await this.actions.setTodayDailyLimit(childId, this.timeLimitDevices(cache), minutes);
+          this.log.info(
+            how === "override" ? `Daily limit of today set to ${minutes} min on all devices of ${name}.` : `Daily limit of ${name} is off: only today's weekly quota was set to ${minutes} min.`
+          );
+          return minutes;
+        }
+        case "blockDeviceForSchool": {
+          const result = await this.actions.blockDeviceForSchool(childId);
+          this.log.info(
+            `School mode for ${name}: ${result.blocked} apps blocked, ${result.unblocked} unblocked, ${result.failed.length} failed.`
+          );
+          return val;
+        }
+        case "unblockAllApps": {
+          const result = await this.actions.unblockAllApps(childId);
+          this.log.info(`${result.unblocked} apps of ${name} unblocked, ${result.failed.length} failed.`);
+          return val;
+        }
+        case "pauseApps":
+        case "resumeApps": {
+          const packages = splitList(text);
+          await this.pauseOrResume(childId, name, section === "pauseApps", packages);
+          return text;
+        }
+      }
+      return void 0;
+    }
+    if (section === "today" && parts.length === 4 && (last === "setBedtime" || last === "setSchoolTime")) {
+      const window = parseWindow(text);
+      if (last === "setBedtime") {
+        await this.actions.setBedtimeToday(childId, window[0], window[1]);
+      } else {
+        await this.actions.setSchoolTimeToday(childId, window[0], window[1]);
+      }
+      this.log.info(`${last === "setBedtime" ? "Bedtime" : "School time"} of ${name} for today: ${text}.`);
+      return text;
+    }
     if (section === "devices" && parts.length === 5) {
       const deviceId = await this.nativeId(parts.slice(0, 4).join("."), "deviceId");
       if (!deviceId) {
         throw new import_actions.ActionError("unknown device");
       }
       switch (last) {
-        case "locked":
-          await this.api.setDeviceLock(childId, deviceId, bool);
-          this.log.info(`Device ${parts[3]} of ${name} ${bool ? "locked" : "unlocked"}.`);
+        case "locked": {
+          this.requireCapability(cache, deviceId, "lock", import_parse.CAP.onDemandLock);
+          const bonusId = cache.limits.find((l) => l.deviceId === deviceId)?.bonusOverrideId;
+          await this.actions.setLocked(childId, deviceId, bool, bonusId);
+          this.log.info(
+            `Device ${parts[3]} of ${name} ${bool ? `locked${bonusId ? " (running bonus cancelled)" : ""}` : "unlocked"}.`
+          );
           return bool;
+        }
         case "addBonus": {
+          this.requireCapability(cache, deviceId, "time bonus", ...import_parse.CAPS_BONUS);
           const minutes = Math.round(Number(val));
           if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 1440) {
             await this.setState(parts.join("."), 0, true);
             throw new import_actions.ActionError(`Invalid time bonus "${String(val)}", use 1 to 1440 minutes.`);
           }
-          await this.api.addTimeBonus(childId, deviceId, minutes);
-          this.log.info(`Time bonus of ${minutes} min granted to ${name} on ${parts[3]}.`);
+          const seen = await this.actions.addBonus(childId, deviceId, minutes);
+          if (seen) {
+            this.log.info(`Time bonus of ${minutes} min granted to ${name} on ${parts[3]}.`);
+          } else {
+            this.log.warn(
+              `Google accepted the time bonus for ${parts[3]} of ${name} but does not show it applied.`
+            );
+          }
           return minutes;
         }
         case "cancelBonus": {
+          this.requireCapability(cache, deviceId, "time bonus", ...import_parse.CAPS_BONUS);
           const count = await this.actions.cancelBonus(childId, deviceId);
           this.log.info(`${count} time bonus(es) of ${name} on ${parts[3]} cancelled.`);
           return val;
         }
         case "ring":
+          this.requireCapability(cache, deviceId, "ring", import_parse.CAP.ring);
           await this.actions.ring(childId, deviceId);
           this.log.info(`Device ${parts[3]} of ${name} is ringing.`);
           return val;
         case "dailyLimit": {
+          this.requireCapability(cache, deviceId, "daily limit", ...import_parse.CAPS_TIME_LIMIT);
           const minutes = Math.round(Number(val));
-          await this.actions.setTodayDailyLimit(childId, deviceId, minutes);
-          this.log.info(`Daily limit of today set to ${minutes} min for ${name} on ${parts[3]}.`);
+          const how = await this.actions.setTodayDailyLimit(childId, [deviceId], minutes);
+          this.log.info(
+            how === "override" ? `Daily limit of today set to ${minutes} min for ${name} on ${parts[3]}.` : `Daily limit of ${name} is off: only today's weekly quota was set to ${minutes} min.`
+          );
           return minutes;
         }
       }
@@ -1306,27 +1865,48 @@ class Familylink extends utils.Adapter {
           return void 0;
         }
         const minutes = Math.round(Number(val));
-        await this.actions.setWeeklyDailyLimit(childId, day2, minutes);
+        await this.actions.setWeeklyDailyLimit(childId, day2, minutes, this.timeLimitDevices(cache));
         this.log.info(`Weekly daily limit of ${name} on ${last} set to ${minutes} min.`);
         return minutes;
       }
-      const match = /^([a-z]+)(Start|End)$/.exec(last);
+      const match = /^([a-z]+)(Start|End|Enabled|Windows)$/.exec(last);
       const day = match ? import_schedule.DAY_NAMES.indexOf(match[1]) : -1;
       if (sub !== "bedtime" && sub !== "schoolTime" || !match || day < 1) {
         return void 0;
+      }
+      const what = sub === "bedtime" ? "Bedtime" : "School time";
+      if (match[2] === "Enabled") {
+        if (sub === "bedtime") {
+          await this.actions.setBedtimeDayEnabled(childId, day, bool);
+        } else {
+          await this.actions.setSchoolTimeDayEnabled(childId, day, bool);
+        }
+        this.log.info(`${what} of ${name} on ${match[1]} switched ${bool ? "on" : "off"}.`);
+        return bool;
+      }
+      if (match[2] === "Windows") {
+        if (sub !== "schoolTime") {
+          return void 0;
+        }
+        const windows = splitList(text).map(parseWindow);
+        await this.actions.setSchoolTimeWindows(childId, day, windows);
+        const confirmed = windows.map(([s, e]) => `${(0, import_schedule.formatHm)(s)}-${(0, import_schedule.formatHm)(e)}`).join(",");
+        this.log.info(`School time of ${name} on ${match[1]}: ${confirmed}.`);
+        return confirmed;
       }
       const hm = (0, import_schedule.parseHm)(val);
       if (!hm) {
         throw new import_actions.ActionError(`Invalid time "${String(val)}", use HH:MM`);
       }
-      const [start, end] = match[2] === "Start" ? [hm, void 0] : [void 0, hm];
+      const bound = match[2] === "Start" ? "start" : "end";
       if (sub === "bedtime") {
-        await this.actions.setWeeklyBedtime(childId, day, start, end);
+        await this.actions.setWeeklyBedtime(childId, day, bound, hm);
       } else {
-        await this.actions.setWeeklySchoolTime(childId, day, start, end);
+        await this.actions.setWeeklySchoolTime(childId, day, bound, hm);
       }
-      this.log.info(`${sub === "bedtime" ? "Bedtime" : "School time"} of ${name}: ${last} = ${(0, import_schedule.formatHm)(hm)}.`);
-      return (0, import_schedule.formatHm)(hm);
+      const written = sub === "bedtime" && bound === "start" && hm[0] === 0 && hm[1] === 0 ? [23, 59] : hm;
+      this.log.info(`${what} of ${name}: ${last} = ${(0, import_schedule.formatHm)(written)}.`);
+      return (0, import_schedule.formatHm)(written);
     }
     if (section === "apps" && parts.length === 5) {
       const packageName = await this.nativeId(parts.slice(0, 4).join("."), "packageName");
@@ -1344,6 +1924,9 @@ class Familylink extends utils.Adapter {
             `App ${packageName} of ${name} ${bool ? "always allowed" : "no longer always allowed"}.`
           );
           return bool;
+        case "paused":
+          await this.pauseOrResume(childId, name, bool, [packageName]);
+          return packageName in (this.stored.paused[childId] ?? {});
         case "dailyLimit": {
           const minutes = val === null || val === "" ? -1 : Math.round(Number(val));
           await this.actions.setAppLimit(childId, packageName, minutes);
@@ -1356,31 +1939,106 @@ class Familylink extends utils.Adapter {
       return void 0;
     }
     if (section === "web" && parts.length === 4) {
-      if (last === "filter") {
-        await this.actions.setWebFilter(childId, String(val));
-        this.log.info(`Web filter of ${name} set to ${String(val)}.`);
-        return String(val);
+      switch (last) {
+        case "filter":
+          await this.actions.setWebFilter(childId, text);
+          this.log.info(`Web filter of ${name} set to ${text}.`);
+          return text;
+        case "allowSite":
+        case "blockSite":
+          await this.actions.addSites(childId, last === "allowSite" ? "allow" : "block", splitList(text));
+          this.log.info(`Sites of ${name} ${last === "allowSite" ? "allowed" : "blocked"}: ${text}.`);
+          return text;
+        case "removeSite": {
+          const result = await this.actions.removeSites(childId, splitList(text));
+          this.log.info(
+            `Sites of ${name} removed: ${result.removed.join(", ") || "none"}${result.notListed.length ? `; not listed: ${result.notListed.join(", ")}` : ""}.`
+          );
+          return text;
+        }
+        case "syncSiteList":
+          await this.syncSites(childId, name, text.trim());
+          return text;
       }
-      const actions = {
-        allowSite: "allow",
-        blockSite: "block",
-        removeSite: "remove"
-      };
-      const action = actions[last];
-      if (!action) {
-        return void 0;
-      }
-      const site = typeof val === "string" ? val : String(val ?? "");
-      await this.actions.changeSite(childId, action, site, cache.websites ?? { approved: [], blocked: [] });
-      this.log.info(`Site ${site} of ${name}: ${action}.`);
-      return site;
+      return void 0;
     }
     if (section === "play" && parts.length === 4 && (last === "approval" || last === "appsRating")) {
-      await this.actions.setPlaySetting(childId, last, String(val), cache.playCategory);
-      this.log.info(`Google Play ${last} of ${name} set to ${String(val)}.`);
-      return String(val);
+      await this.actions.setPlaySetting(childId, last, text, cache.playCategory);
+      this.log.info(`Google Play ${last} of ${name} set to ${text}.`);
+      return text;
     }
     return void 0;
+  }
+  /**
+   * Pause or resume apps (HA pause_app / resume_app) and keep the saved settings.
+   *
+   * @param childId - child
+   * @param name - child name for the log
+   * @param pause - pause, else resume
+   * @param packages - package names (resume: empty = all)
+   */
+  async pauseOrResume(childId, name, pause, packages) {
+    const saved = this.stored.paused[childId] ??= {};
+    try {
+      if (pause) {
+        if (!packages.length) {
+          throw new import_actions.ActionError("No app given");
+        }
+        const result = await this.actions.pauseApps(childId, packages, saved);
+        this.log.info(
+          `Apps of ${name} paused: ${result.paused.join(", ") || "none"}${result.skipped.length ? `; blocked, left alone: ${result.skipped.join(", ")}` : ""}.`
+        );
+      } else {
+        const result = await this.actions.resumeApps(childId, packages, saved);
+        this.log.info(
+          `Apps of ${name} resumed: ${result.resumed.join(", ") || "none"}${result.kept.length ? `; changed since the pause, kept: ${result.kept.join(", ")}` : ""}${result.skipped.length ? `; blocked, still paused: ${result.skipped.join(", ")}` : ""}.`
+        );
+      }
+    } finally {
+      if (!Object.keys(saved).length) {
+        delete this.stored.paused[childId];
+      }
+      await this.saveStored();
+    }
+  }
+  /**
+   * Site list sync (HA sync_site_list): an https URL is downloaded (no redirects, at most 1 MiB), anything else
+   * is taken as the list itself; an empty value stops the sync and removes what it added.
+   *
+   * @param childId - child
+   * @param name - child name for the log
+   * @param source - URL, list or empty
+   */
+  async syncSites(childId, name, source) {
+    const entry = this.stored.siteSync[childId] ?? { source: "", pushed: [] };
+    const pushed = new Set(entry.pushed);
+    try {
+      if (!source) {
+        const removed = await this.actions.stopSiteListSync(childId, pushed);
+        delete this.stored.siteSync[childId];
+        this.log.info(`Site list sync of ${name} stopped: ${removed} entries removed.`);
+        return;
+      }
+      if (entry.source && entry.source !== source && pushed.size) {
+        throw new import_actions.ActionError("Another site list is synced: write an empty value first to stop it");
+      }
+      let text = source;
+      if (/^[a-z]+:\/\//i.test(source)) {
+        text = await downloadSiteList(source);
+      } else {
+        text = source.replace(/[,;]/g, "\n");
+      }
+      const result = await this.actions.syncSiteList(childId, text, pushed);
+      this.stored.siteSync[childId] = { source, pushed: [...pushed].sort() };
+      this.log.info(
+        `Site list sync of ${name}: ${result.domains} domains, added ${result.added}, removed ${result.removed}, skipped ${result.skipped} approved, ignored ${result.ignored}.`
+      );
+    } finally {
+      if (this.stored.siteSync[childId]) {
+        this.stored.siteSync[childId].pushed = [...pushed].sort();
+      }
+      await this.saveStored();
+    }
   }
   /**
    * Lists for the settings page (selectSendTo) and the help for AI agents.
@@ -1409,7 +2067,9 @@ class Familylink extends utils.Adapter {
         }
         const requested = message?.child;
         const childFilter = typeof requested === "string" ? requested : "";
-        const list = [{ label: "Any device", value: "" }];
+        const list = [
+          { label: ANY_DEVICE[this.systemLanguage], value: "" }
+        ];
         if (childFilter) {
           for (const device of this.childDevices.get(childFilter) ?? []) {
             list.push({ label: device.name, value: device.id });
@@ -1449,6 +2109,53 @@ class Familylink extends utils.Adapter {
       callback();
     }
   }
+}
+class UnsupportedError extends Error {
+}
+function splitList(text) {
+  return text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean);
+}
+function parseWindow(text) {
+  const [a, b] = text.split("-");
+  const start = (0, import_schedule.parseHm)(a?.trim());
+  const end = (0, import_schedule.parseHm)(b?.trim());
+  if (!start || !end) {
+    throw new import_actions.ActionError(`Invalid window "${text}", use HH:MM-HH:MM`);
+  }
+  return [start, end];
+}
+const MAX_LIST_BYTES = 1024 * 1024;
+async function downloadSiteList(url) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new import_actions.ActionError(`Invalid URL "${url}"`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new import_actions.ActionError("The site list URL must start with https://");
+  }
+  let response;
+  try {
+    response = await fetch(parsed, { redirect: "manual", signal: AbortSignal.timeout(6e4) });
+  } catch (e) {
+    throw new import_actions.ActionError(`Could not download the site list: ${e.message}`);
+  }
+  if (response.status >= 300 && response.status < 400) {
+    throw new import_actions.ActionError("The site list URL redirects, use the final https:// address");
+  }
+  if (!response.ok) {
+    throw new import_actions.ActionError(`Could not download the site list: HTTP ${response.status}`);
+  }
+  const declared = Number(response.headers.get("content-length"));
+  if (declared > MAX_LIST_BYTES) {
+    throw new import_actions.ActionError("The site list is larger than 1 MiB");
+  }
+  const body = Buffer.from(await response.arrayBuffer());
+  if (body.length > MAX_LIST_BYTES) {
+    throw new import_actions.ActionError("The site list is larger than 1 MiB");
+  }
+  return body.toString("utf8").replace(/^\uFEFF/, "");
 }
 if (require.main !== module) {
   module.exports = (options) => new Familylink(options);

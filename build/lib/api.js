@@ -109,7 +109,6 @@ class FamilyLinkApi {
     return {
       Authorization: `SAPISIDHASH ${timestamp}_${hash}`,
       "X-Goog-Api-Key": API_KEY,
-      "X-Goog-AuthUser": "0",
       Origin: ORIGIN,
       "Content-Type": "application/json+protobuf",
       Cookie: [...byName].map(([name, value]) => `${name}=${value}`).join("; "),
@@ -138,7 +137,7 @@ class FamilyLinkApi {
       throw new ApiError(`Google not reachable: ${e.message}`, 0);
     }
     const text = await response.text();
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new SessionExpiredError(`Google rejected the session (HTTP ${response.status})`);
     }
     if (!response.ok) {
@@ -268,7 +267,8 @@ class FamilyLinkApi {
     });
   }
   /**
-   * Location of a child. Returns null if the child does not share a location (HTTP 404).
+   * Location of a child. Returns null if there is no position: 404 and every other lasting 4xx
+   * (sharing off, access refused), like HA. 429 and 5xx are thrown (transient, keep the last position).
    *
    * @param childId - user id of the child
    * @param refresh - ask the device for a fresh fix (costs battery on the child's device)
@@ -284,7 +284,7 @@ class FamilyLinkApi {
         raw: { endpoint: "location", childId }
       });
     } catch (e) {
-      if (e instanceof ApiError && e.status === 404) {
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429) {
         return null;
       }
       throw e;
@@ -296,8 +296,8 @@ class FamilyLinkApi {
    * @param childId - user id of the child
    * @param overrides - override rows
    */
-  async createOverrides(childId, overrides) {
-    await this.request("POST", this.people(childId, "timeLimitOverrides:batchCreate"), {
+  createOverrides(childId, overrides) {
+    return this.request("POST", this.people(childId, "timeLimitOverrides:batchCreate"), {
       body: payloads.batchCreate(childId, overrides),
       raw: { endpoint: "overrideResult", childId }
     });
@@ -363,11 +363,12 @@ class FamilyLinkApi {
    * Run a setting action (web filter, Google Play settings).
    *
    * @param body - request body from payloads
+   * @param english - ask for English labels (HA does so for the Google Play settings, not for the web filter)
    */
-  performSettingAction(body) {
+  performSettingAction(body, english = true) {
     return this.request("POST", "people/settingResources:performAction", {
       body,
-      headers: { "Accept-Language": "en" }
+      headers: english ? { "Accept-Language": "en" } : {}
     });
   }
   /**
@@ -376,8 +377,8 @@ class FamilyLinkApi {
    * @param childId - user id of the child
    * @param body - request body from payloads.websiteUpdate
    */
-  async updateWebsites(childId, body) {
-    await this.request("POST", this.people(childId, "websites:updateRestrictions"), { body, plainJson: true });
+  updateWebsites(childId, body) {
+    return this.request("POST", this.people(childId, "websites:updateRestrictions"), { body, plainJson: true });
   }
   /**
    * Lock or unlock a device.
@@ -386,19 +387,6 @@ class FamilyLinkApi {
    * @param deviceId - device id
    * @param lock - true to lock, false to unlock
    */
-  async setDeviceLock(childId, deviceId, lock) {
-    await this.createOverrides(childId, [payloads.lockOverride(deviceId, lock)]);
-  }
-  /**
-   * Grant a time bonus. Google replaces the rest of today's limit with it, it does not add up.
-   *
-   * @param childId - user id of the child
-   * @param deviceId - device id
-   * @param minutes - bonus in minutes
-   */
-  async addTimeBonus(childId, deviceId, minutes) {
-    await this.createOverrides(childId, [payloads.bonusOverride(deviceId, minutes)]);
-  }
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

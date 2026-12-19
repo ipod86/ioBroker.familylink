@@ -18,6 +18,7 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var payloads_exports = {};
 __export(payloads_exports, {
+  CHROMEOS_DEVICE_ID_MIN_LEN: () => CHROMEOS_DEVICE_ID_MIN_LEN,
   WEB_FILTER_READ_NAMES: () => WEB_FILTER_READ_NAMES,
   WEB_FILTER_VALUES: () => WEB_FILTER_VALUES,
   appBlockUpdate: () => appBlockUpdate,
@@ -25,6 +26,7 @@ __export(payloads_exports, {
   batchCreate: () => batchCreate,
   bedtimeTodayOverride: () => bedtimeTodayOverride,
   bonusOverride: () => bonusOverride,
+  bonusShape: () => bonusShape,
   contactRestrictionUpdate: () => contactRestrictionUpdate,
   dailyLimitSwitchUpdate: () => dailyLimitSwitchUpdate,
   dailyLimitTodayOverride: () => dailyLimitTodayOverride,
@@ -38,6 +40,8 @@ __export(payloads_exports, {
   websiteUpdate: () => websiteUpdate,
   weeklyDailyLimitUpdate: () => weeklyDailyLimitUpdate,
   weeklyPolicyUpdate: () => weeklyPolicyUpdate,
+  weeklySchoolSlotsUpdate: () => weeklySchoolSlotsUpdate,
+  weeklyWindowStateUpdate: () => weeklyWindowStateUpdate,
   weeklyWindowUpdate: () => weeklyWindowUpdate
 });
 module.exports = __toCommonJS(payloads_exports);
@@ -47,12 +51,16 @@ function nulls(count) {
 function batchCreate(childId, overrides) {
   return [null, childId, overrides, [1]];
 }
-function lockOverride(deviceId, lock) {
-  return [null, null, lock ? 7 : 4, deviceId];
+function lockOverride(deviceId, lock, keepAllowedApps = true) {
+  return [null, null, lock ? keepAllowedApps ? 7 : 1 : 4, deviceId];
 }
-function bonusOverride(deviceId, minutes) {
+const CHROMEOS_DEVICE_ID_MIN_LEN = 60;
+function bonusShape(deviceId) {
+  return deviceId.length >= CHROMEOS_DEVICE_ID_MIN_LEN ? "chromeos" : "android";
+}
+function bonusOverride(deviceId, minutes, shape = bonusShape(deviceId)) {
   const seconds = Math.round(minutes * 60);
-  if (deviceId.length > 60) {
+  if (shape === "chromeos") {
     return [null, null, 6, deviceId, ...nulls(6), [String(seconds * 1e3)]];
   }
   return [null, null, 10, deviceId, ...nulls(9), [[String(seconds), 0]]];
@@ -80,6 +88,21 @@ function weeklyDailyLimitUpdate(childId, slotId, minutes, limitOn) {
 }
 function weeklyWindowUpdate(childId, slotId, start, end) {
   return timeLimitUpdate(childId, [[null, null, null, [[slotId, start, end]]], null, null, null, []]);
+}
+function weeklySchoolSlotsUpdate(childId, updated, created = [], deleted = []) {
+  const updateRows = updated.map(([slotId, start, end]) => [slotId, start, end]);
+  const block = created.length || deleted.length ? [
+    null,
+    created.length ? created.map(([day, start, end, ruleId]) => [null, day, 2, start, end, null, null, ruleId]) : null,
+    null,
+    updateRows.length ? updateRows : null,
+    null,
+    deleted.length ? deleted : null
+  ] : [null, null, null, updateRows];
+  return timeLimitUpdate(childId, [block, null, null, null, []]);
+}
+function weeklyWindowStateUpdate(childId, slotId, enable) {
+  return timeLimitUpdate(childId, [[null, null, [[slotId, enable ? 2 : 1]], null, null, null], null, null, null, []]);
 }
 function downtimeUnlimitedAppsUpdate(childId, allow) {
   return timeLimitUpdate(childId, [null, null, null, null, [null, null, [[allow ? 1 : 0, 1]]]]);
@@ -122,6 +145,7 @@ function websiteUpdate(insert, remove) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  CHROMEOS_DEVICE_ID_MIN_LEN,
   WEB_FILTER_READ_NAMES,
   WEB_FILTER_VALUES,
   appBlockUpdate,
@@ -129,6 +153,7 @@ function websiteUpdate(insert, remove) {
   batchCreate,
   bedtimeTodayOverride,
   bonusOverride,
+  bonusShape,
   contactRestrictionUpdate,
   dailyLimitSwitchUpdate,
   dailyLimitTodayOverride,
@@ -142,6 +167,8 @@ function websiteUpdate(insert, remove) {
   websiteUpdate,
   weeklyDailyLimitUpdate,
   weeklyPolicyUpdate,
+  weeklySchoolSlotsUpdate,
+  weeklyWindowStateUpdate,
   weeklyWindowUpdate
 });
 //# sourceMappingURL=payloads.js.map
