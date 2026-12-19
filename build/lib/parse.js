@@ -28,6 +28,7 @@ __export(parse_exports, {
   parseDeviceDetails: () => parseDeviceDetails,
   parseDevices: () => parseDevices,
   parseLocation: () => parseLocation,
+  parseNotifications: () => parseNotifications,
   parsePlayCategory: () => parsePlayCategory,
   parseScreenTime: () => parseScreenTime,
   parseSettingChoice: () => parseSettingChoice,
@@ -390,6 +391,25 @@ function appsPerDevice(apps, perDeviceApp) {
   }
   return result;
 }
+function parseNotifications(data) {
+  const list = at(data, 1);
+  const result = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    const seconds = numberFrom(at(item, 1, 0));
+    const title = str(at(item, 2, 0)).trim();
+    if (seconds === void 0 || !title) {
+      continue;
+    }
+    result.push({
+      time: seconds * 1e3 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
+      title,
+      text: str(at(item, 3, 0)).trim(),
+      childId: str(at(item, 4)),
+      link: str(at(item, 7, 1, 0, 0))
+    });
+  }
+  return result.sort((a, b) => b.time - a.time);
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   appsPerDevice,
@@ -402,6 +422,7 @@ function appsPerDevice(apps, perDeviceApp) {
   parseDeviceDetails,
   parseDevices,
   parseLocation,
+  parseNotifications,
   parsePlayCategory,
   parseScreenTime,
   parseSettingChoice,

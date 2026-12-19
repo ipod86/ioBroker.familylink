@@ -979,11 +979,26 @@ class Familylink extends utils.Adapter {
     if (data === void 0) {
       return;
     }
+    const notifications = (0, import_parse.parseNotifications)(data).map((n) => ({
+      ...n,
+      child: this.children.find((c) => c.id === n.childId)?.name ?? ""
+    }));
     await this.ensureObject("notifications", "channel", "Notifications of the parent account");
     await this.writeState(
       "notifications.json",
-      { name: "Notifications (raw)", type: "string", role: "json", ...RO },
-      JSON.stringify(data)
+      { name: "Notifications (newest first)", type: "string", role: "json", ...RO },
+      JSON.stringify(notifications)
+    );
+    const latest = notifications[0];
+    await this.writeState(
+      "notifications.latest",
+      { name: "Latest notification", type: "string", role: "text", ...RO },
+      latest ? `${latest.title}${latest.text ? `: ${latest.text}` : ""}` : ""
+    );
+    await this.writeState(
+      "notifications.latestTime",
+      { name: "Time of the latest notification", type: "number", role: "value.time", ...RO },
+      latest?.time ?? null
     );
   }
   async updateLocation(child, refresh) {
