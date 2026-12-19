@@ -1,4 +1,4 @@
-/* global getComputedStyle, ResizeObserver, document, Element, HTMLSelectElement, HTMLInputElement */
+/* global ResizeObserver, document, Element, HTMLSelectElement, HTMLInputElement */
 /*
  * Web component <iob-familylink-child>: one child of Google Family Link in AURA, vis-2, devices and admin.
  * Choose the child, done. Everything else (blocks, colors) comes either from the tab "Widget" of the
