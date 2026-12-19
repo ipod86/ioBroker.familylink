@@ -27,6 +27,7 @@ var import_node_path = require("node:path");
 var import_actions = require("./lib/actions");
 var import_api = require("./lib/api");
 var import_ids = require("./lib/ids");
+var import_widget = require("./lib/widget");
 var import_parse = require("./lib/parse");
 var import_payloads = require("./lib/payloads");
 var import_schedule = require("./lib/schedule");
@@ -123,6 +124,11 @@ class Familylink extends utils.Adapter {
     this.actions = new import_actions.FamilyLinkActions(this.api, void 0, (ms) => this.delay(ms), {
       lockKeepsAllowedApps: this.config.lockKeepsAllowedApps !== false
     });
+    await this.setState(
+      "widget.settings",
+      JSON.stringify((0, import_widget.widgetSettings)(this.config)),
+      true
+    );
     await this.loadStored();
     const systemConfig = await this.getForeignObjectAsync("system.config");
     const language = systemConfig?.common?.language;
@@ -2179,10 +2185,19 @@ class Familylink extends utils.Adapter {
         reply(list);
         break;
       }
+      case "getChildFolders":
+        reply(
+          [...this.childIds.entries()].map(([childId, key]) => ({
+            label: this.children.find((c) => c.id === childId)?.name ?? key,
+            value: `${this.namespace}.children.${key}`
+          }))
+        );
+        break;
       case "help":
         reply({
           commands: {
             getChildren: "List of the supervised children as [{label, value}] (value = child id)",
+            getChildFolders: "List of the supervised children as [{label, value}] (value = full object id of the child, e.g. familylink.0.children.Name)",
             getDevices: "List of the devices as [{label, value}] (value = device id). The message {child: <child id>} limits it to one child."
           }
         });
