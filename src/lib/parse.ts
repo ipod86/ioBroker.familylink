@@ -12,6 +12,14 @@ export interface Child {
 	id: string;
 	/** Display name as shown in Family Link. */
 	name: string;
+	/** E-mail address, empty if not sent. */
+	email?: string;
+	/** Birthday as YYYY-MM-DD, empty if not sent. */
+	birthday?: string;
+	/** Role in the family as Google names it. */
+	role?: string;
+	/** Age band as Google names it. */
+	ageBand?: string;
 }
 
 /** A device of a child as listed by the apps and usage endpoint. */
@@ -32,6 +40,8 @@ export interface ScreenTime {
 	perDevice: Record<string, number>;
 	/** Seconds per app (package name), over all devices. */
 	perApp: Record<string, number>;
+	/** Seconds per device id and app. */
+	perDeviceApp: Record<string, Record<string, number>>;
 	/** Seconds over all devices. */
 	total: number;
 }
@@ -115,7 +125,7 @@ export function parseChildren(data: Json): Child[] {
 		for (const member of Array.isArray(list) ? list : []) {
 			const id = str(at(member, 0));
 			if (id && at(member, 2) === 4) {
-				result.push({ id, name: str(at(member, 3, 0)) || id });
+				result.push({ id, name: str(at(member, 3, 0)) || id, email: str(at(member, 3, 3)), role: 'child' });
 			}
 		}
 		return result;
@@ -135,7 +145,17 @@ export function parseChildren(data: Json): Child[] {
 			continue;
 		}
 		const profile = isObject(member.profile) ? member.profile : {};
-		children.push({ id, name: str(profile.displayName) || id });
+		const birthday = isObject(profile.birthday) ? profile.birthday : {};
+		const [year, month, day] = [birthday.year, birthday.month, birthday.day].map(numberFrom);
+		children.push({
+			id,
+			name: str(profile.displayName) || id,
+			email: str(profile.email),
+			birthday:
+				year && month && day ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '',
+			role: str(member.role),
+			ageBand: str(member.ageBandLabel),
+		});
 	}
 	return children;
 }
@@ -197,7 +217,7 @@ export function parseAppNames(data: Json): Record<string, string> {
  */
 export function parseScreenTime(data: Json, day: Date): ScreenTime {
 	const sessions = isObject(data) && Array.isArray(data.appUsageSessions) ? data.appUsageSessions : [];
-	const result: ScreenTime = { perDevice: {}, perApp: {}, total: 0 };
+	const result: ScreenTime = { perDevice: {}, perApp: {}, perDeviceApp: {}, total: 0 };
 	for (const session of sessions) {
 		if (!isObject(session) || !isObject(session.date)) {
 			continue;
@@ -216,6 +236,8 @@ export function parseScreenTime(data: Json, day: Date): ScreenTime {
 		result.total += seconds;
 		if (device) {
 			result.perDevice[device] = (result.perDevice[device] ?? 0) + seconds;
+			const apps = (result.perDeviceApp[device] ??= {});
+			apps[pkg] = (apps[pkg] ?? 0) + seconds;
 		}
 		result.perApp[pkg] = (result.perApp[pkg] ?? 0) + seconds;
 	}
@@ -337,4 +359,275 @@ export function parseLocation(data: Json): ChildLocation | undefined {
 		sourceDeviceId: str(at(location, 6)),
 		battery: numberFrom(at(location, 8, 0)),
 	};
+}
+
+/** An app of a child with its supervision settings. */
+export interface ChildApp {
+	/** Package name. */
+	packageName: string;
+	/** Label. */
+	title: string;
+	/** true if the app is blocked. */
+	blocked: boolean;
+	/** true if the app is always allowed (not counted, usable in downtime). */
+	alwaysAllowed: boolean;
+	/** Own daily limit in minutes, undefined if none. */
+	limitMinutes?: number;
+	/** Install time (ms), 0 if unknown. */
+	installTime: number;
+	/** Devices the app is installed on. */
+	deviceIds: string[];
+	/** What a parent may change (capabilityBlock, capabilityUsageLimit, capabilityAlwaysAllowApp). */
+	capabilities: string[];
+}
+
+/**
+ * Apps of a child with their settings from `people/{id}/appsandusage` (named JSON).
+ *
+ * @param data - parsed JSON answer
+ */
+export function parseApps(data: Json): ChildApp[] {
+	const list = isObject(data) && Array.isArray(data.apps) ? data.apps : [];
+	const apps: ChildApp[] = [];
+	for (const app of list) {
+		if (!isObject(app)) {
+			continue;
+		}
+		const packageName = str(app.packageName);
+		if (!packageName) {
+			continue;
+		}
+		const setting = isObject(app.supervisionSetting) ? app.supervisionSetting : {};
+		const always = isObject(setting.alwaysAllowedAppInfo) ? setting.alwaysAllowedAppInfo : undefined;
+		const limit = isObject(setting.usageLimit) ? setting.usageLimit : undefined;
+		const limitMinutes = limit && limit.enabled !== false ? numberFrom(limit.dailyUsageLimitMins) : undefined;
+		apps.push({
+			packageName,
+			title: str(app.title) || packageName,
+			blocked: setting.hidden === true,
+			alwaysAllowed: !!always && str(always.alwaysAllowedState) !== 'alwaysAllowedStateDisabled',
+			limitMinutes: limit ? (limitMinutes ?? 0) : undefined,
+			installTime: numberFrom(app.installTimeMillis) ?? 0,
+			deviceIds: Array.isArray(app.deviceIds)
+				? app.deviceIds.filter((d): d is string => typeof d === 'string')
+				: [],
+			capabilities: Array.isArray(app.supervisionCapabilities)
+				? app.supervisionCapabilities.filter((c): c is string => typeof c === 'string')
+				: [],
+		});
+	}
+	return apps;
+}
+
+/** Details of a device from `people/{id}/devices` (positional). */
+export interface DeviceDetails {
+	/** Device id. */
+	id: string;
+	/** Battery level in percent, undefined if not sent. */
+	battery?: number;
+	/** Android version (from the build fingerprint), empty if unknown. */
+	androidVersion: string;
+	/** Build id, empty if unknown. */
+	build: string;
+	/** Time zone of the device, empty if unknown. */
+	timezone: string;
+	/** Restrictions applied on the device (no_factory_reset ...). */
+	restrictions: string[];
+	/** Google Play services version, empty if unknown. */
+	playServices: string;
+}
+
+/**
+ * Device details from `people/{id}/devices`: `[meta, [device...]]`, device[0] = id, [9][0] = build, [9][2] = Play
+ * services, [11][0] = time zone, [11][7] = restrictions, [22] = [battery, state].
+ *
+ * @param data - parsed JSON answer
+ */
+export function parseDeviceDetails(data: Json): DeviceDetails[] {
+	const list = at(data, 1);
+	const result: DeviceDetails[] = [];
+	for (const device of Array.isArray(list) ? list : []) {
+		const id = str(at(device, 0));
+		if (!id) {
+			continue;
+		}
+		const fingerprint = str(at(device, 9, 0, 2));
+		const version = /:(\d+(?:\.\d+)*)\//.exec(fingerprint);
+		const battery = numberFrom(at(device, 22, 0));
+		const restrictions: string[] = [];
+		const restrictionList = at(device, 11, 7);
+		for (const entry of Array.isArray(restrictionList) ? restrictionList : []) {
+			const name = str(at(entry, 0));
+			if (name) {
+				restrictions.push(name);
+			}
+		}
+		result.push({
+			id,
+			battery: battery !== undefined && battery >= 0 && battery <= 100 ? battery : undefined,
+			androidVersion: version ? version[1] : '',
+			build: str(at(device, 9, 0, 1)),
+			timezone: str(at(device, 11, 0)),
+			restrictions,
+			playServices: str(at(device, 9, 2, 0)),
+		});
+	}
+	return result;
+}
+
+/**
+ * Restriction level of calls and texts from `people/{id}/trustedcontacts` (index 2), undefined if unknown.
+ *
+ * @param data - parsed JSON answer
+ */
+export function parseContactRestriction(data: Json): number | undefined {
+	const level = at(data, 2);
+	return typeof level === 'number' && Number.isInteger(level) ? level : undefined;
+}
+
+/** Chrome web filter and the site lists. */
+export interface WebsiteRestrictions {
+	/** approved_only, filtered, or the name Google sent if it is unknown. */
+	filterLevel: string;
+	/** Allowed sites. */
+	approved: string[];
+	/** Blocked sites. */
+	blocked: string[];
+}
+
+/**
+ * Website restrictions from `people/{id}/websites:listRestrictions` (named JSON).
+ *
+ * @param data - parsed JSON answer
+ * @param readNames - Google name to level
+ */
+export function parseWebsites(data: Json, readNames: Record<string, string>): WebsiteRestrictions {
+	const result: WebsiteRestrictions = { filterLevel: '', approved: [], blocked: [] };
+	if (!isObject(data)) {
+		return result;
+	}
+	const level = str(data.filterLevel);
+	result.filterLevel = readNames[level] ?? level;
+	for (const item of Array.isArray(data.explicitWebsiteExceptions) ? data.explicitWebsiteExceptions : []) {
+		if (!isObject(item) || !str(item.pattern)) {
+			continue;
+		}
+		const kind = str(item.exceptionType).toLowerCase();
+		if (kind === 'allow') {
+			result.approved.push(str(item.pattern));
+		} else if (kind === 'block') {
+			result.blocked.push(str(item.pattern));
+		}
+	}
+	return result;
+}
+
+/** A radio group of the settingResources answer. */
+export interface SettingChoice {
+	/** Selected value. */
+	value: string;
+	/** Option value to label. */
+	options: Record<string, string>;
+}
+
+function settingRows(data: Json, resource: string): Json[][] {
+	const rows = at(data, 0);
+	return (Array.isArray(rows) ? rows : []).filter(
+		(row): row is Json[] => Array.isArray(row) && at(row, 0, 0) === resource,
+	);
+}
+
+/**
+ * The selected option and the options of a setting resource (row[4] = [selected, options], label at option[7][5][0][0]).
+ *
+ * @param data - parsed answer of settingResources
+ * @param resource - resource key
+ */
+export function parseSettingChoice(data: Json, resource: string): SettingChoice | undefined {
+	for (const row of settingRows(data, resource)) {
+		const selected = at(row, 4, 0);
+		const options = at(row, 4, 1);
+		if (typeof selected !== 'string') {
+			continue;
+		}
+		const labels: Record<string, string> = {};
+		for (const option of Array.isArray(options) ? options : []) {
+			const value = str(at(option, 0));
+			if (value) {
+				labels[value] = str(at(option, 7, 5, 0, 0)) || value;
+			}
+		}
+		return { value: selected, options: labels };
+	}
+	return undefined;
+}
+
+/**
+ * Subkey of the apps & games category (resource 11), under which the rating is read and written.
+ *
+ * @param data - parsed answer of settingResources
+ */
+export function parsePlayCategory(data: Json): string | undefined {
+	const subkey = at(settingRows(data, '11')[0], 0, 1);
+	return typeof subkey === 'string' ? subkey : undefined;
+}
+
+/**
+ * Minutes as h:mm.
+ *
+ * @param minutes - minutes
+ */
+export function formatDuration(minutes: number): string {
+	const total = Math.max(0, Math.round(minutes));
+	return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** An app as listed per device. */
+export interface DeviceAppEntry {
+	/** Package name. */
+	app: string;
+	/** Label. */
+	name: string;
+	/** Blocked (for the whole child). */
+	blocked: boolean;
+	/** Always allowed (for the whole child). */
+	alwaysAllowed: boolean;
+	/** Own daily limit in minutes (for the whole child), null if none. */
+	dailyLimit: number | null;
+	/** Minutes used today on this device. */
+	minutesToday: number;
+	/** Install time (ms), null if unknown. */
+	installed: number | null;
+}
+
+/**
+ * Group the apps of a child by the devices they are installed on, sorted by name.
+ *
+ * @param apps - apps of the child
+ * @param perDeviceApp - seconds used today per device id and app
+ */
+export function appsPerDevice(
+	apps: ChildApp[],
+	perDeviceApp: Record<string, Record<string, number>>,
+): Map<string, DeviceAppEntry[]> {
+	const result = new Map<string, DeviceAppEntry[]>();
+	for (const app of apps) {
+		for (const deviceId of new Set(app.deviceIds)) {
+			const list = result.get(deviceId) ?? [];
+			list.push({
+				app: app.packageName,
+				name: app.title,
+				blocked: app.blocked,
+				alwaysAllowed: app.alwaysAllowed,
+				dailyLimit: app.limitMinutes ?? null,
+				minutesToday: Math.round((perDeviceApp[deviceId]?.[app.packageName] ?? 0) / 60),
+				installed: app.installTime || null,
+			});
+			result.set(deviceId, list);
+		}
+	}
+	for (const list of result.values()) {
+		list.sort((a, b) => a.name.localeCompare(b.name) || a.app.localeCompare(b.app));
+	}
+	return result;
 }

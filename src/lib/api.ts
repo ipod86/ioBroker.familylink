@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import * as payloads from './payloads';
 
 /** Base URL of the Family Link web API (the one familylink.google.com uses itself). */
 const BASE_URL = 'https://kidsmanagement-pa.clients6.google.com/kidsmanagement/v1';
@@ -112,24 +113,32 @@ export class FamilyLinkApi {
 	}
 
 	private async request(
-		method: 'GET' | 'POST',
+		method: 'GET' | 'POST' | 'PUT' | 'DELETE',
 		path: string,
-		params: [string, string][] = [],
-		body?: unknown,
-		raw?: { endpoint: string; childId: string },
-		plainJson = false,
+		options: {
+			params?: [string, string][];
+			body?: unknown;
+			raw?: { endpoint: string; childId: string };
+			/** "application/json" makes Google answer with named fields, "+protobuf" with positional arrays */
+			plainJson?: boolean;
+			headers?: Record<string, string>;
+		} = {},
 	): Promise<unknown> {
 		const url = new URL(`${BASE_URL}/${path}`);
-		for (const [key, value] of params) {
+		for (const [key, value] of options.params ?? []) {
 			url.searchParams.append(key, value);
 		}
 		let response: Response;
 		try {
 			response = await fetch(url, {
 				method,
-				// "application/json" makes Google answer with named fields, "+protobuf" with positional arrays
-				headers: { ...this.headers(), ...(plainJson ? { 'Content-Type': 'application/json' } : {}) },
-				body: body === undefined ? undefined : JSON.stringify(body),
+				headers: {
+					...this.headers(),
+					...(options.plainJson ? { 'Content-Type': 'application/json' } : {}),
+					...options.headers,
+				},
+				body: options.body === undefined ? undefined : JSON.stringify(options.body),
+				redirect: 'manual',
 				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 			});
 		} catch (e) {
@@ -141,7 +150,7 @@ export class FamilyLinkApi {
 		}
 		if (!response.ok) {
 			throw new ApiError(
-				`HTTP ${response.status} for ${path.split('/').pop()}: ${text.slice(0, 200)}`,
+				`HTTP ${response.status} for ${method} ${path.split('/').pop()}: ${text.slice(0, 200)}`,
 				response.status,
 			);
 		}
@@ -153,15 +162,22 @@ export class FamilyLinkApi {
 				throw new ApiError(`Answer of ${path} is no JSON: ${text.slice(0, 100)}`, response.status);
 			}
 		}
-		if (raw && this.onRaw) {
-			this.onRaw(raw.endpoint, raw.childId, data);
+		if (options.raw && this.onRaw) {
+			this.onRaw(options.raw.endpoint, options.raw.childId, data);
 		}
 		return data;
 	}
 
+	private people(childId: string, suffix: string): string {
+		return `people/${encodeURIComponent(childId)}/${suffix}`;
+	}
+
 	/** Members of the family (parents and supervised children). */
 	getMembers(): Promise<unknown> {
-		return this.request('GET', 'families/mine/members', [], undefined, { endpoint: 'members', childId: '' }, true);
+		return this.request('GET', 'families/mine/members', {
+			raw: { endpoint: 'members', childId: '' },
+			plainJson: true,
+		});
 	}
 
 	/**
@@ -170,61 +186,102 @@ export class FamilyLinkApi {
 	 * @param childId - user id of the child
 	 */
 	getAppsAndUsage(childId: string): Promise<unknown> {
-		return this.request(
-			'GET',
-			`people/${encodeURIComponent(childId)}/appsandusage`,
-			[
+		return this.request('GET', this.people(childId, 'appsandusage'), {
+			params: [
 				['capabilities', 'CAPABILITY_APP_USAGE_SESSION'],
 				['capabilities', 'CAPABILITY_SUPERVISION_CAPABILITIES'],
 			],
-			undefined,
-			{ endpoint: 'appsAndUsage', childId },
-			true,
-		);
+			raw: { endpoint: 'appsAndUsage', childId },
+			plainJson: true,
+		});
 	}
 
 	/**
-	 * Applied time limits of today per device (lock state, bonus, daily limit, used time).
+	 * Applied time limits of today per device (lock state, bonus, daily limit, used time, windows).
 	 *
 	 * @param childId - user id of the child
 	 */
 	getAppliedTimeLimits(childId: string): Promise<unknown> {
-		return this.request(
-			'GET',
-			`people/${encodeURIComponent(childId)}/appliedTimeLimits`,
-			[['capabilities', 'TIME_LIMIT_CLIENT_CAPABILITY_SCHOOLTIME']],
-			undefined,
-			{ endpoint: 'appliedTimeLimits', childId },
-		);
+		return this.request('GET', this.people(childId, 'appliedTimeLimits'), {
+			params: [['capabilities', 'TIME_LIMIT_CLIENT_CAPABILITY_SCHOOLTIME']],
+			raw: { endpoint: 'appliedTimeLimits', childId },
+		});
 	}
 
 	/**
-	 * Weekly schedule (bedtime, school time, daily limit). Only read for the raw data debug option so far.
+	 * Weekly schedule (bedtime, school time, daily limit), switches and stored overrides.
 	 *
 	 * @param childId - user id of the child
 	 */
 	getTimeLimit(childId: string): Promise<unknown> {
-		return this.request(
-			'GET',
-			`people/${encodeURIComponent(childId)}/timeLimit`,
-			[
+		return this.request('GET', this.people(childId, 'timeLimit'), {
+			params: [
 				['capabilities', 'TIME_LIMIT_CLIENT_CAPABILITY_SCHOOLTIME'],
 				['timeLimitKey.type', 'SUPERVISED_DEVICES'],
 			],
-			undefined,
-			{ endpoint: 'timeLimit', childId },
-		);
+			raw: { endpoint: 'timeLimit', childId },
+		});
 	}
 
 	/**
-	 * Devices of a child (battery per device). Only read for the raw data debug option so far.
+	 * Devices of a child (battery, Android version, time zone, restrictions).
 	 *
 	 * @param childId - user id of the child
 	 */
 	getDevices(childId: string): Promise<unknown> {
-		return this.request('GET', `people/${encodeURIComponent(childId)}/devices`, [], undefined, {
-			endpoint: 'devices',
-			childId,
+		return this.request('GET', this.people(childId, 'devices'), { raw: { endpoint: 'devices', childId } });
+	}
+
+	/**
+	 * Restriction of calls and texts.
+	 *
+	 * @param childId - user id of the child
+	 */
+	getTrustedContacts(childId: string): Promise<unknown> {
+		return this.request('GET', this.people(childId, 'trustedcontacts'), {
+			raw: { endpoint: 'trustedContacts', childId },
+		});
+	}
+
+	/**
+	 * Chrome web filter and the allowed and blocked sites (named JSON).
+	 *
+	 * @param childId - user id of the child
+	 */
+	getWebsites(childId: string): Promise<unknown> {
+		return this.request('GET', this.people(childId, 'websites:listRestrictions'), {
+			raw: { endpoint: 'websites', childId },
+			plainJson: true,
+		});
+	}
+
+	/**
+	 * Read setting resources (Google Play settings).
+	 *
+	 * @param childId - user id of the child
+	 * @param resources - [resource, subkey] pairs
+	 * @param endpoint - name for the raw data
+	 */
+	getSettingResources(childId: string, resources: [string, string | null][], endpoint: string): Promise<unknown> {
+		return this.request('POST', 'people/settingResources', {
+			body: payloads.settingResourcesRead(childId, resources),
+			headers: { 'Accept-Language': 'en' },
+			raw: { endpoint, childId },
+		});
+	}
+
+	/**
+	 * Notifications of the parent account (e.g. new app installed).
+	 *
+	 * @param timeZone - IANA time zone for the timestamps
+	 */
+	getNotifications(timeZone: string): Promise<unknown> {
+		return this.request('GET', 'people/me/notificationElements', {
+			params: [
+				['clientCapabilities', 'CAPABILITY_TIMEZONE'],
+				['userTimeZone', timeZone],
+			],
+			raw: { endpoint: 'notifications', childId: '' },
 		});
 	}
 
@@ -236,23 +293,117 @@ export class FamilyLinkApi {
 	 */
 	async getLocation(childId: string, refresh: boolean): Promise<unknown> {
 		try {
-			return await this.request(
-				'GET',
-				`families/mine/location/${encodeURIComponent(childId)}`,
-				[
+			return await this.request('GET', `families/mine/location/${encodeURIComponent(childId)}`, {
+				params: [
 					// Google only accepts the numeric enum: 1 = do not refresh, 2 = refresh
 					['locationRefreshMode', refresh ? '2' : '1'],
 					['supportedConsents', 'SUPERVISED_LOCATION_SHARING'],
 				],
-				undefined,
-				{ endpoint: 'location', childId },
-			);
+				raw: { endpoint: 'location', childId },
+			});
 		} catch (e) {
 			if (e instanceof ApiError && e.status === 404) {
 				return null;
 			}
 			throw e;
 		}
+	}
+
+	/**
+	 * Post overrides (lock, bonus, today's limits and windows).
+	 *
+	 * @param childId - user id of the child
+	 * @param overrides - override rows
+	 */
+	async createOverrides(childId: string, overrides: unknown[][]): Promise<void> {
+		await this.request('POST', this.people(childId, 'timeLimitOverrides:batchCreate'), {
+			body: payloads.batchCreate(childId, overrides),
+			raw: { endpoint: 'overrideResult', childId },
+		});
+	}
+
+	/**
+	 * Delete an override (cancel a bonus, remove today's limit or window).
+	 *
+	 * @param childId - user id of the child
+	 * @param overrideId - override id
+	 */
+	async deleteOverride(childId: string, overrideId: string): Promise<void> {
+		await this.request('DELETE', this.people(childId, `timeLimitOverride/${encodeURIComponent(overrideId)}`));
+	}
+
+	/**
+	 * Change the weekly schedule or a switch (timeLimit:update).
+	 *
+	 * @param childId - user id of the child
+	 * @param body - request body from payloads
+	 * @param methodParam - send ?$httpMethod=PUT as the web app does for the switches
+	 */
+	async updateTimeLimit(childId: string, body: unknown[], methodParam = true): Promise<void> {
+		await this.request('PUT', this.people(childId, 'timeLimit:update'), {
+			params: methodParam ? [['$httpMethod', 'PUT']] : [],
+			body,
+		});
+	}
+
+	/**
+	 * Change the restrictions of an app (block, limit, always allowed).
+	 *
+	 * @param childId - user id of the child
+	 * @param body - request body from payloads
+	 */
+	async updateAppRestrictions(childId: string, body: unknown[]): Promise<void> {
+		await this.request('POST', this.people(childId, 'apps:updateRestrictions'), { body });
+	}
+
+	/**
+	 * Let a device ring.
+	 *
+	 * @param childId - user id of the child
+	 * @param deviceId - device id
+	 */
+	async ringDevice(childId: string, deviceId: string): Promise<void> {
+		await this.request(
+			'POST',
+			this.people(childId, `devices/${encodeURIComponent(deviceId)}:executeRemoteAction`),
+			{
+				body: payloads.ringDevice(childId, deviceId),
+			},
+		);
+	}
+
+	/**
+	 * Set who may call and text the child.
+	 *
+	 * @param childId - user id of the child
+	 * @param level - 1 anyone, 3 only contacts I add, 4 contacts I add and limited groups
+	 */
+	async setContactRestriction(childId: string, level: number): Promise<void> {
+		await this.request('POST', this.people(childId, 'trustedcontacts:update'), {
+			body: payloads.contactRestrictionUpdate(childId, level),
+		});
+	}
+
+	/**
+	 * Run a setting action (web filter, Google Play settings).
+	 *
+	 * @param body - request body from payloads
+	 */
+	performSettingAction(body: unknown[]): Promise<unknown> {
+		return this.request('POST', 'people/settingResources:performAction', {
+			body,
+			headers: { 'Accept-Language': 'en' },
+		});
+	}
+
+	/**
+	 * Add or remove allowed and blocked sites (named JSON).
+	 *
+	 * @param childId - user id of the child
+	 * @param body - request body from payloads.websiteUpdate
+	 */
+	async updateWebsites(childId: string, body: Record<string, unknown>): Promise<void> {
+		await this.request('POST', this.people(childId, 'websites:updateRestrictions'), { body, plainJson: true });
 	}
 
 	/**
@@ -263,8 +414,7 @@ export class FamilyLinkApi {
 	 * @param lock - true to lock, false to unlock
 	 */
 	async setDeviceLock(childId: string, deviceId: string, lock: boolean): Promise<void> {
-		// 7 = lock, but keep the apps without time limit reachable (what the app does), 4 = unlock
-		await this.overrides(childId, [null, null, lock ? 7 : 4, deviceId]);
+		await this.createOverrides(childId, [payloads.lockOverride(deviceId, lock)]);
 	}
 
 	/**
@@ -275,49 +425,6 @@ export class FamilyLinkApi {
 	 * @param minutes - bonus in minutes
 	 */
 	async addTimeBonus(childId: string, deviceId: string, minutes: number): Promise<void> {
-		const seconds = Math.round(minutes * 60);
-		// ChromeOS device ids are much longer than Android ones and use another payload (HAFamilyLink #141)
-		if (deviceId.length > 60) {
-			await this.overrides(childId, [
-				null,
-				null,
-				6,
-				deviceId,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				[String(seconds * 1000)],
-			]);
-		} else {
-			await this.overrides(childId, [
-				null,
-				null,
-				10,
-				deviceId,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				[[String(seconds), 0]],
-			]);
-		}
-	}
-
-	private async overrides(childId: string, override: unknown[]): Promise<void> {
-		await this.request(
-			'POST',
-			`people/${encodeURIComponent(childId)}/timeLimitOverrides:batchCreate`,
-			[],
-			[null, childId, [override], [1]],
-			{ endpoint: 'overrideResult', childId },
-		);
+		await this.createOverrides(childId, [payloads.bonusOverride(deviceId, minutes)]);
 	}
 }

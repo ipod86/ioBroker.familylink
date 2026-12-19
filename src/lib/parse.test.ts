@@ -7,7 +7,16 @@ import {
 	parseLocation,
 	parseScreenTime,
 	remainingMinutes,
+	appsPerDevice,
+	formatDuration,
+	parseApps,
+	parseContactRestriction,
+	parseDeviceDetails,
+	parsePlayCategory,
+	parseSettingChoice,
+	parseWebsites,
 } from './parse';
+import { WEB_FILTER_READ_NAMES } from './payloads';
 
 describe('parse', () => {
 	it('lists only supervised children', () => {
@@ -27,10 +36,13 @@ describe('parse', () => {
 				{ profile: { displayName: 'No id' }, memberSupervisionInfo: { isSupervisedMember: true } },
 			],
 		};
-		assert.deepEqual(parseChildren(data), [
-			{ id: '2', name: 'Kid One' },
-			{ id: '3', name: '3' },
-		]);
+		assert.deepEqual(
+			parseChildren(data).map(c => ({ id: c.id, name: c.name })),
+			[
+				{ id: '2', name: 'Kid One' },
+				{ id: '3', name: '3' },
+			],
+		);
 		assert.deepEqual(parseChildren(null), []);
 		assert.deepEqual(parseChildren([1, 2]), []);
 		const positional = [
@@ -41,7 +53,7 @@ describe('parse', () => {
 			[null, '1'],
 			'10',
 		];
-		assert.deepEqual(parseChildren(positional), [{ id: '11', name: 'Kid Two' }]);
+		assert.deepEqual(parseChildren(positional), [{ id: '11', name: 'Kid Two', email: 'mail', role: 'child' }]);
 	});
 
 	it('reads devices and app names', () => {
@@ -84,6 +96,7 @@ describe('parse', () => {
 		assert.equal(result.total, 1020.5);
 		assert.deepEqual(result.perDevice, { d1: 720, d2: 300.5 });
 		assert.deepEqual(result.perApp, { 'com.a': 900.5, 'com.b': 120 });
+		assert.deepEqual(result.perDeviceApp, { d1: { 'com.a': 600, 'com.b': 120 }, d2: { 'com.a': 300.5 } });
 	});
 
 	it('reads lock, used time, daily limit and bonus from the applied limits', () => {
@@ -178,5 +191,159 @@ describe('parse', () => {
 			undefined,
 		);
 		assert.equal(parseLocation(null), undefined);
+	});
+	it('reads the apps with their settings and groups them per device', () => {
+		const data = {
+			apps: [
+				{
+					packageName: 'com.z',
+					title: 'Zebra',
+					supervisionSetting: { hidden: true, hiddenSetExplicitly: true },
+					installTimeMillis: '1797450282600',
+					deviceIds: ['tab', 'phone'],
+				},
+				{
+					packageName: 'com.a',
+					title: 'Alpha',
+					supervisionSetting: { alwaysAllowedAppInfo: { alwaysAllowedState: 'alwaysAllowedStateEnabled' } },
+					deviceIds: ['tab'],
+					supervisionCapabilities: ['capabilityBlock'],
+				},
+				{
+					packageName: 'com.l',
+					title: 'Limited',
+					supervisionSetting: { usageLimit: { dailyUsageLimitMins: 30, enabled: true } },
+					deviceIds: ['phone'],
+				},
+				{ title: 'no package' },
+			],
+		};
+		const apps = parseApps(data);
+		assert.deepEqual(
+			apps.map(a => [a.packageName, a.blocked, a.alwaysAllowed, a.limitMinutes]),
+			[
+				['com.z', true, false, undefined],
+				['com.a', false, true, undefined],
+				['com.l', false, false, 30],
+			],
+		);
+		assert.equal(apps[0].installTime, 1797450282600);
+		assert.deepEqual(apps[1].capabilities, ['capabilityBlock']);
+
+		const grouped = appsPerDevice(apps, { tab: { 'com.z': 125 }, phone: { 'com.l': 600 } });
+		assert.deepEqual(
+			grouped.get('tab')?.map(a => a.name),
+			['Alpha', 'Zebra'],
+		);
+		assert.deepEqual(grouped.get('tab')?.[1], {
+			app: 'com.z',
+			name: 'Zebra',
+			blocked: true,
+			alwaysAllowed: false,
+			dailyLimit: null,
+			minutesToday: 2,
+			installed: 1797450282600,
+		});
+		assert.deepEqual(
+			grouped.get('phone')?.map(a => [a.app, a.minutesToday, a.dailyLimit]),
+			[
+				['com.l', 10, 30],
+				['com.z', 0, null],
+			],
+		);
+		assert.equal(grouped.has('other'), false);
+	});
+
+	it('reads device details, contacts, web and Play settings', () => {
+		const device: unknown[] = new Array(23).fill(null);
+		device[0] = 'tab';
+		device[9] = [
+			['user', 'BP2A.250605.031', 'Vendor/model/dev:16/BP2A.250605.031/1:user/release-keys', []],
+			36,
+			['26.49.34 (260400-1)', '1', 26, 1],
+		];
+		device[11] = [
+			'Europe/Berlin',
+			['kid@example.com'],
+			null,
+			null,
+			0,
+			3,
+			'1',
+			[['no_factory_reset'], ['no_add_user']],
+		];
+		device[22] = [99, 1];
+		assert.deepEqual(
+			parseDeviceDetails([
+				[null, '1'],
+				[device, ['no-details']],
+			]),
+			[
+				{
+					id: 'tab',
+					battery: 99,
+					androidVersion: '16',
+					build: 'BP2A.250605.031',
+					timezone: 'Europe/Berlin',
+					restrictions: ['no_factory_reset', 'no_add_user'],
+					playServices: '26.49.34 (260400-1)',
+				},
+				{
+					id: 'no-details',
+					battery: undefined,
+					androidVersion: '',
+					build: '',
+					timezone: '',
+					restrictions: [],
+					playServices: '',
+				},
+			],
+		);
+		assert.equal(parseContactRestriction([[null, '1'], null, 3, 'DE', '0']), 3);
+		assert.equal(parseContactRestriction({}), undefined);
+		assert.deepEqual(
+			parseWebsites(
+				{
+					filterLevel: 'safeSites',
+					explicitWebsiteExceptions: [
+						{ pattern: 'a.com', exceptionType: 'allow' },
+						{ pattern: 'b.com', exceptionType: 'BLOCK' },
+						{ exceptionType: 'allow' },
+					],
+				},
+				WEB_FILTER_READ_NAMES,
+			),
+			{ filterLevel: 'filtered', approved: ['a.com'], blocked: ['b.com'] },
+		);
+		const option = (value: string, label: string): unknown[] => [
+			value,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			[null, null, null, null, null, [[label]]],
+		];
+		const settings = [
+			[
+				[['11', 'apps-category', ['100']]],
+				[
+					['7', null, ['100']],
+					null,
+					null,
+					null,
+					['3', [option('4', 'All content'), option('3', 'Only paid content')]],
+				],
+			],
+		];
+		assert.deepEqual(parseSettingChoice(settings, '7'), {
+			value: '3',
+			options: { 4: 'All content', 3: 'Only paid content' },
+		});
+		assert.equal(parseSettingChoice(settings, '13'), undefined);
+		assert.equal(parsePlayCategory(settings), 'apps-category');
+		assert.equal(formatDuration(125), '2:05');
+		assert.equal(formatDuration(0), '0:00');
 	});
 });

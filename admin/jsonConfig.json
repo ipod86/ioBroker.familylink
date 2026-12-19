@@ -153,7 +153,11 @@
 					"command": "getDevices",
 					"noTranslation": true,
 					"width": "30%",
-					"default": ""
+					"default": "",
+					"jsonData": "{\"child\": \"${data.child}\"}",
+					"alsoDependsOn": [
+						"child"
+					]
 				},
 				{
 					"type": "text",
