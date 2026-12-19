@@ -1,0 +1,188 @@
+{
+	"common": {
+		"name": "familylink",
+		"version": "0.0.1",
+		"news": {
+			"0.0.1": {
+				"en": "initial release",
+				"de": "Erstveröffentlichung",
+				"ru": "Начальная версия",
+				"pt": "lançamento inicial",
+				"nl": "Eerste uitgave",
+				"fr": "Première version",
+				"it": "Versione iniziale",
+				"es": "Versión inicial",
+				"pl": "Pierwsze wydanie",
+				"uk": "Початкова версія",
+				"zh-cn": "首次出版"
+			}
+		},
+		"titleLang": {
+			"en": "Google Family Link",
+			"de": "Google Family Link",
+			"ru": "Google Family Link",
+			"pt": "Google Family Link",
+			"nl": "Google Family Link",
+			"fr": "Google Family Link",
+			"it": "Google Family Link",
+			"es": "Google Family Link",
+			"pl": "Google Family Link",
+			"uk": "Google Family Link",
+			"zh-cn": "Google Family Link"
+		},
+		"desc": {
+			"en": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
+			"de": "Bildschirmzeit, Tageslimits, Gerätesperre, Zeitbonus und Standort der mit Google Family Link betreuten Kinder.",
+			"ru": "Время использования экрана, дневные ограничения, блокировка устройства, бонусное время и местоположение детей, контролируемых с помощью Google Family Link.",
+			"pt": "Tempo de uso, limites diários, bloqueio de aparelho, bônus de tempo e localização das crianças supervisionadas com Google Family Link.",
+			"nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
+			"fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
+			"it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
+			"es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados ​​con Google Family Link.",
+			"pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
+			"uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
+			"zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
+		},
+		"authors": [
+			"ipod86 <david@graef.email>"
+		],
+		"keywords": [
+			"family link",
+			"google",
+			"parental control",
+			"Kindersicherung",
+			"screen time",
+			"Bildschirmzeit",
+			"children",
+			"location"
+		],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "familylink.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
+		"readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"nogit": true,
+		"mode": "daemon",
+		"type": "misc-data",
+		"compact": true,
+		"connectionType": "cloud",
+		"dataSource": "poll",
+		"adminUI": {
+			"config": "json"
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.6.20"
+			}
+		]
+	},
+	"native": {
+		"googleUsername": "",
+		"googlePassword": "",
+		"challengeTimeout": 120,
+		"pollInterval": 5,
+		"location": true,
+		"placesInstance": "",
+		"placesFirstName": true,
+		"rawData": false
+	},
+	"objects": [],
+	"instanceObjects": [
+		{
+			"_id": "info",
+			"type": "channel",
+			"common": {
+				"name": "Information"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.connection",
+			"type": "state",
+			"common": {
+				"role": "indicator.connected",
+				"name": "Logged in to Family Link",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": false
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.lastUpdate",
+			"type": "state",
+			"common": {
+				"name": "Last successful update",
+				"type": "number",
+				"role": "value.time",
+				"read": true,
+				"write": false
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.login",
+			"type": "state",
+			"common": {
+				"name": "Log in to Google again",
+				"type": "boolean",
+				"role": "button",
+				"read": false,
+				"write": true
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.loginPageText",
+			"type": "state",
+			"common": {
+				"name": "Google login page (shows the number to confirm on the phone)",
+				"type": "string",
+				"role": "text",
+				"read": true,
+				"write": false,
+				"def": ""
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.loginScreenshot",
+			"type": "state",
+			"common": {
+				"name": "Screenshot of the Google login page",
+				"type": "string",
+				"role": "url",
+				"read": true,
+				"write": false,
+				"def": ""
+			},
+			"native": {}
+		},
+		{
+			"_id": "children",
+			"type": "folder",
+			"common": {
+				"name": "Supervised children"
+			},
+			"native": {}
+		}
+	],
+	"protectedNative": [
+		"googlePassword"
+	],
+	"encryptedNative": [
+		"googlePassword"
+	]
+}

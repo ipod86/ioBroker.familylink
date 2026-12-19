@@ -1,0 +1,15 @@
+{
+	"Data": "Dati",
+	"Google account": "account Google",
+	"Google account (e-mail) of a parent": "Account Google (e-mail) di un genitore",
+	"Password": "Password",
+	"Poll interval": "Intervallo di sondaggio",
+	"Read the location of the children": "Leggi la posizione dei bambini",
+	"Send only the first name to places": "Invia solo il nome ai luoghi",
+	"Send the location to places": "Invia la posizione ai luoghi",
+	"Store the raw API answers (debug)": "Memorizza le risposte API non elaborate (debug)",
+	"Wait for confirmation on the phone": "Attendi conferma al telefono",
+	"challengeHelp": "Quanto tempo l'accesso attende una conferma da Google (verifica in due passaggi). 0 = non aspettare.",
+	"loginInfo": "L'adattatore accede con un Chrome invisibile, come il sito Web Family Link. Utilizza l'account di un genitore in Family Link. Se Google chiede conferma, confermala sul tuo telefono; il numero da scegliere è mostrato nello stato info.loginPageText. La password viene archiviata crittografata, i cookie di sessione vengono archiviati crittografati nella directory dei dati dell'istanza.",
+	"rawDataHelp": "Memorizza ogni risposta dell'API Family Link negli stati seguenti non elaborati e la scrive nel registro di debug. Solo a scopo di analisi, le risposte contengono dati personali come posizioni e nomi."
+}

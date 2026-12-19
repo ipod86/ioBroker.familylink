@@ -1,0 +1,15 @@
+{
+	"Data": "Dane",
+	"Google account": "Konto Google",
+	"Google account (e-mail) of a parent": "Konto Google (e-mail) rodzica",
+	"Password": "Hasło",
+	"Poll interval": "Interwał ankiety",
+	"Read the location of the children": "Przeczytaj lokalizację dzieci",
+	"Send only the first name to places": "Wysyłaj do miejsc tylko imię",
+	"Send the location to places": "Wyślij lokalizację do miejsc",
+	"Store the raw API answers (debug)": "Przechowuj surowe odpowiedzi API (debugowanie)",
+	"Wait for confirmation on the phone": "Poczekaj na potwierdzenie przez telefon",
+	"challengeHelp": "Jak długo login czeka na potwierdzenie Google (weryfikacja dwuetapowa). 0 = nie czekaj.",
+	"loginInfo": "Adapter loguje się za pomocą niewidocznej przeglądarki Chrome, takiej jak witryna Family Link. Użyj konta rodzica w Family Link. Jeśli Google poprosi o potwierdzenie, potwierdź je na swoim telefonie; numer do wyboru jest pokazany w stanie info.loginPageText. Hasło jest przechowywane w postaci zaszyfrowanej, pliki cookie sesji są przechowywane w postaci zaszyfrowanej w katalogu danych instancji.",
+	"rawDataHelp": "Przechowuje każdą odpowiedź interfejsu API Family Link w poniższych stanach w stanie surowym i zapisuje ją w dzienniku debugowania. Odpowiedzi zawierają dane osobowe, takie jak lokalizacje i nazwiska, wyłącznie na potrzeby analizy."
+}

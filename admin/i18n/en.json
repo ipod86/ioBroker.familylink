@@ -1,0 +1,15 @@
+{
+	"Google account": "Google account",
+	"loginInfo": "The adapter logs in with an invisible Chrome, like the Family Link website. Use the account of a parent in Family Link. If Google asks for a confirmation, confirm it on your phone; the number to choose is shown in the state info.loginPageText. The password is stored encrypted, the session cookies are stored encrypted in the instance data directory.",
+	"Google account (e-mail) of a parent": "Google account (e-mail) of a parent",
+	"Password": "Password",
+	"Wait for confirmation on the phone": "Wait for confirmation on the phone",
+	"challengeHelp": "How long the login waits for a Google confirmation (two-step verification). 0 = do not wait.",
+	"Data": "Data",
+	"Poll interval": "Poll interval",
+	"Read the location of the children": "Read the location of the children",
+	"Send the location to places": "Send the location to places",
+	"Send only the first name to places": "Send only the first name to places",
+	"Store the raw API answers (debug)": "Store the raw API answers (debug)",
+	"rawDataHelp": "Stores every answer of the Family Link API in the states below raw and writes it to the debug log. Only for analysis, the answers contain personal data like locations and names."
+}

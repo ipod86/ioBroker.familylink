@@ -1,0 +1,130 @@
+{
+	"i18n": true,
+	"type": "panel",
+	"items": {
+		"_hdrLogin": {
+			"type": "header",
+			"text": "Google account",
+			"size": 3,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"_loginInfo": {
+			"type": "staticText",
+			"text": "loginInfo",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"googleUsername": {
+			"type": "text",
+			"label": "Google account (e-mail) of a parent",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"googlePassword": {
+			"type": "password",
+			"label": "Password",
+			"repeat": false,
+			"visible": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"challengeTimeout": {
+			"type": "number",
+			"label": "Wait for confirmation on the phone",
+			"help": "challengeHelp",
+			"unit": "s",
+			"min": 0,
+			"max": 900,
+			"step": 10,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"_hdrData": {
+			"type": "header",
+			"text": "Data",
+			"size": 3,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"pollInterval": {
+			"type": "number",
+			"label": "Poll interval",
+			"unit": "min",
+			"min": 1,
+			"max": 1440,
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"location": {
+			"type": "checkbox",
+			"label": "Read the location of the children",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"placesInstance": {
+			"type": "instance",
+			"adapter": "places",
+			"label": "Send the location to places",
+			"allowDeactivate": true,
+			"hidden": "!data.location",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"placesFirstName": {
+			"type": "checkbox",
+			"label": "Send only the first name to places",
+			"hidden": "!data.location || !data.placesInstance",
+			"xs": 12,
+			"sm": 12,
+			"md": 6,
+			"lg": 4,
+			"xl": 4
+		},
+		"rawData": {
+			"type": "checkbox",
+			"label": "Store the raw API answers (debug)",
+			"help": "rawDataHelp",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 8,
+			"xl": 8
+		}
+	}
+}
