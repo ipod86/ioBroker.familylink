@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { firstName, IdAllocator, isLegacyChildKey, isLegacyDeviceKey, sanitizeName } from './ids';
+import { firstName, IdAllocator, isLegacyChildKey, isLegacyDeviceKey, MissingTracker, sanitizeName } from './ids';
 
 // same as utils.FORBIDDEN_CHARS of adapter-core
 const FORBIDDEN = /[^._\-/ :!#$%&()+=@^{}|~\p{Ll}\p{Lu}\p{Nd}]+/gu;
@@ -51,5 +51,21 @@ describe('ids', () => {
 		assert.equal(isLegacyDeviceKey('aannnppaexampleexampleexampleexampleexample'), true);
 		assert.equal(isLegacyDeviceKey('aannn_Tablet'), false);
 		assert.equal(isLegacyDeviceKey('Tab_Max-Moritz'), false);
+	});
+
+	it('deletes only after two successful answers without the key', () => {
+		const tracker = new MissingTracker();
+		const known = ['anna', 'ben'];
+		assert.deepEqual(tracker.observe(known, ['anna'], true), []);
+		// an error or an empty answer neither deletes nor counts
+		assert.deepEqual(tracker.observe(known, [], false), []);
+		assert.deepEqual(tracker.observe(known, ['anna'], true), ['ben']);
+		// after a deletion the count starts again
+		assert.deepEqual(tracker.observe(known, ['anna'], true), []);
+		const other = new MissingTracker();
+		other.observe(known, ['anna'], true);
+		other.observe(known, ['anna', 'ben'], true);
+		assert.deepEqual(other.observe(known, ['anna'], true), []);
+		assert.deepEqual(other.observe(known, ['anna'], true), ['ben']);
 	});
 });
