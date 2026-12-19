@@ -39,6 +39,8 @@ class Familylink extends utils.Adapter {
   lastBrowserRefresh = 0;
   loggedIn = false;
   children = [];
+  /** devices per child id, for the settings page */
+  childDevices = /* @__PURE__ */ new Map();
   /** state ids that exist, to create objects only once */
   ensured = /* @__PURE__ */ new Set();
   /** last location timestamp sent to places, per child */
@@ -52,6 +54,7 @@ class Familylink extends utils.Adapter {
     });
     this.on("ready", this.onReady.bind(this));
     this.on("stateChange", this.onStateChange.bind(this));
+    this.on("message", this.onMessage.bind(this));
     this.on("unload", this.onUnload.bind(this));
   }
   async onReady() {
@@ -215,6 +218,10 @@ class Familylink extends utils.Adapter {
     const usage = await this.api.getAppsAndUsage(child.id);
     const now = /* @__PURE__ */ new Date();
     const devices = (0, import_parse.parseDevices)(usage);
+    this.childDevices.set(
+      child.id,
+      devices.map((d) => ({ id: d.id, name: d.name }))
+    );
     const appNames = (0, import_parse.parseAppNames)(usage);
     const screen = (0, import_parse.parseScreenTime)(usage, now);
     const limits = await this.api.getAppliedTimeLimits(child.id);
@@ -399,16 +406,44 @@ class Familylink extends utils.Adapter {
       { name: "Locating device (id)", type: "string", role: "text", ...ro },
       location.sourceDeviceId
     );
-    if (this.config.placesInstance && this.placesSent.get(child.id) !== location.timestamp) {
-      this.placesSent.set(child.id, location.timestamp);
-      const user = this.config.placesFirstName ? child.name.split(/\s+/)[0] : child.name;
-      this.log.debug(`Sending the location of ${user} to ${this.config.placesInstance}.`);
-      this.sendTo(this.config.placesInstance, "send", {
-        user,
-        latitude: location.latitude,
-        longitude: location.longitude,
-        timestamp: location.timestamp
-      });
+    await this.sendToPlaces(
+      child,
+      location.latitude,
+      location.longitude,
+      location.timestamp,
+      location.sourceDeviceId
+    );
+  }
+  /**
+   * Send a location to places for every enabled mapping row of this child and the locating device.
+   *
+   * @param child - the child
+   * @param latitude - latitude
+   * @param longitude - longitude
+   * @param timestamp - time of the fix (ms)
+   * @param deviceId - device that provided the location
+   */
+  async sendToPlaces(child, latitude, longitude, timestamp, deviceId) {
+    const instance = this.config.placesInstance;
+    if (!instance) {
+      return;
+    }
+    const rows = (Array.isArray(this.config.placesMapping) ? this.config.placesMapping : []).filter(
+      (row) => row.enabled && row.child === child.id && (!row.device || row.device === deviceId)
+    );
+    for (const row of rows) {
+      const user = (row.name || "").trim() || child.name.split(/\s+/)[0];
+      const key = `${child.id}|${user}`;
+      if (this.placesSent.get(key) === timestamp) {
+        continue;
+      }
+      this.placesSent.set(key, timestamp);
+      this.log.debug(`Sending the location of ${child.name} (device ${deviceId}) as "${user}" to ${instance}.`);
+      try {
+        await this.sendToAsync(instance, "send", { user, latitude, longitude, timestamp }, { timeout: 1e4 });
+      } catch (e) {
+        this.log.warn(`Could not send the location of ${user} to ${instance}: ${e.message}`);
+      }
     }
   }
   async ensureObject(id, type, name, native = {}) {
@@ -545,6 +580,44 @@ class Familylink extends utils.Adapter {
     const obj = await this.getForeignObjectAsync(channelId);
     const native = obj?.native;
     return native?.deviceId || fallback;
+  }
+  /**
+   * Lists for the settings page (selectSendTo) and the help for AI agents.
+   *
+   * @param obj - the message
+   */
+  onMessage(obj) {
+    if (!obj?.command || !obj.callback) {
+      return;
+    }
+    const reply = (result) => {
+      this.sendTo(obj.from, obj.command, result, obj.callback);
+    };
+    switch (obj.command) {
+      case "getChildren":
+        reply(this.children.map((c) => ({ label: c.name, value: c.id })));
+        break;
+      case "getDevices": {
+        const list = [{ label: "Any device", value: "" }];
+        for (const child of this.children) {
+          for (const device of this.childDevices.get(child.id) ?? []) {
+            list.push({ label: `${child.name}: ${device.name}`, value: device.id });
+          }
+        }
+        reply(list);
+        break;
+      }
+      case "help":
+        reply({
+          commands: {
+            getChildren: "List of the supervised children as [{label, value}] (value = child id)",
+            getDevices: "List of the devices of all children as [{label, value}] (value = device id)"
+          }
+        });
+        break;
+      default:
+        reply({ error: `Unknown command ${obj.command}` });
+    }
   }
   onUnload(callback) {
     this.unloading = true;
