@@ -59,6 +59,8 @@ const CHILD_STATES = [
 const DEVICE_STATES = [
 	'name',
 	'screenTimeToday',
+	'usedToday',
+	'usageDayStart',
 	'dailyLimit',
 	'dailyLimitEnabled',
 	'remaining',
@@ -79,6 +81,8 @@ const TXT = {
 		noLimit: 'no daily limit',
 		limit: 'Limit',
 		left: 'left',
+		perDevice: 'per device',
+		limitDay: 'limit day from',
 		reached: 'Limit reached',
 		bonus: 'Bonus',
 		locked: 'Locked',
@@ -121,6 +125,8 @@ const TXT = {
 		noLimit: 'kein Tageslimit',
 		limit: 'Limit',
 		left: 'übrig',
+		perDevice: 'pro Gerät',
+		limitDay: 'Limit-Tag ab',
 		reached: 'Limit erreicht',
 		bonus: 'Bonus',
 		locked: 'Gesperrt',
@@ -580,27 +586,49 @@ class FamilyLinkChild extends IobWebComponent {
 	_screenTime() {
 		const t = this.t;
 		const total = Number(this.cv('screenTimeToday')) || 0;
+		// the limit counts per device over Google's usage day (e.g. 6:00 to 6:00), not per calendar day:
+		// show the device that is closest to its limit
 		let limit = 0;
 		let left = null;
+		let pctMax = 0;
 		for (const d of this._devices) {
-			if (this.dv(d, 'dailyLimitEnabled') === true && Number(this.dv(d, 'dailyLimit')) > 0) {
-				limit = Math.max(limit, Number(this.dv(d, 'dailyLimit')));
+			const dl = Number(this.dv(d, 'dailyLimit')) || 0;
+			if (this.dv(d, 'dailyLimitEnabled') === true && dl > 0) {
+				limit = Math.max(limit, dl);
 				const r = this.dv(d, 'remaining');
 				if (typeof r === 'number') {
 					left = left === null ? r : Math.min(left, r);
 				}
+				pctMax = Math.max(pctMax, this._limitUsed(d, dl) / dl);
 			}
 		}
 		let html = `<div class="sec"><div class="ttl">${esc(t.screenTime)}</div><div class="big">${hm(total)}<small>${esc(t.h)}</small></div>`;
 		if (limit) {
-			const pct = Math.min(100, (total / limit) * 100);
-			html += `<div class="bar${total >= limit ? ' over' : ''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub">${esc(t.limit)} ${hm(limit)} ${esc(t.h)}${
+			const pct = Math.min(100, pctMax * 100);
+			html += `<div class="bar${pctMax >= 1 || left === 0 ? ' over' : ''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub">${esc(t.limit)} ${hm(limit)} ${esc(t.h)} ${esc(t.perDevice)}${
 				left !== null ? ` · ${hm(left)} ${esc(t.h)} ${esc(t.left)}` : ''
 			}</div>`;
 		} else {
 			html += `<div class="sub">${esc(t.noLimit)}</div>`;
 		}
 		return `${html}</div>`;
+	}
+
+	/**
+	 * Minutes that count against the daily limit of a device: Google's own counter for the usage day,
+	 * which leaves out always allowed apps. Falls back to the calendar day screen time.
+	 *
+	 * @param {string} d device key
+	 * @param {number} limit daily limit in minutes
+	 * @returns {number} minutes
+	 */
+	_limitUsed(d, limit) {
+		const used = this.dv(d, 'usedToday');
+		if (typeof used === 'number') {
+			return used;
+		}
+		const r = this.dv(d, 'remaining');
+		return typeof r === 'number' ? Math.max(0, limit - r) : Number(this.dv(d, 'screenTimeToday')) || 0;
 	}
 
 	/** @param {typeof DEFAULTS} cfg settings */
@@ -627,9 +655,16 @@ class FamilyLinkChild extends IobWebComponent {
 			}</div>`;
 			if (limitOn && limit > 0) {
 				const r = this.dv(d, 'remaining');
-				html += `<div class="bar${used >= limit ? ' over' : ''}"><i style="width:${Math.min(100, (used / limit) * 100).toFixed(1)}%"></i></div><div class="sub">${hm(used)} / ${hm(limit)} ${esc(t.h)}${
+				const counted = this._limitUsed(d, limit);
+				const over = counted >= limit || r === 0;
+				const start = Number(this.dv(d, 'usageDayStart'));
+				const from =
+					start > 0
+						? ` · ${esc(t.limitDay)} ${new Date(start).toLocaleTimeString(this.systemLang || undefined, { hour: '2-digit', minute: '2-digit' })}`
+						: '';
+				html += `<div class="bar${over ? ' over' : ''}"><i style="width:${over ? 100 : Math.min(100, (counted / limit) * 100).toFixed(1)}%"></i></div><div class="sub">${hm(counted)} / ${hm(limit)} ${esc(t.h)}${
 					typeof r === 'number' ? ` · ${hm(r)} ${esc(t.h)} ${esc(t.left)}` : ''
-				}</div>`;
+				}${from}</div>`;
 			} else {
 				html += `<div class="sub">${hm(used)} ${esc(t.h)} · ${esc(t.noLimit)}</div>`;
 			}
