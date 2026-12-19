@@ -240,7 +240,8 @@ export class FamilyLinkApi {
 				'GET',
 				`families/mine/location/${encodeURIComponent(childId)}`,
 				[
-					['locationRefreshMode', refresh ? 'REFRESH' : 'DO_NOT_REFRESH'],
+					// Google only accepts the numeric enum: 1 = do not refresh, 2 = refresh
+					['locationRefreshMode', refresh ? '2' : '1'],
 					['supportedConsents', 'SUPERVISED_LOCATION_SHARING'],
 				],
 				undefined,
