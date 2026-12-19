@@ -109,6 +109,7 @@ const TXT = {
 		allowed: 'Allowed',
 		blocked: 'Blocked',
 		noOwnLimit: 'No limit',
+		unlimited: 'Unlimited',
 		appliesTo: 'Applies to all devices of the child',
 		alwaysAllowed: 'always allowed',
 		min: 'min',
@@ -153,6 +154,7 @@ const TXT = {
 		allowed: 'Erlaubt',
 		blocked: 'Gesperrt',
 		noOwnLimit: 'Kein Limit',
+		unlimited: 'Unbegrenzt',
 		appliesTo: 'Gilt für alle Geräte des Kindes',
 		alwaysAllowed: 'immer erlaubt',
 		min: 'min',
@@ -789,11 +791,22 @@ class FamilyLinkChild extends IobWebComponent {
 			const pb = this._pending.get(`blk|${a.app}`);
 			const blocked = pb && Date.now() - pb.at < 60000 && pb.value !== a.blocked ? pb.value : a.blocked === true;
 			const pl = this._pending.get(`lim|${a.app}`);
+			// -2 = always allowed (does not count, stays usable when the daily limit is used up),
+			// -1 = no own limit (counts against the daily limit), >= 0 = own limit in minutes
 			const limit =
-				pl && Date.now() - pl.at < 60000 ? pl.value : typeof a.dailyLimit === 'number' ? a.dailyLimit : -1;
+				pl && Date.now() - pl.at < 60000
+					? pl.value
+					: a.alwaysAllowed
+						? -2
+						: typeof a.dailyLimit === 'number'
+							? a.dailyLimit
+							: -1;
 			const key = this._appKeys.get(a.app);
 			const dis = key ? '' : ' disabled';
-			const opts = [`<option value="-1"${limit < 0 ? ' selected' : ''}>${esc(t.noOwnLimit)}</option>`]
+			const opts = [
+				`<option value="-2"${limit === -2 ? ' selected' : ''}>${esc(t.unlimited)}</option>`,
+				`<option value="-1"${limit === -1 ? ' selected' : ''}>${esc(t.noOwnLimit)}</option>`,
+			]
 				.concat(
 					[...new Set([...LIMITS, ...(limit >= 0 ? [limit] : [])])]
 						.sort((x, y) => x - y)
@@ -804,7 +817,6 @@ class FamilyLinkChild extends IobWebComponent {
 				.join('');
 			const sub = [];
 			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
-			a.alwaysAllowed && sub.push(t.alwaysAllowed);
 			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
 			return `<div class="ai"><span class="nm" title="${esc(a.app)}">${esc(a.name || a.app)}</span><span class="ctl"><button class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}" data-val="${blocked ? 0 : 1}"${dis}>${esc(blocked ? t.blocked : t.allowed)}</button><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
 				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
@@ -983,7 +995,17 @@ class FamilyLinkChild extends IobWebComponent {
 			} else if (el.dataset.cmd === 'limit') {
 				const key = this._appKeys.get(el.dataset.app);
 				const minutes = Number(el.value);
-				key && void this._send(`${this.child}.apps.${key}.dailyLimit`, minutes, `lim|${el.dataset.app}`);
+				const base = `${this.child}.apps.${key}`;
+				if (!key) {
+					return;
+				}
+				if (minutes === -2) {
+					this._pending.set(`lim|${el.dataset.app}`, { value: -2, at: Date.now() });
+					void this._send(`${base}.alwaysAllowed`, true);
+				} else {
+					// -1 clears every restriction of the app (also "always allowed"); a limit replaces it
+					void this._send(`${base}.dailyLimit`, minutes, `lim|${el.dataset.app}`);
+				}
 			}
 		});
 		wrap.addEventListener('input', e => {
