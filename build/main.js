@@ -33,6 +33,7 @@ class Familylink extends utils.Adapter {
   session;
   pollTimer;
   polling = false;
+  unloading = false;
   failedLogins = 0;
   lastLoginAttempt = 0;
   lastBrowserRefresh = 0;
@@ -55,6 +56,11 @@ class Familylink extends utils.Adapter {
   }
   async onReady() {
     await this.setState("info.connection", false, true);
+    await this.setForeignObjectNotExistsAsync(this.namespace, {
+      type: "meta",
+      common: { name: "Files of the instance", type: "meta.user" },
+      native: {}
+    });
     this.api = new import_api.FamilyLinkApi((endpoint, childId, data) => void this.storeRaw(endpoint, childId, data));
     this.session = new import_session.GoogleSession(
       this,
@@ -75,6 +81,9 @@ class Familylink extends utils.Adapter {
     return minutes * 6e4;
   }
   schedulePoll(delayMs) {
+    if (this.unloading) {
+      return;
+    }
     if (this.pollTimer) {
       this.clearTimeout(this.pollTimer);
     }
@@ -538,6 +547,7 @@ class Familylink extends utils.Adapter {
     return native?.deviceId || fallback;
   }
   onUnload(callback) {
+    this.unloading = true;
     try {
       if (this.pollTimer) {
         this.clearTimeout(this.pollTimer);

@@ -43,6 +43,13 @@ const LOGIN_SCREENSHOT_FILE = "login/current.png";
 const SESSION_FILE = "session.enc";
 const LOGIN_URL = "https://accounts.google.com/ServiceLogin?hl=en&continue=https://familylink.google.com/";
 const REQUIRED_COOKIE_NAMES = ["SID", "SAPISID"];
+function isLoginPage(url) {
+  try {
+    return new URL(url).hostname === "accounts.google.com";
+  } catch {
+    return false;
+  }
+}
 function isNetworkError(e) {
   let text = "";
   let current = e;
@@ -218,7 +225,7 @@ ${text.trim().slice(0, 2e3)}`,
     const deadline = Date.now() + timeoutSeconds * 1e3;
     let poll = 0;
     while (Date.now() < deadline && !this.stopped) {
-      if (!page.url().includes("accounts.google.com")) {
+      if (!isLoginPage(page.url())) {
         this.log.info("Confirmation accepted, continuing the login.");
         return true;
       }
@@ -229,7 +236,7 @@ ${text.trim().slice(0, 2e3)}`,
       await this.wait(5e3);
     }
     this.log.warn("The Google confirmation was not answered in time.");
-    return !page.url().includes("accounts.google.com");
+    return !isLoginPage(page.url());
   }
   /**
    * Take the cookies from the browser and keep them if the Family Link API accepts them.
@@ -276,7 +283,7 @@ ${text.trim().slice(0, 2e3)}`,
       }
       await page.goto(LOGIN_URL, { waitUntil: "networkidle2", timeout: 6e4 });
       await this.wait(3e3);
-      if (!page.url().includes("accounts.google.com")) {
+      if (!isLoginPage(page.url())) {
         return await this.takeCookiesFromPage(page);
       }
       this.log.debug("The browser profile is not logged in.");
@@ -331,7 +338,7 @@ ${text.trim().slice(0, 2e3)}`,
       this.log.info("Logging in to Google.");
       await page.goto(LOGIN_URL, { waitUntil: "networkidle2", timeout: 6e4 });
       await this.wait(3e3);
-      if (page.url().includes("accounts.google.com")) {
+      if (isLoginPage(page.url())) {
         step = "enter user name";
         const userElement = await page.$(`[data-email="${username.replace(/"/g, "")}"]`);
         if (userElement) {
@@ -345,7 +352,7 @@ ${text.trim().slice(0, 2e3)}`,
         await page.locator('input[type="password"]').fill(this.host.config.googlePassword);
         await page.locator("#passwordNext").click();
         await this.wait(4e3);
-        if (page.url().includes("accounts.google.com")) {
+        if (isLoginPage(page.url())) {
           step = "confirmation";
           const timeout = this.host.config.challengeTimeout ?? 120;
           let confirmed = false;
