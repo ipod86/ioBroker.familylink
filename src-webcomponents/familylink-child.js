@@ -234,7 +234,7 @@ const STYLE = `
 .head .n { flex: 1; min-width: 0; }
 .head .name { font-size: 1.2em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sub { opacity: .7; font-size: .85em; }
-.bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
+.bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
 /* only the own icons: Leaflet draws the marker into an svg of its own size */
 .ic { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; }
 .big { font-size: 2em; font-weight: 700; line-height: 1.1; }
@@ -566,10 +566,15 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		const place = this.cv('location.placeName');
 		place && subs.push(String(place));
-		const bat = this.cv('location.battery');
+		// with the device list shown, every device has its own battery: no ambiguous child battery here.
+		// Without it, show the battery of the device that provided the location, with its name.
+		const bat = this.cfg.showDevices ? null : this.cv('location.battery');
+		const src = String(this.cv('location.sourceDevice') || '');
+		const batTitle = src ? ` title="${esc(src)}"` : '';
+		const batLabel = src ? `${esc(src)} · ` : '';
 		return `<div class="head"><div class="avatar">${esc(initials)}</div><div class="n"><div class="name">${esc(name)}</div>${
 			subs.length ? `<div class="sub">${esc(subs.join(' · '))}</div>` : ''
-		}</div>${typeof bat === 'number' ? `<span class="bat">${ICON.battery}${bat} %</span>` : ''}</div>`;
+		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}${bat} %</span>` : ''}</div>`;
 	}
 
 	_screenTime() {
