@@ -98,7 +98,7 @@ function parseDevices(data) {
     const model = str(display.model);
     devices.push({
       id,
-      name: str(display.friendlyName) || model || id,
+      name: str(display.friendlyName).trim() || model || id,
       model,
       lastActivity: numberFrom(display.lastActivityTimeMillis) ?? 0
     });
