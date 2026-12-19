@@ -33,6 +33,7 @@ export const DEFAULTS = {
 
 const CHILD_STATES = [
 	'name',
+	'givenName',
 	'birthday',
 	'screenTimeToday',
 	'appsToday',
@@ -537,7 +538,9 @@ class FamilyLinkChild extends IobWebComponent {
 
 	_header() {
 		const t = this.t;
-		const name = String(this.cv('name') || this.child.split('.').pop());
+		// first name only: givenName from Google, else the first word of the display name
+		const full = String(this.cv('name') || this.child.split('.').pop());
+		const name = String(this.cv('givenName') || full.split(/\s+/)[0] || full);
 		const initials = name
 			.split(/[\s-]+/)
 			.filter(Boolean)
