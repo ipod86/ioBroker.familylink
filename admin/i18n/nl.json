@@ -1,15 +1,19 @@
 {
+	"Active": "Actief",
+	"Child": "Kind",
 	"Data": "Gegevens",
+	"Device": "Apparaat",
 	"Google account": "Google-account",
 	"Google account (e-mail) of a parent": "Google-account (e-mail) van een ouder",
+	"Name in places": "Naam op plaatsen",
 	"Password": "Wachtwoord",
 	"Poll interval": "Poll-interval",
 	"Read the location of the children": "Lees de locatie van de kinderen",
-	"Send only the first name to places": "Stuur alleen de voornaam naar plaatsen",
 	"Send the location to places": "Stuur de locatie naar plaatsen",
 	"Store the raw API answers (debug)": "Bewaar de onbewerkte API-antwoorden (debug)",
 	"Wait for confirmation on the phone": "Wacht op bevestiging aan de telefoon",
 	"challengeHelp": "Hoe lang de login wacht op een Google-bevestiging (tweestapsverificatie). 0 = wacht niet.",
 	"loginInfo": "De adapter logt in met onzichtbaar Chrome, zoals de Family Link-website. Gebruik het account van een ouder in Family Link. Als Google om een ​​bevestiging vraagt, bevestig deze dan op je telefoon; het te kiezen nummer wordt weergegeven in de status info.loginPageText. Het wachtwoord wordt versleuteld opgeslagen, de sessiecookies worden versleuteld opgeslagen in de instancedatadirectory.",
+	"placesInfo": "Eén rij per kind (en apparaat indien gewenst): de locatie wordt verzonden naar plaatsen onder de opgegeven naam. \"Elk apparaat\" verzendt de locatie, ongeacht het apparaat van het kind dat het heeft opgegeven; als er een apparaat is geselecteerd, worden alleen locaties van dat apparaat verzonden. Kinderen en apparaten worden vermeld zodra de adapter actief is en is ingelogd.",
 	"rawDataHelp": "Slaat elk antwoord van de Family Link API op in de onderstaande statussen en schrijft het naar het foutopsporingslogboek. Alleen voor analyse bevatten de antwoorden persoonlijke gegevens zoals locaties en namen."
 }

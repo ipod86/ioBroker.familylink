@@ -105,15 +105,64 @@
 			"lg": 4,
 			"xl": 4
 		},
-		"placesFirstName": {
-			"type": "checkbox",
-			"label": "Send only the first name to places",
+		"_placesInfo": {
+			"type": "staticText",
+			"text": "placesInfo",
 			"hidden": "!data.location || !data.placesInstance",
+			"newLine": true,
 			"xs": 12,
 			"sm": 12,
-			"md": 6,
-			"lg": 4,
-			"xl": 4
+			"md": 12,
+			"lg": 12,
+			"xl": 12
+		},
+		"placesMapping": {
+			"type": "table",
+			"hidden": "!data.location || !data.placesInstance",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 12,
+			"xl": 12,
+			"uniqueColumns": [
+				"child",
+				"device"
+			],
+			"items": [
+				{
+					"type": "checkbox",
+					"attr": "enabled",
+					"title": "Active",
+					"width": "10%",
+					"default": true
+				},
+				{
+					"type": "selectSendTo",
+					"attr": "child",
+					"title": "Child",
+					"command": "getChildren",
+					"noTranslation": true,
+					"width": "30%",
+					"default": ""
+				},
+				{
+					"type": "selectSendTo",
+					"attr": "device",
+					"title": "Device",
+					"command": "getDevices",
+					"noTranslation": true,
+					"width": "30%",
+					"default": ""
+				},
+				{
+					"type": "text",
+					"attr": "name",
+					"title": "Name in places",
+					"width": "30%",
+					"default": ""
+				}
+			]
 		},
 		"rawData": {
 			"type": "checkbox",

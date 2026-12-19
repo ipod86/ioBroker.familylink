@@ -9,7 +9,11 @@
 	"Poll interval": "Poll interval",
 	"Read the location of the children": "Read the location of the children",
 	"Send the location to places": "Send the location to places",
-	"Send only the first name to places": "Send only the first name to places",
 	"Store the raw API answers (debug)": "Store the raw API answers (debug)",
-	"rawDataHelp": "Stores every answer of the Family Link API in the states below raw and writes it to the debug log. Only for analysis, the answers contain personal data like locations and names."
+	"rawDataHelp": "Stores every answer of the Family Link API in the states below raw and writes it to the debug log. Only for analysis, the answers contain personal data like locations and names.",
+	"placesInfo": "One row per child (and device if wanted): the location is sent to places under the given name. \"Any device\" sends the location whatever device of the child provided it; with a device selected, only locations of that device are sent. Children and devices are listed once the adapter is running and logged in.",
+	"Active": "Active",
+	"Child": "Child",
+	"Device": "Device",
+	"Name in places": "Name in places"
 }

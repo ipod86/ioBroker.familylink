@@ -1,15 +1,19 @@
 {
+	"Active": "Actif",
+	"Child": "Enfant",
 	"Data": "Données",
+	"Device": "Appareil",
 	"Google account": "Compte Google",
 	"Google account (e-mail) of a parent": "Compte Google (e-mail) d'un parent",
+	"Name in places": "Nom par endroits",
 	"Password": "Mot de passe",
 	"Poll interval": "Intervalle d'interrogation",
 	"Read the location of the children": "Lire l'emplacement des enfants",
-	"Send only the first name to places": "Envoyer uniquement le prénom aux lieux",
 	"Send the location to places": "Envoyer l'emplacement à des lieux",
 	"Store the raw API answers (debug)": "Stocker les réponses brutes de l'API (débogage)",
 	"Wait for confirmation on the phone": "Attendez la confirmation au téléphone",
 	"challengeHelp": "Combien de temps la connexion attend une confirmation de Google (vérification en deux étapes). 0 = ne pas attendre.",
 	"loginInfo": "L'adaptateur se connecte avec un Chrome invisible, comme le site Web Family Link. Utilisez le compte d'un parent dans Family Link. Si Google demande une confirmation, confirmez-la sur votre téléphone ; le numéro à choisir est affiché dans l'état info.loginPageText. Le mot de passe est stocké crypté, les cookies de session sont stockés cryptés dans le répertoire des données de l'instance.",
+	"placesInfo": "Une ligne par enfant (et appareil si souhaité) : la localisation est envoyée aux lieux portant le nom donné. « Tout appareil » envoie l'emplacement quel que soit l'appareil de l'enfant qui l'a fourni ; avec un appareil sélectionné, seuls les emplacements de cet appareil sont envoyés. Les enfants et les appareils sont répertoriés une fois que l'adaptateur est en cours d'exécution et connecté.",
 	"rawDataHelp": "Stocke chaque réponse de l'API Family Link dans les états ci-dessous (brut) et l'écrit dans le journal de débogage. Uniquement à des fins d'analyse, les réponses contiennent des données personnelles telles que des lieux et des noms."
 }

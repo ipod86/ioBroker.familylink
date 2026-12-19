@@ -1,6 +1,18 @@
 // This file extends the AdapterConfig type from "@iobroker/types"
 
 // Augment the globally declared type ioBroker.AdapterConfig
+/** One row of the places table. */
+interface PlacesMapping {
+	/** Row is active. */
+	enabled: boolean;
+	/** Child id. */
+	child: string;
+	/** Device id, empty = any device of the child. */
+	device: string;
+	/** User name in places. */
+	name: string;
+}
+
 declare global {
 	namespace ioBroker {
 		interface AdapterConfig {
@@ -16,8 +28,8 @@ declare global {
 			location: boolean;
 			/** places instance to send the location to, empty = none. */
 			placesInstance: string;
-			/** Send only the first name to places. */
-			placesFirstName: boolean;
+			/** Which child and device sends its location to places, and under which name. */
+			placesMapping: PlacesMapping[];
 			/** Keep the raw answers of the API in states and the debug log. */
 			rawData: boolean;
 		}
