@@ -96,6 +96,7 @@
 		"location": true,
 		"placesInstance": "",
 		"placesMapping": [],
+		"lockKeepsAllowedApps": true,
 		"rawData": false
 	},
 	"objects": [],

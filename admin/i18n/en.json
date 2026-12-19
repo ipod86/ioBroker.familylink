@@ -15,5 +15,7 @@
 	"Active": "Active",
 	"Child": "Child",
 	"Device": "Device",
-	"Name in places": "Name in places"
+	"Name in places": "Name in places",
+	"Lock keeps the always allowed apps": "Lock keeps the always allowed apps",
+	"lockKeepsAllowedAppsHelp": "On: a locked device still opens the always allowed apps from the lock screen (as the Family Link app does when its lock screen setting is on). Off: a lock leaves only emergency calls."
 }

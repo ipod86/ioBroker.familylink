@@ -5,6 +5,7 @@
 	"Device": "Dispositivo",
 	"Google account": "cuenta de google",
 	"Google account (e-mail) of a parent": "Cuenta de Google (correo electrónico) de un padre",
+	"Lock keeps the always allowed apps": "El bloqueo mantiene las aplicaciones siempre permitidas",
 	"Name in places": "Nombre en lugares",
 	"Password": "Contraseña",
 	"Poll interval": "Intervalo de encuesta",
@@ -13,6 +14,7 @@
 	"Store the raw API answers (debug)": "Almacene las respuestas API sin procesar (depuración)",
 	"Wait for confirmation on the phone": "Esperar confirmación por teléfono",
 	"challengeHelp": "Cuánto tiempo espera el inicio de sesión hasta una confirmación de Google (verificación en dos pasos). 0 = no espere.",
+	"lockKeepsAllowedAppsHelp": "Activado: un dispositivo bloqueado aún abre las aplicaciones siempre permitidas desde la pantalla de bloqueo (como lo hace la aplicación Family Link cuando la configuración de pantalla de bloqueo está activada). Desactivado: un bloqueo deja solo llamadas de emergencia.",
 	"loginInfo": "El adaptador inicia sesión con un Chrome invisible, como el sitio web de Family Link. Utilice la cuenta de uno de sus padres en Family Link. Si Google solicita una confirmación, confírmela en su teléfono; el número a elegir se muestra en el estado info.loginPageText. La contraseña se almacena cifrada, las cookies de sesión se almacenan cifradas en el directorio de datos de la instancia.",
 	"placesInfo": "Una fila por niño (y dispositivo si se desea): la ubicación se envía a los lugares con el nombre de pila. \"Cualquier dispositivo\" envía la ubicación cualquiera que sea el dispositivo del niño que la haya proporcionado; con un dispositivo seleccionado, solo se envían las ubicaciones de ese dispositivo. Los niños y los dispositivos aparecen en la lista una vez que el adaptador se está ejecutando y se ha iniciado sesión.",
 	"rawDataHelp": "Almacena todas las respuestas de la API de Family Link en los estados siguientes sin formato y las escribe en el registro de depuración. Sólo para análisis, las respuestas contienen datos personales como ubicaciones y nombres."

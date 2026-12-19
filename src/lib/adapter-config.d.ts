@@ -30,6 +30,8 @@ declare global {
 			placesInstance: string;
 			/** Which child and device sends its location to places, and under which name. */
 			placesMapping: PlacesMapping[];
+			/** Lock with code 7 (always allowed apps stay usable) instead of 1 (emergency calls only). */
+			lockKeepsAllowedApps: boolean;
 			/** Keep the raw answers of the API in states and the debug log. */
 			rawData: boolean;
 		}

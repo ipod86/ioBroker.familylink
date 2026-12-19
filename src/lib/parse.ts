@@ -20,6 +20,10 @@ export interface Child {
 	role?: string;
 	/** Age band as Google names it. */
 	ageBand?: string;
+	/** Given name. */
+	givenName?: string;
+	/** Family name. */
+	familyName?: string;
 }
 
 /** A device of a child as listed by the apps and usage endpoint. */
@@ -32,6 +36,8 @@ export interface ChildDevice {
 	model: string;
 	/** Last activity in ms since epoch, 0 if unknown. */
 	lastActivity: number;
+	/** What the device can do (capabilityInfo.capabilities), empty if not sent. */
+	capabilities: string[];
 }
 
 /** Screen time of one day, summed up from the app usage sessions. */
@@ -60,6 +66,12 @@ export interface DeviceLimits {
 	dailyLimitMinutes: number;
 	/** Minutes of a running time bonus that are left, 0 if no bonus. */
 	bonusMinutes: number;
+	/** Override id of the running time bonus (to cancel it), undefined if none. */
+	bonusOverrideId?: string;
+	/** Start of the usage day (ms, applied row [13]), undefined if not sent. */
+	usageDayStart?: number;
+	/** End of the usage day (ms, applied row [9]), undefined if not sent. */
+	usageDayEnd?: number;
 }
 
 /** Last known location of a child. */
@@ -78,6 +90,14 @@ export interface ChildLocation {
 	sourceDeviceId: string;
 	/** Battery level of the device that provided the location, undefined if not sent. */
 	battery?: number;
+	/** Raw battery state code of that device ([8][1]), undefined if not sent. */
+	batteryState?: number;
+	/** Saved place the child is at ([4] = [id, name, address]), empty if none. */
+	placeId: string;
+	/** Name of the saved place, empty if none. */
+	placeName: string;
+	/** Address of the saved place, empty if none. */
+	placeAddress: string;
 }
 
 type Json = unknown;
@@ -155,6 +175,8 @@ export function parseChildren(data: Json): Child[] {
 				year && month && day ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '',
 			role: str(member.role),
 			ageBand: str(member.ageBandLabel),
+			givenName: str(profile.givenName),
+			familyName: str(profile.familyName),
 		});
 	}
 	return children;
@@ -183,6 +205,10 @@ export function parseDevices(data: Json): ChildDevice[] {
 			name: str(display.friendlyName).trim() || model || id,
 			model,
 			lastActivity: numberFrom(display.lastActivityTimeMillis) ?? 0,
+			capabilities:
+				isObject(entry.capabilityInfo) && Array.isArray(entry.capabilityInfo.capabilities)
+					? entry.capabilityInfo.capabilities.filter((c): c is string => typeof c === 'string')
+					: [],
 		});
 	}
 	return devices;
@@ -286,6 +312,10 @@ export function parseAppliedLimits(data: Json, now: Date): DeviceLimits[] {
 			const ms = numberFrom(at(override, 10, 0));
 			bonusSeconds = ms === undefined ? undefined : ms / 1000;
 		}
+		if (action === 10 || action === 6) {
+			// as HA: the id is kept even when the duration is encoded in an unknown way
+			limits.bonusOverrideId = str(at(override, 0)) || undefined;
+		}
 		if (bonusSeconds !== undefined) {
 			// Google ends a bonus at its creation time plus its duration
 			const created = numberFrom(at(override, 1));
@@ -293,6 +323,8 @@ export function parseAppliedLimits(data: Json, now: Date): DeviceLimits[] {
 			limits.bonusMinutes = Math.max(0, Math.ceil(left / 60));
 		}
 
+		limits.usageDayStart = numberFrom(row[13]);
+		limits.usageDayEnd = numberFrom(row[9]);
 		const usedMs = numberFrom(row[20]);
 		if (usedMs !== undefined) {
 			limits.usedMinutes = Math.floor(usedMs / 60000);
@@ -322,20 +354,33 @@ export function parseAppliedLimits(data: Json, now: Date): DeviceLimits[] {
 }
 
 /**
- * Minutes left today, as the Family Link app shows them.
+ * Minutes left today, as HAFamilyLink computes them: only while the daily limit is on; a running bonus
+ * replaces the rest of the limit.
  *
  * @param limits - applied limits of the device
- * @returns minutes left, or null if no daily limit and no bonus applies
+ * @returns minutes left, or null if the daily limit is off or unknown
  */
 export function remainingMinutes(limits: DeviceLimits): number | null {
+	if (!limits.dailyLimitEnabled) {
+		return null;
+	}
 	if (limits.bonusMinutes > 0) {
-		// a bonus replaces the normal daily limit
 		return limits.bonusMinutes;
 	}
-	if (limits.dailyLimitEnabled) {
-		return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
+	return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
+}
+
+/**
+ * Minutes of the daily limit left, the bonus ignored (HA daily_limit_remaining, for "limit reached").
+ *
+ * @param limits - applied limits of the device
+ * @returns minutes left, or null if the daily limit is off or unknown
+ */
+export function dailyLimitRemaining(limits: DeviceLimits): number | null {
+	if (!limits.dailyLimitEnabled) {
+		return null;
 	}
-	return null;
+	return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
 }
 
 /**
@@ -358,6 +403,10 @@ export function parseLocation(data: Json): ChildLocation | undefined {
 		address: str(at(location, 5)),
 		sourceDeviceId: str(at(location, 6)),
 		battery: numberFrom(at(location, 8, 0)),
+		batteryState: numberFrom(at(location, 8, 1)),
+		placeId: Array.isArray(at(location, 4)) ? str(at(location, 4, 0)) : '',
+		placeName: Array.isArray(at(location, 4)) ? str(at(location, 4, 1)) : '',
+		placeAddress: Array.isArray(at(location, 4)) ? str(at(location, 4, 2)) : '',
 	};
 }
 
@@ -379,7 +428,18 @@ export interface ChildApp {
 	deviceIds: string[];
 	/** What a parent may change (capabilityBlock, capabilityUsageLimit, capabilityAlwaysAllowApp). */
 	capabilities: string[];
+	/** Where the app comes from (googlePlay, unknownAppSource = sideloaded or preinstalled). */
+	appSource: string;
+	/** Icon URL, empty if none. */
+	iconUrl: string;
+	/** true if Google sent a usage limit object (HA "apps with limits"). */
+	hasUsageLimit: boolean;
+	/** true if Google sent an always allowed object (HA leaves such apps out of "apps without limits"). */
+	hasAlwaysAllowedInfo: boolean;
 }
+
+/** Install times before 2010-01-02 are placeholders of system apps (Google sends 2010-01-01 or 1970). */
+const MIN_INSTALL_TIME = Date.UTC(2010, 0, 2);
 
 /**
  * Apps of a child with their settings from `people/{id}/appsandusage` (named JSON).
@@ -407,13 +467,18 @@ export function parseApps(data: Json): ChildApp[] {
 			blocked: setting.hidden === true,
 			alwaysAllowed: !!always && str(always.alwaysAllowedState) !== 'alwaysAllowedStateDisabled',
 			limitMinutes: limit ? (limitMinutes ?? 0) : undefined,
-			installTime: numberFrom(app.installTimeMillis) ?? 0,
+			installTime:
+				(numberFrom(app.installTimeMillis) ?? 0) >= MIN_INSTALL_TIME ? numberFrom(app.installTimeMillis)! : 0,
 			deviceIds: Array.isArray(app.deviceIds)
 				? app.deviceIds.filter((d): d is string => typeof d === 'string')
 				: [],
 			capabilities: Array.isArray(app.supervisionCapabilities)
 				? app.supervisionCapabilities.filter((c): c is string => typeof c === 'string')
 				: [],
+			appSource: str(app.appSource),
+			iconUrl: str(app.iconUrl),
+			hasUsageLimit: !!limit && Object.keys(limit).length > 0,
+			hasAlwaysAllowedInfo: !!always && Object.keys(always).length > 0,
 		});
 	}
 	return apps;
@@ -435,6 +500,12 @@ export interface DeviceDetails {
 	restrictions: string[];
 	/** Google Play services version, empty if unknown. */
 	playServices: string;
+	/** Raw battery state code ([22][1], meaning not confirmed, HA reads it neither), undefined if not sent. */
+	batteryState?: number;
+	/** Last sync of the supervision with Google (ms, [11][10][0]), undefined if not sent. */
+	lastSync?: number;
+	/** Last upload of the app usage (ms, [17][0]), undefined if not sent. */
+	lastUsageUpload?: number;
 }
 
 /**
@@ -470,6 +541,9 @@ export function parseDeviceDetails(data: Json): DeviceDetails[] {
 			timezone: str(at(device, 11, 0)),
 			restrictions,
 			playServices: str(at(device, 9, 2, 0)),
+			batteryState: numberFrom(at(device, 22, 1)),
+			lastSync: numberFrom(at(device, 11, 10, 0)),
+			lastUsageUpload: numberFrom(at(device, 17, 0)),
 		});
 	}
 	return result;
@@ -573,6 +647,22 @@ export function parsePlayCategory(data: Json): string | undefined {
 }
 
 /**
+ * All Google Play content categories (subkeys of the resource 11 rows: Apps & games, Movies, TV, Books).
+ *
+ * @param data - parsed answer of a settingResources read with resource 2
+ */
+export function parsePlayCategories(data: Json): string[] {
+	const result: string[] = [];
+	for (const row of settingRows(data, '11')) {
+		const subkey = at(row, 0, 1);
+		if (typeof subkey === 'string' && !result.includes(subkey)) {
+			result.push(subkey);
+		}
+	}
+	return result;
+}
+
+/**
  * Minutes as h:mm.
  *
  * @param minutes - minutes
@@ -634,6 +724,10 @@ export function appsPerDevice(
 
 /** A notification of the parent account. */
 export interface FamilyNotification {
+	/** Notification id. */
+	id: string;
+	/** Type code Google sends ([6]), undefined if none. */
+	typeCode?: number;
 	/** Time (ms). */
 	time: number;
 	/** Title, e.g. "New app installed". */
@@ -662,6 +756,8 @@ export function parseNotifications(data: Json): FamilyNotification[] {
 			continue;
 		}
 		result.push({
+			id: str(at(item, 0)),
+			typeCode: numberFrom(at(item, 6)),
 			time: seconds * 1000 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
 			title,
 			text: str(at(item, 3, 0)).trim(),
@@ -670,4 +766,35 @@ export function parseNotifications(data: Json): FamilyNotification[] {
 		});
 	}
 	return result.sort((a, b) => b.time - a.time);
+}
+
+/** Device capabilities HA gates its entities with (const.py). */
+export const CAP = {
+	onDemandLock: 'capabilityOnDemandLockDevice',
+	ring: 'capabilityRing',
+	unlockFor: 'capabilityUnlockFor',
+	unlockUntilDeadline: 'capabilityTimeLimitUnlockUntilLockDeadline',
+	bedtime: 'capabilityBedtime',
+	schoolTime: 'capabilitySchoolTimeMode',
+	lockWithDeadline: 'capabilityLockWithDeadline',
+	appActivity: 'capabilityAppActivity',
+	batteryReporting: 'capabilityBatteryReporting',
+} as const;
+/** A device enforces screen time rules (daily limit, windows) with one of these. */
+export const CAPS_TIME_LIMIT = [CAP.bedtime, CAP.lockWithDeadline];
+/** Bonus time needs one of these. */
+export const CAPS_BONUS = [CAP.unlockFor, CAP.unlockUntilDeadline];
+
+/**
+ * Whether a device advertises one of the capabilities (HA devices.device_supports): an empty list means unknown
+ * and counts as supported.
+ *
+ * @param capabilities - capabilities of the device
+ * @param needed - any of these
+ */
+export function deviceSupports(capabilities: string[] | undefined, ...needed: string[]): boolean {
+	if (!capabilities?.length) {
+		return true;
+	}
+	return needed.some(c => capabilities.includes(c));
 }

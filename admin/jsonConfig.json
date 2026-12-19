@@ -168,6 +168,17 @@
 				}
 			]
 		},
+		"lockKeepsAllowedApps": {
+			"type": "checkbox",
+			"label": "Lock keeps the always allowed apps",
+			"help": "lockKeepsAllowedAppsHelp",
+			"newLine": true,
+			"xs": 12,
+			"sm": 12,
+			"md": 12,
+			"lg": 8,
+			"xl": 8
+		},
 		"rawData": {
 			"type": "checkbox",
 			"label": "Store the raw API answers (debug)",
