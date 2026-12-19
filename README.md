@@ -118,6 +118,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) Widget: the battery in the header is only shown without the device list, with the name of the locating device
 - (ipod86) The widget shows the first name of the child only
 * (ipod86) initial release
 * (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
