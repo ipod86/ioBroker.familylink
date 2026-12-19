@@ -164,6 +164,8 @@ class Familylink extends utils.Adapter {
 	private readonly forbidden = new Set<string>();
 	/** last logged error, so the same error is not repeated every poll */
 	private lastError = '';
+	/** network errors in a row, for a quick retry before the normal interval */
+	private networkErrors = 0;
 
 	public constructor(options: Partial<utils.AdapterOptions> = {}) {
 		super({
@@ -238,6 +240,15 @@ class Familylink extends utils.Adapter {
 		return minutes * 60000;
 	}
 
+	/** Delay of the next poll: after a network error retry soon (30 s, 60 s, 120 s), then the normal interval. */
+	private nextDelayMs(): number {
+		const interval = this.intervalMs();
+		if (this.networkErrors > 0 && this.networkErrors <= 3) {
+			return Math.min(interval, 30000 * 2 ** (this.networkErrors - 1));
+		}
+		return interval;
+	}
+
 	private schedulePoll(delayMs: number): void {
 		if (this.unloading) {
 			return;
@@ -247,7 +258,7 @@ class Familylink extends utils.Adapter {
 		}
 		this.pollTimer = this.setTimeout(() => {
 			this.pollTimer = undefined;
-			void this.poll().finally(() => this.schedulePoll(this.intervalMs()));
+			void this.poll().finally(() => this.schedulePoll(this.nextDelayMs()));
 		}, delayMs);
 	}
 
@@ -392,6 +403,7 @@ class Familylink extends utils.Adapter {
 			}
 			await this.setConnected(true);
 			this.lastError = '';
+			this.networkErrors = 0;
 			this.children = parseChildren(members);
 			this.log.debug(`Supervised children: ${this.children.map(c => c.name).join(', ') || 'none'}`);
 			if (!this.children.length) {
@@ -427,6 +439,7 @@ class Familylink extends utils.Adapter {
 				this.api.setCookies([]);
 			} else if ((e instanceof ApiError && e.status === 0) || isNetworkError(e)) {
 				await this.setConnected(false);
+				this.networkErrors++;
 				this.logOnce('warn', `Google is not reachable: ${(e as Error).message}`);
 			} else {
 				this.logOnce('error', `Polling Family Link failed: ${(e as Error).message}`);
