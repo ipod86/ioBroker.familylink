@@ -18,12 +18,20 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var parse_exports = {};
 __export(parse_exports, {
+  appsPerDevice: () => appsPerDevice,
+  formatDuration: () => formatDuration,
   parseAppNames: () => parseAppNames,
   parseAppliedLimits: () => parseAppliedLimits,
+  parseApps: () => parseApps,
   parseChildren: () => parseChildren,
+  parseContactRestriction: () => parseContactRestriction,
+  parseDeviceDetails: () => parseDeviceDetails,
   parseDevices: () => parseDevices,
   parseLocation: () => parseLocation,
+  parsePlayCategory: () => parsePlayCategory,
   parseScreenTime: () => parseScreenTime,
+  parseSettingChoice: () => parseSettingChoice,
+  parseWebsites: () => parseWebsites,
   remainingMinutes: () => remainingMinutes
 });
 module.exports = __toCommonJS(parse_exports);
@@ -59,7 +67,7 @@ function parseChildren(data) {
     for (const member of Array.isArray(list) ? list : []) {
       const id = str(at(member, 0));
       if (id && at(member, 2) === 4) {
-        result.push({ id, name: str(at(member, 3, 0)) || id });
+        result.push({ id, name: str(at(member, 3, 0)) || id, email: str(at(member, 3, 3)), role: "child" });
       }
     }
     return result;
@@ -79,7 +87,16 @@ function parseChildren(data) {
       continue;
     }
     const profile = isObject(member.profile) ? member.profile : {};
-    children.push({ id, name: str(profile.displayName) || id });
+    const birthday = isObject(profile.birthday) ? profile.birthday : {};
+    const [year, month, day] = [birthday.year, birthday.month, birthday.day].map(numberFrom);
+    children.push({
+      id,
+      name: str(profile.displayName) || id,
+      email: str(profile.email),
+      birthday: year && month && day ? `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "",
+      role: str(member.role),
+      ageBand: str(member.ageBandLabel)
+    });
   }
   return children;
 }
@@ -122,7 +139,7 @@ function parseAppNames(data) {
 }
 function parseScreenTime(data, day) {
   const sessions = isObject(data) && Array.isArray(data.appUsageSessions) ? data.appUsageSessions : [];
-  const result = { perDevice: {}, perApp: {}, total: 0 };
+  const result = { perDevice: {}, perApp: {}, perDeviceApp: {}, total: 0 };
   for (const session of sessions) {
     if (!isObject(session) || !isObject(session.date)) {
       continue;
@@ -141,6 +158,8 @@ function parseScreenTime(data, day) {
     result.total += seconds;
     if (device) {
       result.perDevice[device] = (result.perDevice[device] ?? 0) + seconds;
+      const apps = result.perDeviceApp[device] ??= {};
+      apps[pkg] = (apps[pkg] ?? 0) + seconds;
     }
     result.perApp[pkg] = (result.perApp[pkg] ?? 0) + seconds;
   }
@@ -234,14 +253,159 @@ function parseLocation(data) {
     battery: numberFrom(at(location, 8, 0))
   };
 }
+function parseApps(data) {
+  const list = isObject(data) && Array.isArray(data.apps) ? data.apps : [];
+  const apps = [];
+  for (const app of list) {
+    if (!isObject(app)) {
+      continue;
+    }
+    const packageName = str(app.packageName);
+    if (!packageName) {
+      continue;
+    }
+    const setting = isObject(app.supervisionSetting) ? app.supervisionSetting : {};
+    const always = isObject(setting.alwaysAllowedAppInfo) ? setting.alwaysAllowedAppInfo : void 0;
+    const limit = isObject(setting.usageLimit) ? setting.usageLimit : void 0;
+    const limitMinutes = limit && limit.enabled !== false ? numberFrom(limit.dailyUsageLimitMins) : void 0;
+    apps.push({
+      packageName,
+      title: str(app.title) || packageName,
+      blocked: setting.hidden === true,
+      alwaysAllowed: !!always && str(always.alwaysAllowedState) !== "alwaysAllowedStateDisabled",
+      limitMinutes: limit ? limitMinutes ?? 0 : void 0,
+      installTime: numberFrom(app.installTimeMillis) ?? 0,
+      deviceIds: Array.isArray(app.deviceIds) ? app.deviceIds.filter((d) => typeof d === "string") : [],
+      capabilities: Array.isArray(app.supervisionCapabilities) ? app.supervisionCapabilities.filter((c) => typeof c === "string") : []
+    });
+  }
+  return apps;
+}
+function parseDeviceDetails(data) {
+  const list = at(data, 1);
+  const result = [];
+  for (const device of Array.isArray(list) ? list : []) {
+    const id = str(at(device, 0));
+    if (!id) {
+      continue;
+    }
+    const fingerprint = str(at(device, 9, 0, 2));
+    const version = /:(\d+(?:\.\d+)*)\//.exec(fingerprint);
+    const battery = numberFrom(at(device, 22, 0));
+    const restrictions = [];
+    const restrictionList = at(device, 11, 7);
+    for (const entry of Array.isArray(restrictionList) ? restrictionList : []) {
+      const name = str(at(entry, 0));
+      if (name) {
+        restrictions.push(name);
+      }
+    }
+    result.push({
+      id,
+      battery: battery !== void 0 && battery >= 0 && battery <= 100 ? battery : void 0,
+      androidVersion: version ? version[1] : "",
+      build: str(at(device, 9, 0, 1)),
+      timezone: str(at(device, 11, 0)),
+      restrictions,
+      playServices: str(at(device, 9, 2, 0))
+    });
+  }
+  return result;
+}
+function parseContactRestriction(data) {
+  const level = at(data, 2);
+  return typeof level === "number" && Number.isInteger(level) ? level : void 0;
+}
+function parseWebsites(data, readNames) {
+  const result = { filterLevel: "", approved: [], blocked: [] };
+  if (!isObject(data)) {
+    return result;
+  }
+  const level = str(data.filterLevel);
+  result.filterLevel = readNames[level] ?? level;
+  for (const item of Array.isArray(data.explicitWebsiteExceptions) ? data.explicitWebsiteExceptions : []) {
+    if (!isObject(item) || !str(item.pattern)) {
+      continue;
+    }
+    const kind = str(item.exceptionType).toLowerCase();
+    if (kind === "allow") {
+      result.approved.push(str(item.pattern));
+    } else if (kind === "block") {
+      result.blocked.push(str(item.pattern));
+    }
+  }
+  return result;
+}
+function settingRows(data, resource) {
+  const rows = at(data, 0);
+  return (Array.isArray(rows) ? rows : []).filter(
+    (row) => Array.isArray(row) && at(row, 0, 0) === resource
+  );
+}
+function parseSettingChoice(data, resource) {
+  for (const row of settingRows(data, resource)) {
+    const selected = at(row, 4, 0);
+    const options = at(row, 4, 1);
+    if (typeof selected !== "string") {
+      continue;
+    }
+    const labels = {};
+    for (const option of Array.isArray(options) ? options : []) {
+      const value = str(at(option, 0));
+      if (value) {
+        labels[value] = str(at(option, 7, 5, 0, 0)) || value;
+      }
+    }
+    return { value: selected, options: labels };
+  }
+  return void 0;
+}
+function parsePlayCategory(data) {
+  const subkey = at(settingRows(data, "11")[0], 0, 1);
+  return typeof subkey === "string" ? subkey : void 0;
+}
+function formatDuration(minutes) {
+  const total = Math.max(0, Math.round(minutes));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+function appsPerDevice(apps, perDeviceApp) {
+  const result = /* @__PURE__ */ new Map();
+  for (const app of apps) {
+    for (const deviceId of new Set(app.deviceIds)) {
+      const list = result.get(deviceId) ?? [];
+      list.push({
+        app: app.packageName,
+        name: app.title,
+        blocked: app.blocked,
+        alwaysAllowed: app.alwaysAllowed,
+        dailyLimit: app.limitMinutes ?? null,
+        minutesToday: Math.round((perDeviceApp[deviceId]?.[app.packageName] ?? 0) / 60),
+        installed: app.installTime || null
+      });
+      result.set(deviceId, list);
+    }
+  }
+  for (const list of result.values()) {
+    list.sort((a, b) => a.name.localeCompare(b.name) || a.app.localeCompare(b.app));
+  }
+  return result;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  appsPerDevice,
+  formatDuration,
   parseAppNames,
   parseAppliedLimits,
+  parseApps,
   parseChildren,
+  parseContactRestriction,
+  parseDeviceDetails,
   parseDevices,
   parseLocation,
+  parsePlayCategory,
   parseScreenTime,
+  parseSettingChoice,
+  parseWebsites,
   remainingMinutes
 });
 //# sourceMappingURL=parse.js.map
