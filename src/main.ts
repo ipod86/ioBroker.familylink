@@ -31,6 +31,7 @@ class Familylink extends utils.Adapter {
 	private session!: GoogleSession;
 	private pollTimer: ioBroker.Timeout | undefined;
 	private polling = false;
+	private unloading = false;
 	private failedLogins = 0;
 	private lastLoginAttempt = 0;
 	private lastBrowserRefresh = 0;
@@ -55,6 +56,12 @@ class Familylink extends utils.Adapter {
 
 	private async onReady(): Promise<void> {
 		await this.setState('info.connection', false, true);
+		// file storage of the instance for the login screenshot
+		await this.setForeignObjectNotExistsAsync(this.namespace, {
+			type: 'meta',
+			common: { name: 'Files of the instance', type: 'meta.user' },
+			native: {},
+		});
 		this.api = new FamilyLinkApi((endpoint, childId, data) => void this.storeRaw(endpoint, childId, data));
 		this.session = new GoogleSession(this, utils.getAbsoluteInstanceDataDir(this), cookies =>
 			this.isSessionWorking(cookies),
@@ -76,6 +83,9 @@ class Familylink extends utils.Adapter {
 	}
 
 	private schedulePoll(delayMs: number): void {
+		if (this.unloading) {
+			return;
+		}
 		if (this.pollTimer) {
 			this.clearTimeout(this.pollTimer);
 		}
@@ -574,6 +584,7 @@ class Familylink extends utils.Adapter {
 	}
 
 	private onUnload(callback: () => void): void {
+		this.unloading = true;
 		try {
 			if (this.pollTimer) {
 				this.clearTimeout(this.pollTimer);

@@ -45,6 +45,19 @@ export interface SessionHost {
 }
 
 /**
+ * true while the browser is on the Google login itself (not on a page that only names it in a parameter).
+ *
+ * @param url - current page url
+ */
+function isLoginPage(url: string): boolean {
+	try {
+		return new URL(url).hostname === 'accounts.google.com';
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Tells "no internet" apart from a problem with the login: such an error must not trigger a new login.
  *
  * @param e - the error to classify
@@ -239,7 +252,7 @@ export class GoogleSession {
 		const deadline = Date.now() + timeoutSeconds * 1000;
 		let poll = 0;
 		while (Date.now() < deadline && !this.stopped) {
-			if (!page.url().includes('accounts.google.com')) {
+			if (!isLoginPage(page.url())) {
 				this.log.info('Confirmation accepted, continuing the login.');
 				return true;
 			}
@@ -250,7 +263,7 @@ export class GoogleSession {
 			await this.wait(5000);
 		}
 		this.log.warn('The Google confirmation was not answered in time.');
-		return !page.url().includes('accounts.google.com');
+		return !isLoginPage(page.url());
 	}
 
 	/**
@@ -303,7 +316,7 @@ export class GoogleSession {
 			}
 			await page.goto(LOGIN_URL, { waitUntil: 'networkidle2', timeout: 60000 });
 			await this.wait(3000);
-			if (!page.url().includes('accounts.google.com')) {
+			if (!isLoginPage(page.url())) {
 				return await this.takeCookiesFromPage(page);
 			}
 			this.log.debug('The browser profile is not logged in.');
@@ -359,7 +372,7 @@ export class GoogleSession {
 			this.log.info('Logging in to Google.');
 			await page.goto(LOGIN_URL, { waitUntil: 'networkidle2', timeout: 60000 });
 			await this.wait(3000);
-			if (page.url().includes('accounts.google.com')) {
+			if (isLoginPage(page.url())) {
 				step = 'enter user name';
 				const userElement = await page.$(`[data-email="${username.replace(/"/g, '')}"]`);
 				if (userElement) {
@@ -374,7 +387,7 @@ export class GoogleSession {
 				await page.locator('#passwordNext').click();
 				await this.wait(4000);
 
-				if (page.url().includes('accounts.google.com')) {
+				if (isLoginPage(page.url())) {
 					step = 'confirmation';
 					const timeout = this.host.config.challengeTimeout ?? 120;
 					let confirmed = false;
