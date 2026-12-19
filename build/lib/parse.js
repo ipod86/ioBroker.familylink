@@ -1,0 +1,236 @@
+"use strict";
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var parse_exports = {};
+__export(parse_exports, {
+  parseAppNames: () => parseAppNames,
+  parseAppliedLimits: () => parseAppliedLimits,
+  parseChildren: () => parseChildren,
+  parseDevices: () => parseDevices,
+  parseLocation: () => parseLocation,
+  parseScreenTime: () => parseScreenTime,
+  remainingMinutes: () => remainingMinutes
+});
+module.exports = __toCommonJS(parse_exports);
+function isObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function str(value) {
+  return typeof value === "string" ? value : "";
+}
+function at(value, ...path) {
+  let current = value;
+  for (const index of path) {
+    if (!Array.isArray(current) || current.length <= index) {
+      return void 0;
+    }
+    current = current[index];
+  }
+  return current;
+}
+function numberFrom(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
+  return void 0;
+}
+function parseChildren(data) {
+  const members = isObject(data) && Array.isArray(data.members) ? data.members : [];
+  const children = [];
+  for (const member of members) {
+    if (!isObject(member)) {
+      continue;
+    }
+    const supervision = member.memberSupervisionInfo;
+    if (!isObject(supervision) || supervision.isSupervisedMember !== true) {
+      continue;
+    }
+    const id = str(member.userId);
+    if (!id) {
+      continue;
+    }
+    const profile = isObject(member.profile) ? member.profile : {};
+    children.push({ id, name: str(profile.displayName) || id });
+  }
+  return children;
+}
+function parseDevices(data) {
+  const list = isObject(data) && Array.isArray(data.deviceInfo) ? data.deviceInfo : [];
+  const devices = [];
+  for (const entry of list) {
+    if (!isObject(entry)) {
+      continue;
+    }
+    const id = str(entry.deviceId);
+    if (!id) {
+      continue;
+    }
+    const display = isObject(entry.displayInfo) ? entry.displayInfo : {};
+    const model = str(display.model);
+    devices.push({
+      id,
+      name: str(display.friendlyName) || model || id,
+      model,
+      lastActivity: numberFrom(display.lastActivityTimeMillis) ?? 0
+    });
+  }
+  return devices;
+}
+function parseAppNames(data) {
+  const list = isObject(data) && Array.isArray(data.apps) ? data.apps : [];
+  const names = {};
+  for (const app of list) {
+    if (!isObject(app)) {
+      continue;
+    }
+    const pkg = str(app.packageName);
+    const title = str(app.title);
+    if (pkg && title) {
+      names[pkg] = title;
+    }
+  }
+  return names;
+}
+function parseScreenTime(data, day) {
+  const sessions = isObject(data) && Array.isArray(data.appUsageSessions) ? data.appUsageSessions : [];
+  const result = { perDevice: {}, perApp: {}, total: 0 };
+  for (const session of sessions) {
+    if (!isObject(session) || !isObject(session.date)) {
+      continue;
+    }
+    const date = session.date;
+    if (date.year !== day.getFullYear() || date.month !== day.getMonth() + 1 || date.day !== day.getDate()) {
+      continue;
+    }
+    const seconds = numberFrom(str(session.usage).replace(/s$/, ""));
+    if (seconds === void 0 || seconds <= 0) {
+      continue;
+    }
+    const device = str(session.deviceMudId);
+    const appId = isObject(session.appId) ? session.appId : {};
+    const pkg = str(appId.androidAppPackageName) || str(appId.chromeAppId) || "unknown";
+    result.total += seconds;
+    if (device) {
+      result.perDevice[device] = (result.perDevice[device] ?? 0) + seconds;
+    }
+    result.perApp[pkg] = (result.perApp[pkg] ?? 0) + seconds;
+  }
+  return result;
+}
+function parseAppliedLimits(data, now) {
+  const rows = at(data, 1);
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  const weekday = (now.getDay() + 6) % 7 + 1;
+  const result = [];
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 21) {
+      continue;
+    }
+    const override = row[0];
+    let deviceId = str(at(override, 3));
+    if (!deviceId) {
+      deviceId = str(row[25]);
+    }
+    if (!deviceId) {
+      continue;
+    }
+    const action = numberFrom(at(override, 2));
+    const limits = {
+      deviceId,
+      locked: action === 1 || action === 7,
+      dailyLimitMinutes: 0,
+      bonusMinutes: 0
+    };
+    let bonusSeconds;
+    if (action === 10) {
+      bonusSeconds = numberFrom(at(override, 13, 0, 0));
+    } else if (action === 6) {
+      const ms = numberFrom(at(override, 10, 0));
+      bonusSeconds = ms === void 0 ? void 0 : ms / 1e3;
+    }
+    if (bonusSeconds !== void 0) {
+      const created = numberFrom(at(override, 1));
+      const left = created === void 0 ? bonusSeconds : bonusSeconds - (now.getTime() - created) / 1e3;
+      limits.bonusMinutes = Math.max(0, Math.ceil(left / 60));
+    }
+    const usedMs = numberFrom(row[20]);
+    if (usedMs !== void 0) {
+      limits.usedMinutes = Math.floor(usedMs / 6e4);
+    }
+    let priority = -1;
+    row.forEach((item, index) => {
+      if (!Array.isArray(item) || item.length !== 6 || typeof item[0] !== "string") {
+        return;
+      }
+      const [, day, flag, minutes] = item;
+      if (day !== weekday || typeof flag !== "number" || typeof minutes !== "number") {
+        return;
+      }
+      const rowPriority = index < 10 ? 2 : 1;
+      if (rowPriority >= priority) {
+        priority = rowPriority;
+        limits.dailyLimitEnabled = index < 10 && flag === 2;
+        limits.dailyLimitMinutes = minutes;
+      }
+    });
+    result.push(limits);
+  }
+  return result;
+}
+function remainingMinutes(limits) {
+  if (limits.bonusMinutes > 0) {
+    return limits.bonusMinutes;
+  }
+  if (limits.dailyLimitEnabled) {
+    return Math.max(0, limits.dailyLimitMinutes - (limits.usedMinutes ?? 0));
+  }
+  return null;
+}
+function parseLocation(data) {
+  const location = at(data, 1, 2);
+  const latitude = numberFrom(at(location, 0, 0));
+  const longitude = numberFrom(at(location, 0, 1));
+  if (latitude === void 0 || longitude === void 0) {
+    return void 0;
+  }
+  return {
+    latitude,
+    longitude,
+    accuracy: numberFrom(at(location, 2)),
+    timestamp: numberFrom(at(location, 1)) ?? Date.now(),
+    address: str(at(location, 5)),
+    sourceDeviceId: str(at(location, 6)),
+    battery: numberFrom(at(location, 8, 0))
+  };
+}
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  parseAppNames,
+  parseAppliedLimits,
+  parseChildren,
+  parseDevices,
+  parseLocation,
+  parseScreenTime,
+  remainingMinutes
+});
+//# sourceMappingURL=parse.js.map
