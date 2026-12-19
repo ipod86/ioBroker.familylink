@@ -97,6 +97,8 @@ Children and devices get readable object ids: the first name of the child (`chil
 
 Blocking an app, its limit and "always allowed" apply to the child, not to a single device: Google's API has no device parameter for them. The per-device app lists are an overview only.
 
+Children, devices and apps that are no longer in Family Link are deleted with their states, but only after two successful polls in a row without them (never after an error or an empty answer). States a device or the schedule no longer gets are deleted as well.
+
 Contacts, web filter, Google Play and notifications are read every 30 minutes (and right after a change), everything else at every poll.
 
 ### Credits

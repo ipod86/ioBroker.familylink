@@ -142,3 +142,48 @@ export function isLegacyChildKey(key: string): boolean {
 export function isLegacyDeviceKey(key: string): boolean {
 	return key.startsWith('aannn') && key.length > 30;
 }
+
+/**
+ * Decides when something that disappeared from Google may be deleted: only from successful, non-empty answers,
+ * and only after it was missing in two of them in a row (one odd answer must not delete a child's states).
+ */
+export class MissingTracker {
+	private readonly misses = new Map<string, number>();
+
+	/**
+	 * Record one answer and return the keys to delete now.
+	 *
+	 * @param known - keys that have objects
+	 * @param seen - keys in Google's answer
+	 * @param answerOk - the request succeeded and the answer is not empty
+	 * @param polls - consecutive answers a key must be missing in
+	 */
+	observe(known: Iterable<string>, seen: Iterable<string>, answerOk: boolean, polls = 2): string[] {
+		if (!answerOk) {
+			// an error or an empty answer says nothing: keep the counts as they are
+			return [];
+		}
+		const present = new Set(seen);
+		const result: string[] = [];
+		const knownSet = new Set(known);
+		for (const key of knownSet) {
+			if (present.has(key)) {
+				this.misses.delete(key);
+				continue;
+			}
+			const count = (this.misses.get(key) ?? 0) + 1;
+			if (count >= polls) {
+				this.misses.delete(key);
+				result.push(key);
+			} else {
+				this.misses.set(key, count);
+			}
+		}
+		for (const key of [...this.misses.keys()]) {
+			if (!knownSet.has(key)) {
+				this.misses.delete(key);
+			}
+		}
+		return result;
+	}
+}
