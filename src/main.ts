@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, isLegacyChildKey, isLegacyDeviceKey, MissingTracker } from './lib/ids';
+import { widgetSettings } from './lib/widget';
 import {
 	appsPerDevice,
 	CAP,
@@ -187,6 +188,11 @@ class Familylink extends utils.Adapter {
 		this.actions = new FamilyLinkActions(this.api, undefined, ms => this.delay(ms), {
 			lockKeepsAllowedApps: this.config.lockKeepsAllowedApps !== false,
 		});
+		await this.setState(
+			'widget.settings',
+			JSON.stringify(widgetSettings(this.config as unknown as Record<string, unknown>)),
+			true,
+		);
 		await this.loadStored();
 		const systemConfig = await this.getForeignObjectAsync('system.config');
 		const language = systemConfig?.common?.language;
@@ -2402,10 +2408,21 @@ class Familylink extends utils.Adapter {
 				reply(list);
 				break;
 			}
+			case 'getChildFolders':
+				// for the web component: value = id of the child's device object
+				reply(
+					[...this.childIds.entries()].map(([childId, key]) => ({
+						label: this.children.find(c => c.id === childId)?.name ?? key,
+						value: `${this.namespace}.children.${key}`,
+					})),
+				);
+				break;
 			case 'help':
 				reply({
 					commands: {
 						getChildren: 'List of the supervised children as [{label, value}] (value = child id)',
+						getChildFolders:
+							'List of the supervised children as [{label, value}] (value = full object id of the child, e.g. familylink.0.children.Name)',
 						getDevices:
 							'List of the devices as [{label, value}] (value = device id). The message {child: <child id>} limits it to one child.',
 					},

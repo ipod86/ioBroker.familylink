@@ -33,6 +33,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Location of the children (coordinates, address, battery of the locating device), optionally sent to the [places](https://github.com/ioBroker/ioBroker.places) adapter, per child and device under an own name
 - Login with an invisible Chrome, including Google's confirmation on the phone (two-step verification)
 - Debug option that stores every raw answer of the API, to find more data
+- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
 ### Configuration
 
@@ -45,6 +46,10 @@ Google offers no public API for Family Link. The adapter uses the same interface
 | Send the location to places | places instance that gets the location; the table decides per child and device whether it is sent and under which name (the device list shows the devices of the child chosen in the row). |
 | Lock keeps the always allowed apps | On (default, as in HAFamilyLink): a locked device still opens the always allowed apps. Off: a lock leaves only emergency calls. |
 | Store the raw API answers (debug) | Stores every answer below `raw` and in the debug log. Contains personal data, only for analysis. |
+
+### Web component "Family Link child"
+
+In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org.
 
 The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is downloaded on the first start if it is missing.
 
@@ -114,6 +119,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 
 ### **WORK IN PROGRESS**
 * (ipod86) initial release
+* (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
 
 ## License
 MIT License

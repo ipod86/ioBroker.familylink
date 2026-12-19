@@ -34,6 +34,42 @@ declare global {
 			lockKeepsAllowedApps: boolean;
 			/** Keep the raw answers of the API in states and the debug log. */
 			rawData: boolean;
+			/** Web component: showHeader. */
+			widgetShowHeader: boolean;
+			/** Web component: showScreenTime. */
+			widgetShowScreenTime: boolean;
+			/** Web component: showDevices. */
+			widgetShowDevices: boolean;
+			/** Web component: showTopApps. */
+			widgetShowTopApps: boolean;
+			/** Web component: topAppsCount. */
+			widgetTopAppsCount: number;
+			/** Web component: showSchedule. */
+			widgetShowSchedule: boolean;
+			/** Web component: showMap. */
+			widgetShowMap: boolean;
+			/** Web component: mapHeight. */
+			widgetMapHeight: number;
+			/** Web component: mapZoom. */
+			widgetMapZoom: number;
+			/** Web component: showControl. */
+			widgetShowControl: boolean;
+			/** Web component: showApps. */
+			widgetShowApps: boolean;
+			/** Web component: appsHeight. */
+			widgetAppsHeight: number;
+			/** Web component: fontScale. */
+			widgetFontScale: number;
+			/** Web component: theme. */
+			widgetTheme: string;
+			/** Web component: bgColor. */
+			widgetBgColor: string;
+			/** Web component: textColor. */
+			widgetTextColor: string;
+			/** Web component: accentColor. */
+			widgetAccentColor: string;
+			/** Web component: barColor. */
+			widgetBarColor: string;
 		}
 	}
 }

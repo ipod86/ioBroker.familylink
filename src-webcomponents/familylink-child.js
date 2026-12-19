@@ -1,0 +1,973 @@
+/* global getComputedStyle, ResizeObserver, document, Element, HTMLSelectElement, HTMLInputElement */
+/*
+ * Web component <iob-familylink-child>: one child of Google Family Link in AURA, vis-2, devices and admin.
+ * Choose the child, done. Everything else (blocks, colors) comes either from the tab "Widget" of the
+ * adapter instance (state <instance>.widget.settings) or from the settings of the widget itself.
+ * The component only reads and writes states of the adapter; it never sees the Google login.
+ */
+import { IobWebComponent, defineWebComponent } from '@iobroker/web-components/element';
+import Leaflet from 'leaflet';
+import leafletCss from 'leaflet/dist/leaflet.css';
+
+/** Defaults, the same as in native of io-package.json (widget<Key>) and in the manifest */
+export const DEFAULTS = {
+	showHeader: true,
+	showScreenTime: true,
+	showDevices: true,
+	showTopApps: true,
+	topAppsCount: 5,
+	showSchedule: true,
+	showMap: false,
+	mapHeight: 180,
+	mapZoom: 15,
+	showControl: false,
+	showApps: false,
+	appsHeight: 260,
+	fontScale: 100,
+	theme: 'dark',
+	bgColor: '#1e1e1e',
+	textColor: '#ffffff',
+	accentColor: '#4caf50',
+	barColor: '#2196f3',
+};
+
+const CHILD_STATES = [
+	'name',
+	'birthday',
+	'screenTimeToday',
+	'appsToday',
+	'settings.dailyLimitEnabled',
+	'location.latitude',
+	'location.longitude',
+	'location.address',
+	'location.timestamp',
+	'location.battery',
+	'location.placeName',
+	'location.sourceDevice',
+	'today.bedtimeEnabledToday',
+	'today.bedtimeStart',
+	'today.bedtimeEnd',
+	'today.bedtimeActive',
+	'today.schoolTimeEnabledToday',
+	'today.schoolTimeStart',
+	'today.schoolTimeEnd',
+	'today.schoolTimeActive',
+	'today.nextRestrictionStart',
+	'today.nextRestrictionEnd',
+];
+const DEVICE_STATES = [
+	'name',
+	'screenTimeToday',
+	'dailyLimit',
+	'dailyLimitEnabled',
+	'remaining',
+	'bonusRemaining',
+	'locked',
+	'battery',
+	'dailyLimitReached',
+	'apps',
+];
+
+const TXT = {
+	en: {
+		pick: 'Please choose a child in the settings.',
+		loading: 'Loading …',
+		offline: 'Not connected to Family Link',
+		years: 'years',
+		screenTime: 'Screen time today',
+		noLimit: 'no daily limit',
+		limit: 'Limit',
+		left: 'left',
+		reached: 'Limit reached',
+		bonus: 'Bonus',
+		locked: 'Locked',
+		devices: 'Devices',
+		topApps: 'Most used apps today',
+		noApps: 'No app used today',
+		bedtime: 'Bedtime',
+		schoolTime: 'School time',
+		off: 'off today',
+		now: 'now',
+		next: 'Next restriction',
+		noRestriction: 'No restriction today',
+		location: 'Location',
+		ago: 'ago',
+		openMap: 'Open in OpenStreetMap',
+		noLocation: 'No location',
+		control: 'Control',
+		lock: 'Lock',
+		unlock: 'Unlock',
+		endBonus: 'End bonus',
+		apps: 'Apps',
+		allDevices: 'All devices',
+		search: 'Search app',
+		allowed: 'Allowed',
+		blocked: 'Blocked',
+		noOwnLimit: 'No own limit',
+		appliesTo: 'Applies to all devices of the child',
+		alwaysAllowed: 'always allowed',
+		min: 'min',
+		h: 'h',
+		sent: 'Sent',
+		failed: 'Failed',
+	},
+	de: {
+		pick: 'Bitte in den Einstellungen ein Kind auswählen.',
+		loading: 'Wird geladen …',
+		offline: 'Nicht mit Family Link verbunden',
+		years: 'Jahre',
+		screenTime: 'Bildschirmzeit heute',
+		noLimit: 'kein Tageslimit',
+		limit: 'Limit',
+		left: 'übrig',
+		reached: 'Limit erreicht',
+		bonus: 'Bonus',
+		locked: 'Gesperrt',
+		devices: 'Geräte',
+		topApps: 'Meistgenutzte Apps heute',
+		noApps: 'Heute noch keine App genutzt',
+		bedtime: 'Schlafenszeit',
+		schoolTime: 'Schulzeit',
+		off: 'heute aus',
+		now: 'jetzt',
+		next: 'Nächste Einschränkung',
+		noRestriction: 'Heute keine Einschränkung',
+		location: 'Standort',
+		ago: 'her',
+		openMap: 'In OpenStreetMap öffnen',
+		noLocation: 'Kein Standort',
+		control: 'Steuerung',
+		lock: 'Sperren',
+		unlock: 'Entsperren',
+		endBonus: 'Bonus beenden',
+		apps: 'Apps',
+		allDevices: 'Alle Geräte',
+		search: 'App suchen',
+		allowed: 'Erlaubt',
+		blocked: 'Gesperrt',
+		noOwnLimit: 'Kein eigenes Limit',
+		appliesTo: 'Gilt für alle Geräte des Kindes',
+		alwaysAllowed: 'immer erlaubt',
+		min: 'min',
+		h: 'Std.',
+		sent: 'Gesendet',
+		failed: 'Fehlgeschlagen',
+	},
+};
+
+const LIMITS = [15, 30, 45, 60, 90, 120, 180];
+const BONUS = [15, 30, 60];
+
+const esc = s =>
+	String(s == null ? '' : s).replace(
+		/[&<>"']/g,
+		c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+	);
+
+const parse = (v, d) => {
+	if (v && typeof v === 'object') {
+		return v;
+	}
+	try {
+		return typeof v === 'string' && v ? JSON.parse(v) : d;
+	} catch {
+		return d;
+	}
+};
+
+/**
+ * @param {number} minutes minutes
+ * @returns {string} h:mm
+ */
+const hm = minutes => {
+	const m = Math.max(0, Math.round(Number(minutes) || 0));
+	return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+};
+
+/**
+ * @param {unknown} ts time in ms
+ * @returns {string} HH:MM
+ */
+const clock = ts => {
+	const d = new Date(Number(ts));
+	return Number.isFinite(d.getTime())
+		? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+		: '';
+};
+
+/**
+ * @param {string} hex #rrggbb
+ * @returns {boolean} true if the color is dark
+ */
+const isDark = hex => {
+	const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || '');
+	if (!m) {
+		return false;
+	}
+	const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16));
+	return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+};
+
+const ICON = {
+	battery:
+		'<svg viewBox="0 0 24 24"><path d="M16 4h-1.5V2h-5v2H8a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>',
+	phone: '<svg viewBox="0 0 24 24"><path d="M16 1H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm-4 21a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-4H8V4h8v14z"/></svg>',
+	tablet: '<svg viewBox="0 0 24 24"><path d="M19 1H5a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm-7 21a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7-3H5V4h14v15z"/></svg>',
+	lock: '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg>',
+	moon: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
+	school: '<svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg>',
+	pin: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+};
+
+const STYLE = `
+:host { display: block; width: 100%; height: 100%; overflow: hidden; }
+:host([auto-height]) { height: auto; }
+* { box-sizing: border-box; }
+.wrap { width: 100%; padding: .75em; display: flex; flex-direction: column; gap: .75em; color: var(--fl-text); background: var(--fl-bg); border-radius: var(--iob-border-radius, 4px); font-family: var(--iob-font-family, inherit); font-size: calc(var(--fl-scale, 1) * 14px); line-height: 1.3; }
+.wrap.edit { pointer-events: none; }
+.msg { padding: 1em; opacity: .7; text-align: center; }
+.sec { display: flex; flex-direction: column; gap: .45em; }
+.sec > .ttl { font-size: .78em; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+.head { display: flex; align-items: center; gap: .75em; }
+.avatar { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--fl-accent); color: var(--fl-on-accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1em; }
+.head .n { flex: 1; min-width: 0; }
+.head .name { font-size: 1.2em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { opacity: .7; font-size: .85em; }
+.bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
+svg { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; }
+.big { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.big small { font-size: .45em; font-weight: 400; opacity: .7; margin-left: .25em; }
+.bar { height: .5em; border-radius: .25em; background: var(--fl-track); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: .25em; background: var(--fl-bar); }
+.bar.over > i { background: var(--iob-error, #e53935); }
+.row { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: flex; flex-direction: column; gap: .35em; }
+.chip { font-size: .75em; padding: .1em .55em; border-radius: 1em; background: var(--fl-track); white-space: nowrap; }
+.chip.warn { background: var(--iob-warning, #fb8c00); color: #1f1400; }
+.chip.err { background: var(--iob-error, #e53935); color: #fff; }
+.chip.ok { background: var(--fl-accent); color: var(--fl-on-accent); }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em .5em; align-items: center; font-size: .92em; }
+.app .bar { grid-column: 1 / 3; height: .35em; }
+.sched { display: flex; align-items: center; gap: .5em; }
+.sched .grow { flex: 1; }
+.map { width: 100%; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); overflow: hidden; background: var(--fl-track); }
+a { color: var(--fl-accent); }
+.btns { display: flex; flex-wrap: wrap; gap: .35em; }
+button, select, input { font: inherit; font-size: .9em; color: inherit; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: var(--iob-border-radius, 4px); padding: .3em .6em; }
+button { cursor: pointer; }
+button.pri { background: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
+button.err { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+select option { color: #000; }
+.tools { display: flex; gap: .35em; }
+.tools > * { flex: 1; min-width: 0; }
+.list { overflow-y: auto; display: flex; flex-direction: column; gap: .3em; padding-right: .2em; }
+.ai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2em .4em; align-items: center; padding: .35em .45em; border-radius: var(--iob-border-radius, 4px); background: var(--fl-card); }
+.ai .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai .ctl { display: flex; gap: .3em; align-items: center; }
+.ai .ctl select { max-width: 9em; }
+.ai .sub { grid-column: 1 / 3; }
+.tg { padding: .2em .6em; border-radius: 1em; white-space: nowrap; }
+.tg.on { background: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
+.tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
+.note { font-size: .8em; opacity: .7; }
+.toast { font-size: .85em; opacity: .85; text-align: center; }
+.leaflet-container { font: inherit; }
+`;
+
+class FamilyLinkChild extends IobWebComponent {
+	constructor() {
+		super();
+		this.attachShadow({ mode: 'open' });
+		this._devices = [];
+		this._devicesFor = '';
+		this._appKeys = new Map();
+		this._appKeysFor = '';
+		this._appDevice = '';
+		this._appSearch = '';
+		this._pending = new Map();
+		this._toast = '';
+		this._map = null;
+		this._mapEl = null;
+	}
+
+	/** @param {boolean} v true when the host lets the tile grow with the content (manifest size.autoHeight) */
+	set autoHeight(v) {
+		this.toggleAttribute('auto-height', !!v);
+	}
+
+	/** @returns {boolean} true in autoHeight mode */
+	get autoHeight() {
+		return this.hasAttribute('auto-height');
+	}
+
+	/** @returns {Record<string, string>} texts in the system language */
+	get t() {
+		return TXT[this.systemLang] || TXT.en;
+	}
+
+	/** @returns {string} object id of the child, e.g. familylink.0.children.Name */
+	get child() {
+		const c = String((this.settings || {}).child || '');
+		return /^familylink\.\d+\.children\.[^.]+$/.test(c) ? c : '';
+	}
+
+	/** @returns {string} the adapter instance of the child */
+	get inst() {
+		return this.child.split('.').slice(0, 2).join('.');
+	}
+
+	/** @returns {typeof DEFAULTS & {follow: boolean}} effective settings: own ones or those of the instance */
+	get cfg() {
+		const s = this.settings || {};
+		const src = s.mode === 'custom' ? s : parse(this.val(`${this.inst}.widget.settings`), {});
+		const out = { ...DEFAULTS };
+		for (const k of Object.keys(DEFAULTS)) {
+			const v = src[k];
+			if (v !== undefined && v !== null && v !== '' && typeof v === typeof DEFAULTS[k]) {
+				out[k] = v;
+			} else if (typeof DEFAULTS[k] === 'number' && v !== '' && v !== null && Number.isFinite(Number(v))) {
+				out[k] = Number(v);
+			}
+		}
+		out.follow = s.follow !== false;
+		return out;
+	}
+
+	/**
+	 * @param {Record<string, unknown>} _settings settings
+	 * @returns {string[]} the states the widget shows
+	 */
+	getStateIds(_settings) {
+		const c = this.child;
+		if (!c) {
+			return [];
+		}
+		if (this._devicesFor !== c) {
+			void this._discover();
+		}
+		const ids = [`${this.inst}.widget.settings`, `${this.inst}.info.connection`];
+		ids.push(...CHILD_STATES.map(s => `${c}.${s}`));
+		for (const d of this._devices) {
+			ids.push(...DEVICE_STATES.map(s => `${c}.devices.${d}.${s}`));
+		}
+		return ids;
+	}
+
+	/** Finds the device channels of the child; subscribes their states afterwards */
+	async _discover() {
+		const c = this.child;
+		if (!this.socket || !c || this._discovering === c) {
+			return;
+		}
+		this._discovering = c;
+		try {
+			const view = await this.socket.getObjectViewSystem('channel', `${c}.devices.`, `${c}.devices.香`);
+			const devices = Object.keys(view || {})
+				.map(id => id.slice(c.length + 9))
+				.filter(k => k && !k.includes('.'))
+				.sort();
+			const changed = devices.join() !== this._devices.join() || this._devicesFor !== c;
+			this._devices = devices;
+			this._devicesFor = c;
+			if (changed) {
+				// the base class subscribes what getStateIds names when the settings are set again
+				this.settings = { ...this.settings };
+			}
+		} catch {
+			this._devicesFor = c;
+		} finally {
+			this._discovering = '';
+		}
+	}
+
+	/** Reads which object key each app has (apps.<key>, native.packageName), needed for the commands */
+	async _discoverApps() {
+		const c = this.child;
+		if (!this.socket || !c || this._appKeysFor === c || this._appsLoading) {
+			return;
+		}
+		this._appsLoading = true;
+		try {
+			const view = await this.socket.getObjectViewSystem('channel', `${c}.apps.`, `${c}.apps.香`);
+			const map = new Map();
+			for (const [id, obj] of Object.entries(view || {})) {
+				const pkg = obj && obj.native && obj.native.packageName;
+				const key = id.slice(c.length + 6);
+				if (pkg && key && !key.includes('.')) {
+					map.set(pkg, key);
+				}
+			}
+			this._appKeys = map;
+			this._appKeysFor = c;
+		} catch {
+			// try again on the next render
+		} finally {
+			this._appsLoading = false;
+			this.render();
+		}
+	}
+
+	/**
+	 * @param {string} id full state id
+	 * @returns {unknown} value of a subscribed state
+	 */
+	val(id) {
+		const s = this.states[id];
+		return s ? s.val : null;
+	}
+
+	/**
+	 * @param {string} rel id below the child
+	 * @returns {unknown} value
+	 */
+	cv(rel) {
+		return this.val(`${this.child}.${rel}`);
+	}
+
+	/**
+	 * @param {string} dev device key
+	 * @param {string} rel id below the device
+	 * @returns {unknown} value
+	 */
+	dv(dev, rel) {
+		return this.val(`${this.child}.devices.${dev}.${rel}`);
+	}
+
+	/**
+	 * Writes a command state and shows a short note
+	 *
+	 * @param {string} id full state id
+	 * @param {ioBroker.StateValue} value value
+	 * @param {string} [pendingKey] key of an optimistic value shown until the adapter confirms
+	 */
+	async _send(id, value, pendingKey) {
+		if (this.editMode) {
+			return;
+		}
+		if (pendingKey) {
+			this._pending.set(pendingKey, { value, at: Date.now() });
+		}
+		try {
+			await this.setState(id, value);
+			this._note(this.t.sent);
+		} catch (e) {
+			pendingKey && this._pending.delete(pendingKey);
+			this._note(`${this.t.failed}: ${e && e.message ? e.message : e}`);
+		}
+		this.render();
+	}
+
+	/** @param {string} text note shown for a few seconds */
+	_note(text) {
+		this._toast = text;
+		clearTimeout(this._toastTimer);
+		this._toastTimer = setTimeout(() => {
+			this._toast = '';
+			this.render();
+		}, 4000);
+	}
+
+	render() {
+		const t = this.t;
+		const cfg = this.cfg;
+		const c = this.child;
+		this._applyColors(cfg);
+		if (!c) {
+			return this._paint(`<div class="msg">${esc(t.pick)}</div>`, cfg);
+		}
+		if (this.val(`${c}.name`) === null && !this._devicesFor) {
+			return this._paint(`<div class="msg">${esc(t.loading)}</div>`, cfg);
+		}
+		if (cfg.showApps && this._appKeysFor !== c) {
+			void this._discoverApps();
+		}
+		const parts = [];
+		if (this.val(`${this.inst}.info.connection`) === false) {
+			parts.push(`<div class="chip warn">${esc(t.offline)}</div>`);
+		}
+		cfg.showHeader && parts.push(this._header());
+		cfg.showScreenTime && parts.push(this._screenTime());
+		cfg.showDevices && this._devices.length && parts.push(this._deviceList(cfg));
+		cfg.showTopApps && parts.push(this._topApps(cfg));
+		cfg.showSchedule && parts.push(this._schedule());
+		cfg.showMap && parts.push(this._mapBlock(cfg));
+		cfg.showApps && parts.push(this._apps(cfg));
+		this._toast && parts.push(`<div class="toast">${esc(this._toast)}</div>`);
+		this._paint(parts.join(''), cfg);
+	}
+
+	/** @param {typeof DEFAULTS & {follow: boolean}} cfg settings */
+	_applyColors(cfg) {
+		let bg;
+		let text;
+		let accent;
+		let bar;
+		if (cfg.follow) {
+			bg = 'transparent';
+			text = 'var(--iob-text, currentColor)';
+			accent = 'var(--iob-primary, #1976d2)';
+			bar = 'var(--iob-primary, #1976d2)';
+		} else if (cfg.theme === 'custom') {
+			({ bgColor: bg, textColor: text, accentColor: accent, barColor: bar } = cfg);
+		} else if (cfg.theme === 'light') {
+			bg = '#ffffff';
+			text = '#1b1b1b';
+			accent = DEFAULTS.accentColor;
+			bar = DEFAULTS.barColor;
+		} else {
+			bg = DEFAULTS.bgColor;
+			text = DEFAULTS.textColor;
+			accent = DEFAULTS.accentColor;
+			bar = DEFAULTS.barColor;
+		}
+		const accentHex = cfg.follow ? (this.theme && this.theme.primary) || '#1976d2' : accent;
+		this.style.setProperty('--fl-bg', bg);
+		this.style.setProperty('--fl-text', text);
+		this.style.setProperty('--fl-accent', accent);
+		this.style.setProperty('--fl-bar', bar);
+		this.style.setProperty('--fl-on-accent', isDark(accentHex) ? '#fff' : '#111');
+		this.style.setProperty('--fl-track', `color-mix(in srgb, ${text} 14%, transparent)`);
+		this.style.setProperty('--fl-card', `color-mix(in srgb, ${text} 7%, transparent)`);
+		this.style.setProperty('--fl-line', `color-mix(in srgb, ${text} 25%, transparent)`);
+		this.style.setProperty('--fl-scale', String(Math.min(2, Math.max(0.5, cfg.fontScale / 100))));
+	}
+
+	_header() {
+		const t = this.t;
+		const name = String(this.cv('name') || this.child.split('.').pop());
+		const initials = name
+			.split(/[\s-]+/)
+			.filter(Boolean)
+			.slice(0, 2)
+			.map(p => p[0].toUpperCase())
+			.join('');
+		const subs = [];
+		const bd = String(this.cv('birthday') || '');
+		const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bd);
+		if (m) {
+			const now = new Date();
+			let age = now.getFullYear() - Number(m[1]);
+			if (
+				now.getMonth() + 1 < Number(m[2]) ||
+				(now.getMonth() + 1 === Number(m[2]) && now.getDate() < Number(m[3]))
+			) {
+				age--;
+			}
+			subs.push(`${age} ${t.years}`);
+		}
+		const place = this.cv('location.placeName');
+		place && subs.push(String(place));
+		const bat = this.cv('location.battery');
+		return `<div class="head"><div class="avatar">${esc(initials)}</div><div class="n"><div class="name">${esc(name)}</div>${
+			subs.length ? `<div class="sub">${esc(subs.join(' · '))}</div>` : ''
+		}</div>${typeof bat === 'number' ? `<span class="bat">${ICON.battery}${bat} %</span>` : ''}</div>`;
+	}
+
+	_screenTime() {
+		const t = this.t;
+		const total = Number(this.cv('screenTimeToday')) || 0;
+		let limit = 0;
+		let left = null;
+		for (const d of this._devices) {
+			if (this.dv(d, 'dailyLimitEnabled') === true && Number(this.dv(d, 'dailyLimit')) > 0) {
+				limit = Math.max(limit, Number(this.dv(d, 'dailyLimit')));
+				const r = this.dv(d, 'remaining');
+				if (typeof r === 'number') {
+					left = left === null ? r : Math.min(left, r);
+				}
+			}
+		}
+		let html = `<div class="sec"><div class="ttl">${esc(t.screenTime)}</div><div class="big">${hm(total)}<small>${esc(t.h)}</small></div>`;
+		if (limit) {
+			const pct = Math.min(100, (total / limit) * 100);
+			html += `<div class="bar${total >= limit ? ' over' : ''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub">${esc(t.limit)} ${hm(limit)} ${esc(t.h)}${
+				left !== null ? ` · ${hm(left)} ${esc(t.h)} ${esc(t.left)}` : ''
+			}</div>`;
+		} else {
+			html += `<div class="sub">${esc(t.noLimit)}</div>`;
+		}
+		return `${html}</div>`;
+	}
+
+	/** @param {typeof DEFAULTS} cfg settings */
+	_deviceList(cfg) {
+		const t = this.t;
+		const rows = this._devices.map(d => {
+			const name = String(this.dv(d, 'name') || d.replace(/_/g, ' '));
+			const icon = /tab|pad/i.test(name) ? ICON.tablet : ICON.phone;
+			const used = Number(this.dv(d, 'screenTimeToday')) || 0;
+			const limitOn = this.dv(d, 'dailyLimitEnabled') === true;
+			const limit = Number(this.dv(d, 'dailyLimit')) || 0;
+			const bonus = Number(this.dv(d, 'bonusRemaining')) || 0;
+			const pend = this._pending.get(`lock|${d}`);
+			const lockedState = this.dv(d, 'locked') === true;
+			const locked =
+				pend && Date.now() - pend.at < 20000 && pend.value !== lockedState ? pend.value : lockedState;
+			const bat = this.dv(d, 'battery');
+			const chips = [];
+			locked && chips.push(`<span class="chip err">${ICON.lock} ${esc(t.locked)}</span>`);
+			this.dv(d, 'dailyLimitReached') === true && chips.push(`<span class="chip warn">${esc(t.reached)}</span>`);
+			bonus > 0 && chips.push(`<span class="chip ok">${esc(t.bonus)} ${hm(bonus)}</span>`);
+			let html = `<div class="dev"><div class="row">${icon}<span class="grow">${esc(name)}</span>${chips.join('')}${
+				typeof bat === 'number' ? `<span class="bat sub">${ICON.battery}${bat} %</span>` : ''
+			}</div>`;
+			if (limitOn && limit > 0) {
+				const r = this.dv(d, 'remaining');
+				html += `<div class="bar${used >= limit ? ' over' : ''}"><i style="width:${Math.min(100, (used / limit) * 100).toFixed(1)}%"></i></div><div class="sub">${hm(used)} / ${hm(limit)} ${esc(t.h)}${
+					typeof r === 'number' ? ` · ${hm(r)} ${esc(t.h)} ${esc(t.left)}` : ''
+				}</div>`;
+			} else {
+				html += `<div class="sub">${hm(used)} ${esc(t.h)} · ${esc(t.noLimit)}</div>`;
+			}
+			if (cfg.showControl) {
+				html += `<div class="btns">${
+					locked
+						? `<button class="pri" data-cmd="lock" data-dev="${esc(d)}" data-val="0">${esc(t.unlock)}</button>`
+						: `<button class="err" data-cmd="lock" data-dev="${esc(d)}" data-val="1">${ICON.lock} ${esc(t.lock)}</button>`
+				}${BONUS.map(b => `<button data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}">+${b} ${esc(t.min)}</button>`).join('')}${
+					bonus > 0 ? `<button data-cmd="endBonus" data-dev="${esc(d)}">${esc(t.endBonus)}</button>` : ''
+				}</div>`;
+			}
+			return `${html}</div>`;
+		});
+		return `<div class="sec"><div class="ttl">${esc(t.devices)}</div>${rows.join('')}</div>`;
+	}
+
+	/** @param {typeof DEFAULTS} cfg settings */
+	_topApps(cfg) {
+		const t = this.t;
+		const list = parse(this.cv('appsToday'), [])
+			.filter(a => a && Number(a.minutes) > 0)
+			.sort((a, b) => b.minutes - a.minutes)
+			.slice(0, Math.max(1, cfg.topAppsCount));
+		if (!list.length) {
+			return `<div class="sec"><div class="ttl">${esc(t.topApps)}</div><div class="sub">${esc(t.noApps)}</div></div>`;
+		}
+		const max = list[0].minutes || 1;
+		return `<div class="sec"><div class="ttl">${esc(t.topApps)}</div>${list
+			.map(
+				a =>
+					`<div class="app"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name || a.app)}</span><span class="sub">${hm(a.minutes)}</span><div class="bar"><i style="width:${((a.minutes / max) * 100).toFixed(1)}%"></i></div></div>`,
+			)
+			.join('')}</div>`;
+	}
+
+	_schedule() {
+		const t = this.t;
+		const line = (icon, label, prefix) => {
+			const on = this.cv(`today.${prefix}EnabledToday`) === true;
+			const start = this.cv(`today.${prefix}Start`);
+			const end = this.cv(`today.${prefix}End`);
+			const active = this.cv(`today.${prefix}Active`) === true;
+			const when = on && start ? `${clock(start)}–${clock(end)}` : t.off;
+			return `<div class="sched">${icon}<span class="grow">${esc(label)}</span><span class="sub">${esc(when)}</span>${
+				active ? `<span class="chip warn">${esc(t.now)}</span>` : ''
+			}</div>`;
+		};
+		const next = this.cv('today.nextRestrictionStart');
+		const nextText =
+			typeof next === 'number' && next > 0
+				? `${t.next}: ${new Date(next).toDateString() === new Date().toDateString() ? '' : `${new Date(next).toLocaleDateString(this.systemLang, { weekday: 'short' })} `}${clock(next)}`
+				: t.noRestriction;
+		return `<div class="sec">${line(ICON.moon, t.bedtime, 'bedtime')}${line(ICON.school, t.schoolTime, 'schoolTime')}<div class="sub">${esc(nextText)}</div></div>`;
+	}
+
+	/** @param {typeof DEFAULTS} cfg settings */
+	_mapBlock(cfg) {
+		const t = this.t;
+		const lat = Number(this.cv('location.latitude'));
+		const lon = Number(this.cv('location.longitude'));
+		if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) {
+			return `<div class="sec"><div class="ttl">${esc(t.location)}</div><div class="sub">${esc(t.noLocation)}</div></div>`;
+		}
+		const ts = Number(this.cv('location.timestamp'));
+		const age = ts ? this._ago(ts) : '';
+		const addr = String(this.cv('location.placeName') || this.cv('location.address') || '');
+		const link = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${cfg.mapZoom}/${lat}/${lon}`;
+		return `<div class="sec"><div class="ttl">${esc(t.location)}</div><div class="map" id="map" style="height:${Math.round(cfg.mapHeight)}px"></div><div class="row sub">${ICON.pin}<span class="grow">${esc(addr)}${age ? ` · ${esc(age)}` : ''}</span><a href="${esc(link)}" target="_blank" rel="noopener">${esc(t.openMap)}</a></div></div>`;
+	}
+
+	/**
+	 * @param {number} ts time in ms
+	 * @returns {string} e.g. "vor 5 min" / "5 min ago"
+	 */
+	_ago(ts) {
+		const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
+		const text =
+			min < 60
+				? `${min} ${this.t.min}`
+				: min < 1440
+					? `${hm(min)} ${this.t.h}`
+					: new Date(ts).toLocaleDateString(this.systemLang);
+		if (min >= 1440) {
+			return text;
+		}
+		return this.systemLang === 'de' ? `vor ${text}` : `${text} ${this.t.ago}`;
+	}
+
+	/** @param {typeof DEFAULTS} cfg settings */
+	_apps(cfg) {
+		const t = this.t;
+		const devs = this._devices;
+		if (this._appDevice && !devs.includes(this._appDevice)) {
+			this._appDevice = '';
+		}
+		// all apps of the child: merged from the lists of the devices
+		const apps = new Map();
+		for (const d of devs) {
+			if (this._appDevice && this._appDevice !== d) {
+				continue;
+			}
+			for (const a of parse(this.dv(d, 'apps'), [])) {
+				if (!a || !a.app) {
+					continue;
+				}
+				const prev = apps.get(a.app);
+				if (prev) {
+					prev.minutesToday += Number(a.minutesToday) || 0;
+					prev.on.push(d);
+				} else {
+					apps.set(a.app, { ...a, minutesToday: Number(a.minutesToday) || 0, on: [d] });
+				}
+			}
+		}
+		const q = this._appSearch.trim().toLowerCase();
+		const list = [...apps.values()]
+			.filter(a => !q || String(a.name).toLowerCase().includes(q) || a.app.toLowerCase().includes(q))
+			.sort((a, b) => b.minutesToday - a.minutesToday || String(a.name).localeCompare(String(b.name)));
+		const devName = d => String(this.dv(d, 'name') || d.replace(/_/g, ' '));
+		const rows = list.map(a => {
+			const pb = this._pending.get(`blk|${a.app}`);
+			const blocked = pb && Date.now() - pb.at < 60000 && pb.value !== a.blocked ? pb.value : a.blocked === true;
+			const pl = this._pending.get(`lim|${a.app}`);
+			const limit =
+				pl && Date.now() - pl.at < 60000 ? pl.value : typeof a.dailyLimit === 'number' ? a.dailyLimit : -1;
+			const key = this._appKeys.get(a.app);
+			const dis = key ? '' : ' disabled';
+			const opts = [`<option value="-1"${limit < 0 ? ' selected' : ''}>${esc(t.noOwnLimit)}</option>`]
+				.concat(
+					[...new Set([...LIMITS, ...(limit >= 0 ? [limit] : [])])]
+						.sort((x, y) => x - y)
+						.map(
+							m => `<option value="${m}"${m === limit ? ' selected' : ''}>${hm(m)} ${esc(t.h)}</option>`,
+						),
+				)
+				.join('');
+			const sub = [];
+			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
+			a.alwaysAllowed && sub.push(t.alwaysAllowed);
+			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
+			return `<div class="ai"><span class="nm" title="${esc(a.app)}">${esc(a.name || a.app)}</span><span class="ctl"><button class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}" data-val="${blocked ? 0 : 1}"${dis}>${esc(blocked ? t.blocked : t.allowed)}</button><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
+				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
+			}</div>`;
+		});
+		const devSel =
+			devs.length > 1
+				? `<select data-cmd="appDevice"><option value="">${esc(t.allDevices)}</option>${devs
+						.map(
+							d =>
+								`<option value="${esc(d)}"${d === this._appDevice ? ' selected' : ''}>${esc(devName(d))}</option>`,
+						)
+						.join('')}</select>`
+				: '';
+		return `<div class="sec"><div class="ttl">${esc(t.apps)} (${list.length})</div><div class="tools">${devSel}<input type="search" data-cmd="search" placeholder="${esc(t.search)}" value="${esc(this._appSearch)}"></div><div class="note">${esc(t.appliesTo)}${
+			devs.length > 1 ? `: ${esc(devs.map(devName).join(', '))}` : ''
+		}</div><div class="list" style="max-height:${Math.round(cfg.appsHeight)}px">${rows.join('')}</div></div>`;
+	}
+
+	/**
+	 * Puts the HTML into the shadow root; keeps the map and the focus of the search field
+	 *
+	 * @param {string} body inner HTML
+	 * @param {typeof DEFAULTS & {follow: boolean}} cfg settings
+	 */
+	_paint(body, cfg) {
+		const root = this.shadowRoot;
+		if (!root.querySelector('style')) {
+			const style = document.createElement('style');
+			style.textContent = `${leafletCss}\n${STYLE}`;
+			root.appendChild(style);
+		}
+		const html = `<div class="wrap${this.editMode ? ' edit' : ''}">${body}</div>`;
+		if (html === this._lastHtml) {
+			return;
+		}
+		this._lastHtml = html;
+		const active = root.activeElement;
+		const searchFocused = active && active.dataset && active.dataset.cmd === 'search';
+		const caret = searchFocused ? active.selectionStart : 0;
+		const listEl = root.querySelector('.list');
+		const listScroll = listEl ? listEl.scrollTop : 0;
+		const oldWrap = root.querySelector('.wrap');
+		// the map element survives re-rendering, Leaflet keeps its state
+		const mapEl = this._mapEl;
+		mapEl && mapEl.remove();
+		oldWrap && oldWrap.remove();
+		const tpl = document.createElement('template');
+		tpl.innerHTML = html;
+		root.appendChild(tpl.content);
+		const wrap = root.querySelector('.wrap');
+		this._bind(wrap);
+		const listNew = root.querySelector('.list');
+		listNew && (listNew.scrollTop = listScroll);
+		if (searchFocused) {
+			const input = root.querySelector('input[data-cmd="search"]');
+			if (input) {
+				input.focus();
+				input.setSelectionRange(caret, caret);
+			}
+		}
+		this._placeMap(cfg);
+		this._ro && wrap && this._ro.observe(wrap);
+		this._fit();
+	}
+
+	/** @param {typeof DEFAULTS} cfg settings */
+	_placeMap(cfg) {
+		const slot = this.shadowRoot.getElementById('map');
+		if (!slot) {
+			if (this._map) {
+				this._map.remove();
+				this._map = null;
+				this._mapEl = null;
+			}
+			return;
+		}
+		const lat = Number(this.cv('location.latitude'));
+		const lon = Number(this.cv('location.longitude'));
+		if (!this._mapEl) {
+			this._mapEl = document.createElement('div');
+			this._mapEl.style.width = '100%';
+			this._mapEl.style.height = '100%';
+		}
+		slot.appendChild(this._mapEl);
+		if (!this._map) {
+			this._map = Leaflet.map(this._mapEl, {
+				zoomControl: true,
+				attributionControl: true,
+				dragging: !this.editMode,
+				scrollWheelZoom: false,
+			});
+			Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				maxZoom: 19,
+				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+			}).addTo(this._map);
+			this._marker = Leaflet.circleMarker([lat, lon], {
+				radius: 9,
+				weight: 3,
+				color: '#fff',
+				fillColor: getComputedStyle(this).getPropertyValue('--fl-accent').trim() || '#4caf50',
+				fillOpacity: 1,
+			}).addTo(this._map);
+			this._map.setView([lat, lon], cfg.mapZoom);
+			this._mapPos = `${lat},${lon},${cfg.mapZoom}`;
+		} else if (this._mapPos !== `${lat},${lon},${cfg.mapZoom}`) {
+			this._marker.setLatLng([lat, lon]);
+			this._map.setView([lat, lon], cfg.mapZoom);
+			this._mapPos = `${lat},${lon},${cfg.mapZoom}`;
+		}
+		setTimeout(() => this._map && this._map.invalidateSize(), 0);
+	}
+
+	/** @param {HTMLElement} wrap the content */
+	_bind(wrap) {
+		if (!wrap) {
+			return;
+		}
+		wrap.addEventListener('click', e => {
+			const btn = e.target instanceof Element ? e.target.closest('button[data-cmd]') : null;
+			if (!btn || btn.disabled || this.editMode) {
+				return;
+			}
+			const { cmd, dev, val, app } = btn.dataset;
+			const base = `${this.child}.devices.${dev}`;
+			if (cmd === 'lock') {
+				void this._send(`${base}.locked`, val === '1', `lock|${dev}`);
+			} else if (cmd === 'bonus') {
+				void this._send(`${base}.addBonus`, Number(val));
+			} else if (cmd === 'endBonus') {
+				void this._send(`${base}.cancelBonus`, true);
+			} else if (cmd === 'block') {
+				const key = this._appKeys.get(app);
+				key && void this._send(`${this.child}.apps.${key}.blocked`, val === '1', `blk|${app}`);
+			}
+		});
+		wrap.addEventListener('change', e => {
+			const el = e.target;
+			if (!(el instanceof HTMLSelectElement) || this.editMode) {
+				return;
+			}
+			if (el.dataset.cmd === 'appDevice') {
+				this._appDevice = el.value;
+				this.render();
+			} else if (el.dataset.cmd === 'limit') {
+				const key = this._appKeys.get(el.dataset.app);
+				const minutes = Number(el.value);
+				key && void this._send(`${this.child}.apps.${key}.dailyLimit`, minutes, `lim|${el.dataset.app}`);
+			}
+		});
+		wrap.addEventListener('input', e => {
+			const el = e.target;
+			if (el instanceof HTMLInputElement && el.dataset.cmd === 'search') {
+				this._appSearch = el.value;
+				this.render();
+			}
+		});
+	}
+
+	/**
+	 * The host gives a fixed area (unless autoHeight): content that is higher is scaled down as a whole
+	 * (min. 50 %) instead of showing a scroll bar. Only the app list scrolls inside.
+	 */
+	_fit() {
+		const wrap = this.shadowRoot.querySelector('.wrap');
+		if (!wrap) {
+			return;
+		}
+		wrap.style.zoom = '';
+		if (this.autoHeight) {
+			return;
+		}
+		const avail = this.getBoundingClientRect().height;
+		const need = wrap.scrollHeight;
+		if (need > avail + 1 && avail > 20) {
+			wrap.style.zoom = String(Math.max(0.5, avail / need));
+		}
+		this._map && this._map.invalidateSize();
+	}
+
+	connectedCallback() {
+		super.connectedCallback && super.connectedCallback();
+		if (!this._ro && typeof ResizeObserver !== 'undefined') {
+			let timer = null;
+			this._ro = new ResizeObserver(() => {
+				clearTimeout(timer);
+				timer = setTimeout(() => this._fit(), 50);
+			});
+		}
+		this._ro && this._ro.observe(this);
+		// devices appear or vanish rarely: look again every 15 minutes
+		clearInterval(this._rediscover);
+		this._rediscover = setInterval(() => {
+			this._devicesFor = '';
+			this._appKeysFor = '';
+			void this._discover();
+		}, 15 * 60000);
+	}
+
+	disconnectedCallback() {
+		super.disconnectedCallback && super.disconnectedCallback();
+		this._ro && this._ro.disconnect();
+		clearInterval(this._rediscover);
+		clearTimeout(this._toastTimer);
+		if (this._map) {
+			this._map.remove();
+			this._map = null;
+			this._mapEl = null;
+		}
+	}
+}
+
+defineWebComponent('iob-familylink-child', FamilyLinkChild);
