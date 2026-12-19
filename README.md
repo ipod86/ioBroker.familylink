@@ -118,6 +118,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) Widget: the limit bars count like Google (usage day, without always allowed apps)
 - (ipod86) Widget: the battery in the header is only shown without the device list, with the name of the locating device
 - (ipod86) The widget shows the first name of the child only
 * (ipod86) initial release
