@@ -40,7 +40,8 @@ __export(parse_exports, {
   parseScreenTime: () => parseScreenTime,
   parseSettingChoice: () => parseSettingChoice,
   parseWebsites: () => parseWebsites,
-  remainingMinutes: () => remainingMinutes
+  remainingMinutes: () => remainingMinutes,
+  screenTimeHistory: () => screenTimeHistory
 });
 module.exports = __toCommonJS(parse_exports);
 function isObject(value) {
@@ -173,6 +174,16 @@ function parseScreenTime(data, day) {
       apps[pkg] = (apps[pkg] ?? 0) + seconds;
     }
     result.perApp[pkg] = (result.perApp[pkg] ?? 0) + seconds;
+  }
+  return result;
+}
+function screenTimeHistory(data, today, days) {
+  const result = [];
+  for (let back = days - 1; back >= 0; back--) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+    const screen = parseScreenTime(data, day);
+    const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    result.push({ date, total: screen.total, perDevice: screen.perDevice, perApp: screen.perApp });
   }
   return result;
 }
@@ -543,6 +554,7 @@ function deviceSupports(capabilities, ...needed) {
   parseScreenTime,
   parseSettingChoice,
   parseWebsites,
-  remainingMinutes
+  remainingMinutes,
+  screenTimeHistory
 });
 //# sourceMappingURL=parse.js.map
