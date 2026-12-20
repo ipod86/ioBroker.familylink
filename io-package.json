@@ -113,7 +113,7 @@
 		"tier": 3,
 		"nogit": true,
 		"mode": "daemon",
-		"type": "misc-data",
+		"type": "household",
 		"compact": true,
 		"connectionType": "cloud",
 		"dataSource": "poll",

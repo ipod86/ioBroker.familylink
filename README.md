@@ -139,6 +139,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Adapter type is household (like other parental control adapters)
+
 ### 1.0.3 (2026-12-20)
 - (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
 - (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
