@@ -29,6 +29,9 @@
     "@iobroker/adapter-core": "^3.5.0",
     "puppeteer": "^26.3.0"
   },
+  "allowScripts": {
+    "puppeteer": true
+  },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",
     "@alcalzone/release-script-plugin-iobroker": "^5.2.0",

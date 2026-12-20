@@ -150,6 +150,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
 - (ipod86) Widget: optional PIN for changes (checked by the adapter) and the option "Display only"
 - (ipod86) Widget: button to let a device ring
+- (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
 
 ### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
