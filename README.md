@@ -137,7 +137,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.1 (2026-12-20)
 - (ipod86) Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md
 
 ### 1.0.0 (2026-12-20)
