@@ -135,6 +135,9 @@ Kontakte, Webfilter, Google Play und Benachrichtigungen werden alle 30 Minuten g
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### 1.0.1 (2026-12-20)
+- (ipod86) Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md
+
 ### 1.0.0 (2026-12-20)
 - (ipod86) Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse
 - (ipod86) Web-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+
