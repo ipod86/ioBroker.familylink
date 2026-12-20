@@ -1,257 +1,278 @@
 {
-	"common": {
-		"name": "familylink",
-		"version": "1.0.1",
-		"news": {
-			"1.0.1": {
-				"en": "Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md",
-				"de": "Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md",
-				"ru": "Выпущено через workflow релиза с npm provenance; старые записи журнала изменений переносятся в CHANGELOG_OLD.md",
-				"pt": "Publicado pelo workflow de release com npm provenance; entradas antigas do changelog vão para CHANGELOG_OLD.md",
-				"nl": "Gepubliceerd via de release-workflow met npm provenance; oudere changelog-items gaan naar CHANGELOG_OLD.md",
-				"fr": "Publié par le workflow de release avec npm provenance ; les anciennes entrées du changelog vont dans CHANGELOG_OLD.md",
-				"it": "Pubblicato tramite il workflow di release con npm provenance; le voci più vecchie del changelog vanno in CHANGELOG_OLD.md",
-				"es": "Publicado mediante el workflow de release con npm provenance; las entradas antiguas del changelog van a CHANGELOG_OLD.md",
-				"pl": "Opublikowano przez workflow wydania z npm provenance; starsze wpisy changelogu trafiają do CHANGELOG_OLD.md",
-				"uk": "Опубліковано через workflow релізу з npm provenance; старі записи журналу змін переносяться до CHANGELOG_OLD.md",
-				"zh-cn": "通过发布工作流发布，带有 npm provenance；较早的更新日志条目移至 CHANGELOG_OLD.md"
-			},
-			"1.0.0": {
-				"en": "First release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events\nWeb component \"Family Link child\" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+",
-				"de": "Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse\nWeb-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+",
-				"ru": "Первый выпуск: экранное время по ребёнку, устройству и приложению, дневной лимит, бонус и блокировка по устройству, недельное расписание, время сна и школьное время, управление приложениями, веб-фильтр, Google Play, местоположение с places, запросы детей, история экранного времени и события\nВеб-компонент «Ребёнок Family Link» для AURA 0.106.0+, vis-2 2.20.7+ и devices 4.3.0+",
-				"pt": "Primeira versão: tempo de ecrã por criança, dispositivo e app, limite diário, bónus e bloqueio por dispositivo, plano semanal, hora de dormir e horário escolar, gestão de apps, filtro web, Google Play, localização com places, pedidos das crianças, histórico do tempo de ecrã e eventos\nComponente web \"Criança Family Link\" para AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
-				"nl": "Eerste versie: schermtijd per kind, apparaat en app, daglimiet, bonus en vergrendeling per apparaat, weekschema, bedtijd en schooltijd, appbeheer, webfilter, Google Play, locatie met places, verzoeken van de kinderen, schermtijdgeschiedenis en gebeurtenissen\nWebcomponent \"Family Link-kind\" voor AURA 0.106.0+, vis-2 2.20.7+ en devices 4.3.0+",
-				"fr": "Première version : temps d'écran par enfant, appareil et appli, limite quotidienne, bonus et verrouillage par appareil, planning hebdomadaire, coucher et temps scolaire, gestion des applis, filtre web, Google Play, position avec places, demandes des enfants, historique du temps d'écran et événements\nComposant web « Enfant Family Link » pour AURA 0.106.0+, vis-2 2.20.7+ et devices 4.3.0+",
-				"it": "Prima versione: tempo di utilizzo per bambino, dispositivo e app, limite giornaliero, bonus e blocco per dispositivo, piano settimanale, ora di dormire e orario scolastico, gestione app, filtro web, Google Play, posizione con places, richieste dei bambini, cronologia del tempo di utilizzo ed eventi\nComponente web «Bambino Family Link» per AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
-				"es": "Primera versión: tiempo de pantalla por niño, dispositivo y app, límite diario, bonificación y bloqueo por dispositivo, plan semanal, hora de dormir y horario escolar, gestión de apps, filtro web, Google Play, ubicación con places, solicitudes de los niños, historial del tiempo de pantalla y eventos\nComponente web «Niño de Family Link» para AURA 0.106.0+, vis-2 2.20.7+ y devices 4.3.0+",
-				"pl": "Pierwsza wersja: czas ekranowy na dziecko, urządzenie i aplikację, limit dzienny, bonus i blokada na urządzenie, plan tygodniowy, pora snu i czas szkolny, zarządzanie aplikacjami, filtr stron, Google Play, lokalizacja z places, prośby dzieci, historia czasu ekranowego i zdarzenia\nKomponent web „Dziecko Family Link” dla AURA 0.106.0+, vis-2 2.20.7+ i devices 4.3.0+",
-				"uk": "Перший випуск: екранний час за дитиною, пристроєм і застосунком, денний ліміт, бонус і блокування за пристроєм, тижневий розклад, час сну та шкільний час, керування застосунками, вебфільтр, Google Play, місцезнаходження з places, запити дітей, історія екранного часу та події\nВеб-компонент «Дитина Family Link» для AURA 0.106.0+, vis-2 2.20.7+ і devices 4.3.0+",
-				"zh-cn": "首个版本：按孩子、设备和应用统计屏幕使用时间，每日限制，按设备的奖励时间和锁定，每周计划，就寝和上学时间，应用管理，网页过滤，Google Play，位置（可发送到 places），孩子的请求，屏幕时间历史和事件\n适用于 AURA 0.106.0+、vis-2 2.20.7+ 和 devices 4.3.0+ 的 Web 组件“Family Link 孩子”"
-			}
-		},
-		"titleLang": {
-			"en": "Google Family Link",
-			"de": "Google Family Link",
-			"ru": "Google Family Link",
-			"pt": "Google Family Link",
-			"nl": "Google Family Link",
-			"fr": "Google Family Link",
-			"it": "Google Family Link",
-			"es": "Google Family Link",
-			"pl": "Google Family Link",
-			"uk": "Google Family Link",
-			"zh-cn": "Google Family Link"
-		},
-		"desc": {
-			"en": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
-			"de": "Bildschirmzeit, Tageslimits, Gerätesperre, Zeitbonus und Standort der mit Google Family Link betreuten Kinder.",
-			"ru": "Время использования экрана, дневные ограничения, блокировка устройства, бонусное время и местоположение детей, контролируемых с помощью Google Family Link.",
-			"pt": "Tempo de uso, limites diários, bloqueio de aparelho, bônus de tempo e localização das crianças supervisionadas com Google Family Link.",
-			"nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
-			"fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
-			"it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
-			"es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados con Google Family Link.",
-			"pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
-			"uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
-			"zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
-		},
-		"authors": ["ipod86 <david@graef.email>"],
-		"keywords": [
-			"family link",
-			"google",
-			"parental control",
-			"Kindersicherung",
-			"screen time",
-			"Bildschirmzeit",
-			"children",
-			"location",
-			"vis-2",
-			"aura",
-			"web component",
-			"dashboard",
-			"widget"
-		],
-		"licenseInformation": {
-			"type": "free",
-			"license": "MIT"
-		},
-		"platform": "Javascript/Node.js",
-		"icon": "familylink.png",
-		"enabled": true,
-		"extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
-		"readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
-		"loglevel": "info",
-		"tier": 3,
-		"nogit": true,
-		"mode": "daemon",
-		"type": "misc-data",
-		"compact": true,
-		"connectionType": "cloud",
-		"dataSource": "poll",
-		"adminUI": {
-			"config": "json"
-		},
-		"dependencies": [
-			{
-				"js-controller": ">=6.0.11"
-			}
-		],
-		"globalDependencies": [
-			{
-				"admin": ">=7.8.23"
-			}
-		],
-		"messagebox": true,
-		"supportedMessages": {
-			"custom": true,
-			"help": true,
-			"health": true
-		},
-		"webComponents": ["webcomponents/familylink-child.json"]
-	},
-	"native": {
-		"googleUsername": "",
-		"googlePassword": "",
-		"challengeTimeout": 120,
-		"pollInterval": 5,
-		"location": true,
-		"placesInstance": "",
-		"placesMapping": [],
-		"lockKeepsAllowedApps": true,
-		"offlineHours": 0,
-		"rawData": false,
-		"widgetShowHeader": true,
-		"widgetShowScreenTime": true,
-		"widgetShowDevices": true,
-		"widgetShowTopApps": true,
-		"widgetTopAppsCount": 5,
-		"widgetAppIcons": true,
-		"widgetShowRequests": true,
-		"widgetShowWeek": true,
-		"widgetShowSchedule": true,
-		"widgetShowMap": false,
-		"widgetMapHeight": 180,
-		"widgetMapZoom": 15,
-		"widgetShowControl": false,
-		"widgetShowApps": false,
-		"widgetAppsHeight": 260,
-		"widgetFontScale": 100,
-		"widgetTheme": "dark",
-		"widgetBgColor": "#1e1e1e",
-		"widgetTextColor": "#ffffff",
-		"widgetAccentColor": "#4caf50",
-		"widgetBarColor": "#2196f3",
-		"widgetCompact": false,
-		"widgetOrder": "screenTime,week,devices,topApps,schedule,map,apps",
-		"widgetBonusSteps": "15,30,60",
-		"widgetHideDevices": "",
-		"widgetWarnColor": "#fb8c00",
-		"widgetErrColor": "#e53935"
-	},
-	"objects": [],
-	"instanceObjects": [
-		{
-			"_id": "info",
-			"type": "channel",
-			"common": {
-				"name": "Information"
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.connection",
-			"type": "state",
-			"common": {
-				"role": "indicator.connected",
-				"name": "Logged in to Family Link",
-				"type": "boolean",
-				"read": true,
-				"write": false,
-				"def": false
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.lastUpdate",
-			"type": "state",
-			"common": {
-				"name": "Last successful update",
-				"type": "number",
-				"role": "value.time",
-				"read": true,
-				"write": false
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.login",
-			"type": "state",
-			"common": {
-				"name": "Log in to Google again",
-				"type": "boolean",
-				"role": "button",
-				"read": false,
-				"write": true
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.loginPageText",
-			"type": "state",
-			"common": {
-				"name": "Google login page (shows the number to confirm on the phone)",
-				"type": "string",
-				"role": "text",
-				"read": true,
-				"write": false,
-				"def": ""
-			},
-			"native": {}
-		},
-		{
-			"_id": "info.loginScreenshot",
-			"type": "state",
-			"common": {
-				"name": "Screenshot of the Google login page",
-				"type": "string",
-				"role": "url",
-				"read": true,
-				"write": false,
-				"def": ""
-			},
-			"native": {}
-		},
-		{
-			"_id": "children",
-			"type": "folder",
-			"common": {
-				"name": "Supervised children"
-			},
-			"native": {}
-		},
-		{
-			"_id": "widget",
-			"type": "channel",
-			"common": {
-				"name": "Web component"
-			},
-			"native": {}
-		},
-		{
-			"_id": "widget.settings",
-			"type": "state",
-			"common": {
-				"role": "json",
-				"name": "Widget settings of the instance (used by the web component)",
-				"type": "string",
-				"read": true,
-				"write": false,
-				"def": "{}"
-			},
-			"native": {}
-		}
-	],
-	"protectedNative": ["googlePassword"],
-	"encryptedNative": ["googlePassword"]
+  "common": {
+    "name": "familylink",
+    "version": "1.0.2",
+    "news": {
+      "1.0.2": {
+        "en": "Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)",
+        "de": "Widget: App-Symbole vor den Namen in der Liste der meistgenutzten Apps und im App-Management (optional, an)",
+        "ru": "Виджет: значки приложений перед названиями в списке наиболее часто используемых приложений и в управлении приложениями (опционально, по умолчанию включен)",
+        "pt": "Widget: ícones antes dos nomes na lista dos apps mais usados e no gerenciamento (opcional, ativado por padrão)",
+        "nl": "Widget: app-pictogrammen vóór de namen in de lijst met de meest gebruikte apps en in het app-beheer (optioneel, standaard ingeschakeld)",
+        "fr": "Widget : icônes avant le nom des apps les plus utilisées et dans la gestion des apps (facultatif, activé par défaut)",
+        "it": "Widget: icone delle app prima dei nomi nell'elenco delle app più usate e nella gestione app (opzionale)",
+        "es": "Widget: iconos de aplicaciones antes de los nombres de la lista de aplicaciones más utilizadas y de la gestión de aplicaciones (opcional, por defecto)",
+        "pl": "Widżet: ikony aplikacji przed nazwami na liście najczęściej używanych aplikacji oraz w zarządzaniu aplikacjami (opcjonalnie, domyślnie włączone)",
+        "uk": "Віджет: піктограми додатків перед іменами у списку найбільш використовуваних програм та в управлінні додатками (необов'язково, увімкнено за замовчуванням)",
+        "zh-cn": "小部件：最常用应用程序列表和应用程序管理中名称之前的应用程序图标（可选，默认情况下处于启用状态）"
+      },
+      "1.0.1": {
+        "en": "Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md",
+        "de": "Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md",
+        "ru": "Выпущено через workflow релиза с npm provenance; старые записи журнала изменений переносятся в CHANGELOG_OLD.md",
+        "pt": "Publicado pelo workflow de release com npm provenance; entradas antigas do changelog vão para CHANGELOG_OLD.md",
+        "nl": "Gepubliceerd via de release-workflow met npm provenance; oudere changelog-items gaan naar CHANGELOG_OLD.md",
+        "fr": "Publié par le workflow de release avec npm provenance ; les anciennes entrées du changelog vont dans CHANGELOG_OLD.md",
+        "it": "Pubblicato tramite il workflow di release con npm provenance; le voci più vecchie del changelog vanno in CHANGELOG_OLD.md",
+        "es": "Publicado mediante el workflow de release con npm provenance; las entradas antiguas del changelog van a CHANGELOG_OLD.md",
+        "pl": "Opublikowano przez workflow wydania z npm provenance; starsze wpisy changelogu trafiają do CHANGELOG_OLD.md",
+        "uk": "Опубліковано через workflow релізу з npm provenance; старі записи журналу змін переносяться до CHANGELOG_OLD.md",
+        "zh-cn": "通过发布工作流发布，带有 npm provenance；较早的更新日志条目移至 CHANGELOG_OLD.md"
+      },
+      "1.0.0": {
+        "en": "First release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events\nWeb component \"Family Link child\" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+",
+        "de": "Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse\nWeb-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+",
+        "ru": "Первый выпуск: экранное время по ребёнку, устройству и приложению, дневной лимит, бонус и блокировка по устройству, недельное расписание, время сна и школьное время, управление приложениями, веб-фильтр, Google Play, местоположение с places, запросы детей, история экранного времени и события\nВеб-компонент «Ребёнок Family Link» для AURA 0.106.0+, vis-2 2.20.7+ и devices 4.3.0+",
+        "pt": "Primeira versão: tempo de ecrã por criança, dispositivo e app, limite diário, bónus e bloqueio por dispositivo, plano semanal, hora de dormir e horário escolar, gestão de apps, filtro web, Google Play, localização com places, pedidos das crianças, histórico do tempo de ecrã e eventos\nComponente web \"Criança Family Link\" para AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
+        "nl": "Eerste versie: schermtijd per kind, apparaat en app, daglimiet, bonus en vergrendeling per apparaat, weekschema, bedtijd en schooltijd, appbeheer, webfilter, Google Play, locatie met places, verzoeken van de kinderen, schermtijdgeschiedenis en gebeurtenissen\nWebcomponent \"Family Link-kind\" voor AURA 0.106.0+, vis-2 2.20.7+ en devices 4.3.0+",
+        "fr": "Première version : temps d'écran par enfant, appareil et appli, limite quotidienne, bonus et verrouillage par appareil, planning hebdomadaire, coucher et temps scolaire, gestion des applis, filtre web, Google Play, position avec places, demandes des enfants, historique du temps d'écran et événements\nComposant web « Enfant Family Link » pour AURA 0.106.0+, vis-2 2.20.7+ et devices 4.3.0+",
+        "it": "Prima versione: tempo di utilizzo per bambino, dispositivo e app, limite giornaliero, bonus e blocco per dispositivo, piano settimanale, ora di dormire e orario scolastico, gestione app, filtro web, Google Play, posizione con places, richieste dei bambini, cronologia del tempo di utilizzo ed eventi\nComponente web «Bambino Family Link» per AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
+        "es": "Primera versión: tiempo de pantalla por niño, dispositivo y app, límite diario, bonificación y bloqueo por dispositivo, plan semanal, hora de dormir y horario escolar, gestión de apps, filtro web, Google Play, ubicación con places, solicitudes de los niños, historial del tiempo de pantalla y eventos\nComponente web «Niño de Family Link» para AURA 0.106.0+, vis-2 2.20.7+ y devices 4.3.0+",
+        "pl": "Pierwsza wersja: czas ekranowy na dziecko, urządzenie i aplikację, limit dzienny, bonus i blokada na urządzenie, plan tygodniowy, pora snu i czas szkolny, zarządzanie aplikacjami, filtr stron, Google Play, lokalizacja z places, prośby dzieci, historia czasu ekranowego i zdarzenia\nKomponent web „Dziecko Family Link” dla AURA 0.106.0+, vis-2 2.20.7+ i devices 4.3.0+",
+        "uk": "Перший випуск: екранний час за дитиною, пристроєм і застосунком, денний ліміт, бонус і блокування за пристроєм, тижневий розклад, час сну та шкільний час, керування застосунками, вебфільтр, Google Play, місцезнаходження з places, запити дітей, історія екранного часу та події\nВеб-компонент «Дитина Family Link» для AURA 0.106.0+, vis-2 2.20.7+ і devices 4.3.0+",
+        "zh-cn": "首个版本：按孩子、设备和应用统计屏幕使用时间，每日限制，按设备的奖励时间和锁定，每周计划，就寝和上学时间，应用管理，网页过滤，Google Play，位置（可发送到 places），孩子的请求，屏幕时间历史和事件\n适用于 AURA 0.106.0+、vis-2 2.20.7+ 和 devices 4.3.0+ 的 Web 组件“Family Link 孩子”"
+      }
+    },
+    "titleLang": {
+      "en": "Google Family Link",
+      "de": "Google Family Link",
+      "ru": "Google Family Link",
+      "pt": "Google Family Link",
+      "nl": "Google Family Link",
+      "fr": "Google Family Link",
+      "it": "Google Family Link",
+      "es": "Google Family Link",
+      "pl": "Google Family Link",
+      "uk": "Google Family Link",
+      "zh-cn": "Google Family Link"
+    },
+    "desc": {
+      "en": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
+      "de": "Bildschirmzeit, Tageslimits, Gerätesperre, Zeitbonus und Standort der mit Google Family Link betreuten Kinder.",
+      "ru": "Время использования экрана, дневные ограничения, блокировка устройства, бонусное время и местоположение детей, контролируемых с помощью Google Family Link.",
+      "pt": "Tempo de uso, limites diários, bloqueio de aparelho, bônus de tempo e localização das crianças supervisionadas com Google Family Link.",
+      "nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
+      "fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
+      "it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
+      "es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados con Google Family Link.",
+      "pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
+      "uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
+      "zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
+    },
+    "authors": [
+      "ipod86 <david@graef.email>"
+    ],
+    "keywords": [
+      "family link",
+      "google",
+      "parental control",
+      "Kindersicherung",
+      "screen time",
+      "Bildschirmzeit",
+      "children",
+      "location",
+      "vis-2",
+      "aura",
+      "web component",
+      "dashboard",
+      "widget"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "familylink.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
+    "readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "nogit": true,
+    "mode": "daemon",
+    "type": "misc-data",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.8.23"
+      }
+    ],
+    "messagebox": true,
+    "supportedMessages": {
+      "custom": true,
+      "help": true,
+      "health": true
+    },
+    "webComponents": [
+      "webcomponents/familylink-child.json"
+    ]
+  },
+  "native": {
+    "googleUsername": "",
+    "googlePassword": "",
+    "challengeTimeout": 120,
+    "pollInterval": 5,
+    "location": true,
+    "placesInstance": "",
+    "placesMapping": [],
+    "lockKeepsAllowedApps": true,
+    "offlineHours": 0,
+    "rawData": false,
+    "widgetShowHeader": true,
+    "widgetShowScreenTime": true,
+    "widgetShowDevices": true,
+    "widgetShowTopApps": true,
+    "widgetTopAppsCount": 5,
+    "widgetAppIcons": true,
+    "widgetShowRequests": true,
+    "widgetShowWeek": true,
+    "widgetShowSchedule": true,
+    "widgetShowMap": false,
+    "widgetMapHeight": 180,
+    "widgetMapZoom": 15,
+    "widgetShowControl": false,
+    "widgetShowApps": false,
+    "widgetAppsHeight": 260,
+    "widgetFontScale": 100,
+    "widgetTheme": "dark",
+    "widgetBgColor": "#1e1e1e",
+    "widgetTextColor": "#ffffff",
+    "widgetAccentColor": "#4caf50",
+    "widgetBarColor": "#2196f3",
+    "widgetCompact": false,
+    "widgetOrder": "screenTime,week,devices,topApps,schedule,map,apps",
+    "widgetBonusSteps": "15,30,60",
+    "widgetHideDevices": "",
+    "widgetWarnColor": "#fb8c00",
+    "widgetErrColor": "#e53935"
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Logged in to Family Link",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.lastUpdate",
+      "type": "state",
+      "common": {
+        "name": "Last successful update",
+        "type": "number",
+        "role": "value.time",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.login",
+      "type": "state",
+      "common": {
+        "name": "Log in to Google again",
+        "type": "boolean",
+        "role": "button",
+        "read": false,
+        "write": true
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.loginPageText",
+      "type": "state",
+      "common": {
+        "name": "Google login page (shows the number to confirm on the phone)",
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.loginScreenshot",
+      "type": "state",
+      "common": {
+        "name": "Screenshot of the Google login page",
+        "type": "string",
+        "role": "url",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "children",
+      "type": "folder",
+      "common": {
+        "name": "Supervised children"
+      },
+      "native": {}
+    },
+    {
+      "_id": "widget",
+      "type": "channel",
+      "common": {
+        "name": "Web component"
+      },
+      "native": {}
+    },
+    {
+      "_id": "widget.settings",
+      "type": "state",
+      "common": {
+        "role": "json",
+        "name": "Widget settings of the instance (used by the web component)",
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": "{}"
+      },
+      "native": {}
+    }
+  ],
+  "protectedNative": [
+    "googlePassword"
+  ],
+  "encryptedNative": [
+    "googlePassword"
+  ]
 }

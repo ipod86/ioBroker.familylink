@@ -137,7 +137,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.2 (2026-12-20)
 - (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
 ### 1.0.1 (2026-12-20)
