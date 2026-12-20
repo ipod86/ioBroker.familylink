@@ -3,18 +3,18 @@
 		"name": "familylink",
 		"version": "0.9.0",
 		"news": {
-			"0.0.1": {
-				"en": "initial release",
-				"de": "Erstveröffentlichung",
-				"ru": "Начальная версия",
-				"pt": "lançamento inicial",
-				"nl": "Eerste uitgave",
-				"fr": "Première version",
-				"it": "Versione iniziale",
-				"es": "Versión inicial",
-				"pl": "Pierwsze wydanie",
-				"uk": "Початкова версія",
-				"zh-cn": "首次出版"
+			"0.9.0": {
+				"en": "First test version: screen time, limits, bonus and lock per device, apps, schedule, location, requests, history and the web component \"Family Link child\"",
+				"de": "Erste Testversion: Bildschirmzeit, Limits, Bonus und Sperre pro Gerät, Apps, Zeitplan, Standort, Anfragen, Verlauf und die Web-Komponente „Family Link child“",
+				"ru": "Первая тестовая версия: экранное время, лимиты, бонус и блокировка устройства, приложения, расписание, местоположение, запросы, история и веб-компонент «Family Link child»",
+				"pt": "Primeira versão de teste: tempo de tela, limites, bónus e bloqueio por dispositivo, apps, horário, localização, pedidos, histórico e o componente web \"Family Link child\"",
+				"nl": "Eerste testversie: schermtijd, limieten, bonus en vergrendeling per apparaat, apps, schema, locatie, verzoeken, geschiedenis en de webcomponent \"Family Link child\"",
+				"fr": "Première version de test : temps d'écran, limites, bonus et verrouillage par appareil, applications, planning, position, demandes, historique et le composant web « Family Link child »",
+				"it": "Prima versione di prova: tempo di utilizzo, limiti, bonus e blocco per dispositivo, app, programma, posizione, richieste, cronologia e il componente web \"Family Link child\"",
+				"es": "Primera versión de prueba: tiempo de pantalla, límites, bonificación y bloqueo por dispositivo, apps, horario, ubicación, solicitudes, historial y el componente web \"Family Link child\"",
+				"pl": "Pierwsza wersja testowa: czas ekranowy, limity, bonus i blokada urządzenia, aplikacje, harmonogram, lokalizacja, prośby, historia i komponent webowy „Family Link child”",
+				"uk": "Перша тестова версія: екранний час, ліміти, бонус і блокування пристрою, застосунки, розклад, місцезнаходження, запити, історія та вебкомпонент «Family Link child»",
+				"zh-cn": "首个测试版本：屏幕时间、每台设备的限制、奖励时间和锁定、应用、日程、位置、请求、历史记录以及 Web 组件“Family Link child”"
 			}
 		},
 		"titleLang": {
