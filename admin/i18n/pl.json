@@ -43,5 +43,6 @@
 	"loginInfo": "Adapter loguje się za pomocą niewidocznej przeglądarki Chrome, takiej jak witryna Family Link. Użyj konta rodzica w Family Link. Jeśli Google poprosi o potwierdzenie, potwierdź je na swoim telefonie; numer do wyboru jest pokazany w stanie info.loginPageText. Hasło jest przechowywane w postaci zaszyfrowanej, pliki cookie sesji są przechowywane w postaci zaszyfrowanej w katalogu danych instancji.",
 	"placesInfo": "Jeden wiersz na dziecko (i urządzenie, jeśli jest wymagane): lokalizacja jest wysyłana do miejsc o podanej nazwie. „Dowolne urządzenie” wysyła lokalizację niezależnie od urządzenia dziecka, które ją udostępniło; po wybraniu urządzenia wysyłane są tylko lokalizacje tego urządzenia. Elementy podrzędne i urządzenia są wyświetlane po uruchomieniu adaptera i zalogowaniu się.",
 	"rawDataHelp": "Przechowuje każdą odpowiedź interfejsu API Family Link w poniższych stanach w stanie surowym i zapisuje ją w dzienniku debugowania. Odpowiedzi zawierają dane osobowe, takie jak lokalizacje i nazwiska, wyłącznie na potrzeby analizy.",
-	"widgetInfo": "Ustawienia komponentu sieciowego „Family Link child” (AURA, vis-2, urządzenia), gdy korzysta on z „Widżeta z ustawień adaptera”. W widżecie wybierasz tylko dziecko."
+	"widgetInfo": "Ustawienia komponentu sieciowego „Family Link child” (AURA, vis-2, urządzenia), gdy korzysta on z „Widżeta z ustawień adaptera”. W widżecie wybierasz tylko dziecko.",
+	"Requests of the child (bell with approve and deny)": "Prośby dziecka (dzwonek z zatwierdzaniem i odrzucaniem)"
 }

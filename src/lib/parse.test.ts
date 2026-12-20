@@ -17,6 +17,7 @@ import {
 	parseSettingChoice,
 	parseWebsites,
 	parseNotifications,
+	parseRequests,
 } from './parse';
 import { WEB_FILTER_READ_NAMES } from './payloads';
 
@@ -409,5 +410,51 @@ describe('parse', () => {
 			},
 		]);
 		assert.deepEqual(parseNotifications(null), []);
+	});
+	it('parseRequests reads the open requests with the Play approval id', () => {
+		const element = [
+			'elem1',
+			['1797754394', 256000000],
+			['<span aria-label="Kid wants you to approve Some &amp; App.">Some &amp; App</span>', [8, [10]]],
+			['<span aria-label="The App is Free.">App • Free</span>', [9, [13]]],
+			'100',
+			'100',
+			1,
+			[null, [['/member/100/approval/3-1-com.some-1797754394256']]],
+			[
+				['Deny', null, [null, [['3-1-com.some-1797754394256', '100'], 4]], [148453], 'Deny Some App'],
+				['Review', [['/member/100/approval/3-1-com.some-1797754394256']], null, [148454], 'Review'],
+			],
+			[['https://example.com/icon.png', null, '48', '48']],
+			['1797840794', 256000000],
+		];
+		const other = ['elem2', ['1797754000', 0], ['Something else', [8]], ['', [9]], '100', '100', 1, null];
+		assert.deepEqual(parseRequests([[element, other], [], []]), [
+			{
+				elementId: 'elem1',
+				approvalId: '3-1-com.some-1797754394256',
+				childId: '100',
+				time: 1797754394256,
+				expires: 1797840794000,
+				name: 'Some & App',
+				detail: 'App • Free',
+				title: 'Kid wants you to approve Some & App.',
+				icon: 'https://example.com/icon.png',
+				link: '/member/100/approval/3-1-com.some-1797754394256',
+			},
+			{
+				elementId: 'elem2',
+				approvalId: '',
+				childId: '100',
+				time: 1797754000000,
+				expires: undefined,
+				name: 'Something else',
+				detail: '',
+				title: 'Something else',
+				icon: '',
+				link: '',
+			},
+		]);
+		assert.deepEqual(parseRequests(null), []);
 	});
 });

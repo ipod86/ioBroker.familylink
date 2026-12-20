@@ -111,6 +111,7 @@
 		"widgetShowDevices": true,
 		"widgetShowTopApps": true,
 		"widgetTopAppsCount": 5,
+		"widgetShowRequests": true,
 		"widgetShowSchedule": true,
 		"widgetShowMap": false,
 		"widgetMapHeight": 180,

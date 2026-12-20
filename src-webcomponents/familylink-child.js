@@ -12,6 +12,7 @@ import leafletCss from 'leaflet/dist/leaflet.css';
 /** Defaults, the same as in native of io-package.json (widget<Key>) and in the manifest */
 export const DEFAULTS = {
 	showHeader: true,
+	showRequests: true,
 	showScreenTime: true,
 	showDevices: true,
 	showTopApps: true,
@@ -55,6 +56,7 @@ const CHILD_STATES = [
 	'today.schoolTimeActive',
 	'today.nextRestrictionStart',
 	'today.nextRestrictionEnd',
+	'requests.json',
 ];
 const DEVICE_STATES = [
 	'name',
@@ -116,6 +118,13 @@ const TXT = {
 		h: 'h',
 		sent: 'Sent',
 		failed: 'Failed',
+		requests: 'Requests',
+		noRequests: 'No open requests',
+		wants: 'wants',
+		approve: 'Approve',
+		deny: 'Deny',
+		expires: 'expires',
+		answerInApp: 'Answer in the Family Link app',
 	},
 	de: {
 		pick: 'Bitte in den Einstellungen ein Kind auswählen.',
@@ -161,8 +170,21 @@ const TXT = {
 		h: 'Std.',
 		sent: 'Gesendet',
 		failed: 'Fehlgeschlagen',
+		requests: 'Anfragen',
+		noRequests: 'Keine offenen Anfragen',
+		wants: 'möchte',
+		approve: 'Genehmigen',
+		deny: 'Ablehnen',
+		expires: 'läuft ab',
+		answerInApp: 'In der Family-Link-App beantworten',
 	},
 };
+
+/**
+ * An open request of the child (state requests.json of the adapter): id goes to requests.approve / .deny,
+ * canAnswer is false if it can only be answered in the Family Link app.
+ *
+ */
 
 const LIMITS = [15, 30, 45, 60, 90, 120, 180];
 const BONUS = [15, 30, 60];
@@ -225,6 +247,7 @@ const ICON = {
 	lock: '<svg class="ic" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg>',
 	moon: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
 	school: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg>',
+	bell: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>',
 	pin: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
 };
 
@@ -283,6 +306,15 @@ select option { color: #000; }
 .tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
+.bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.15em; line-height: 0; opacity: .55; }
+.bell.has { opacity: 1; color: var(--fl-accent); }
+.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .55em; font-weight: 700; line-height: 1.35em; text-align: center; }
+.bellrow { display: flex; justify-content: flex-end; }
+.req { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em .6em; align-items: center; }
+.req img, .req .noimg { width: 2.4em; height: 2.4em; border-radius: .5em; object-fit: cover; background: var(--fl-track); }
+.req .what { min-width: 0; }
+.req .what b { font-weight: 600; }
+.req .btns { grid-column: 1 / 3; justify-content: flex-end; }
 button:not(:disabled):active { transform: scale(.94); }
 button.fx-busy { opacity: .6; }
 button.fx-ok { background: var(--iob-success, #43a047); color: #fff; border-color: transparent; }
@@ -303,6 +335,8 @@ class FamilyLinkChild extends IobWebComponent {
 		this._pending = new Map();
 		this._toast = '';
 		this._flash = { key: '', state: '' };
+		this._reqOpen = false;
+		this._reqHidden = new Map();
 		this._map = null;
 		this._mapEl = null;
 	}
@@ -457,7 +491,7 @@ class FamilyLinkChild extends IobWebComponent {
 	 * @param {ioBroker.StateValue} value value
 	 * @param {string} [pendingKey] key of an optimistic value shown until the adapter confirms
 	 * @param {string} [flashKey] key of the pressed button that shows the result
-	 * @param flashKey
+	 * @returns {Promise<boolean>} true if the command was written
 	 */
 	async _send(id, value, pendingKey, flashKey) {
 		if (this.editMode) {
@@ -467,16 +501,19 @@ class FamilyLinkChild extends IobWebComponent {
 			this._pending.set(pendingKey, { value, at: Date.now() });
 		}
 		flashKey && this._setFlash(flashKey, 'busy');
+		let ok = false;
 		try {
 			await this.setState(id, value);
 			this._note(this.t.sent);
 			flashKey && this._setFlash(flashKey, 'ok');
+			ok = true;
 		} catch (e) {
 			pendingKey && this._pending.delete(pendingKey);
 			this._note(`${this.t.failed}: ${e && e.message ? e.message : e}`);
 			flashKey && this._setFlash(flashKey, 'err');
 		}
 		this.render();
+		return ok;
 	}
 
 	/**
@@ -549,7 +586,13 @@ class FamilyLinkChild extends IobWebComponent {
 		if (this.val(`${this.inst}.info.connection`) === false) {
 			parts.push(`<div class="chip warn">${esc(t.offline)}</div>`);
 		}
-		cfg.showHeader && parts.push(this._header());
+		const requests = cfg.showRequests ? this._requestList() : [];
+		if (cfg.showHeader) {
+			parts.push(this._header(cfg.showRequests ? this._bell(requests) : ''));
+		} else if (requests.length) {
+			parts.push(`<div class="bellrow">${this._bell(requests)}</div>`);
+		}
+		cfg.showRequests && this._reqOpen && parts.push(this._requestPanel(requests));
 		cfg.showScreenTime && parts.push(this._screenTime());
 		cfg.showDevices && this._devices.length && parts.push(this._deviceList(cfg));
 		cfg.showTopApps && parts.push(this._topApps(cfg));
@@ -596,7 +639,8 @@ class FamilyLinkChild extends IobWebComponent {
 		this.style.setProperty('--fl-scale', String(Math.min(2, Math.max(0.5, cfg.fontScale / 100))));
 	}
 
-	_header() {
+	/** @param {string} bell HTML of the bell button, empty if none */
+	_header(bell) {
 		const t = this.t;
 		// first name only: givenName from Google, else the first word of the display name
 		const full = String(this.cv('name') || this.child.split('.').pop());
@@ -634,7 +678,82 @@ class FamilyLinkChild extends IobWebComponent {
 		const batLabel = src ? `${esc(src)} · ` : '';
 		return `<div class="head"><div class="avatar">${esc(initials)}</div><div class="n"><div class="name">${esc(name)}</div>${
 			subs.length ? `<div class="sub">${esc(subs.join(' · '))}</div>` : ''
-		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}${bat} %</span>` : ''}</div>`;
+		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}${bat} %</span>` : ''}${bell}</div>`;
+	}
+
+	/** @returns {FlRequest[]} open requests of the child, without those just answered */
+	_requestList() {
+		const list = parse(this.cv('requests.json'), []);
+		const ids = new Set();
+		const out = [];
+		for (const r of Array.isArray(list) ? list : []) {
+			if (r && r.id) {
+				ids.add(r.id);
+				const hidden = this._reqHidden.get(r.id);
+				// answered here: hidden until Google no longer lists it (at most 10 minutes)
+				if (!hidden || Date.now() - hidden > 600000) {
+					out.push(r);
+				}
+			}
+		}
+		for (const id of [...this._reqHidden.keys()]) {
+			ids.has(id) || this._reqHidden.delete(id);
+		}
+		return out;
+	}
+
+	/**
+	 * @param {FlRequest[]} list open requests
+	 * @returns {string} bell button with the number of open requests
+	 */
+	_bell(list) {
+		const n = list.length;
+		return `<button class="bell${n ? ' has' : ''}" data-cmd="bell" title="${esc(this.t.requests)}">${ICON.bell}${
+			n ? `<span class="cnt">${n}</span>` : ''
+		}</button>`;
+	}
+
+	/**
+	 * @param {unknown} ts time in ms
+	 * @returns {string} HH:MM today, else weekday and HH:MM
+	 */
+	_when(ts) {
+		const d = new Date(Number(ts));
+		if (!Number.isFinite(d.getTime())) {
+			return '';
+		}
+		if (d.toDateString() === new Date().toDateString()) {
+			return clock(ts);
+		}
+		return `${d.toLocaleDateString(this.systemLang || undefined, { weekday: 'short' })} ${clock(ts)}`;
+	}
+
+	/**
+	 * @param {FlRequest[]} list open requests
+	 * @returns {string} the requests with approve and deny
+	 */
+	_requestPanel(list) {
+		const t = this.t;
+		const full = String(this.cv('givenName') || this.cv('name') || '');
+		const who = full.trim().split(/\s+/)[0] || full;
+		if (!list.length) {
+			return `<div class="sec"><div class="ttl">${esc(t.requests)}</div><div class="sub">${esc(t.noRequests)}</div></div>`;
+		}
+		const rows = list.map(r => {
+			const img = r.icon
+				? `<img src="${esc(r.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+				: '<span class="noimg"></span>';
+			const meta = [r.detail, this._when(r.time), r.expires ? `${t.expires} ${this._when(r.expires)}` : '']
+				.filter(Boolean)
+				.join(' · ');
+			const deny = this._fx(`req|${r.id}|deny`, esc(t.deny));
+			const approve = this._fx(`req|${r.id}|approve`, esc(t.approve));
+			const btns = r.canAnswer
+				? `<div class="btns row"><button class="err ${deny.cls}" data-cmd="reqDeny" data-id="${esc(r.id)}">${deny.label}</button><button class="pri ${approve.cls}" data-cmd="reqApprove" data-id="${esc(r.id)}">${approve.label}</button></div>`
+				: `<div class="btns sub">${esc(t.answerInApp)}</div>`;
+			return `<div class="req">${img}<div class="what"><div>${esc(who)} ${esc(t.wants)} <b>${esc(r.name || r.title)}</b></div><div class="sub">${esc(meta)}</div></div>${btns}</div>`;
+		});
+		return `<div class="sec"><div class="ttl">${esc(t.requests)}</div>${rows.join('')}</div>`;
 	}
 
 	_screenTime() {
@@ -1044,6 +1163,21 @@ class FamilyLinkChild extends IobWebComponent {
 				void this._send(`${base}.addBonus`, Number(val), undefined, `bonus|${dev}|${val}`);
 			} else if (cmd === 'endBonus') {
 				void this._send(`${base}.cancelBonus`, true, undefined, `endBonus|${dev}`);
+			} else if (cmd === 'bell') {
+				this._reqOpen = !this._reqOpen;
+				this.render();
+			} else if (cmd === 'reqApprove' || cmd === 'reqDeny') {
+				const id = btn.dataset.id || '';
+				const which = cmd === 'reqApprove' ? 'approve' : 'deny';
+				void this._send(`${this.child}.requests.${which}`, id, undefined, `req|${id}|${which}`).then(ok => {
+					if (ok) {
+						// keep the green button for a moment, then hide the answered request
+						setTimeout(() => {
+							this._reqHidden.set(id, Date.now());
+							this.render();
+						}, 1200);
+					}
+				});
 			} else if (cmd === 'block') {
 				const key = this._appKeys.get(app);
 				key && void this._send(`${this.child}.apps.${key}.blocked`, val === '1', `blk|${app}`);

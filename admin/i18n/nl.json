@@ -43,5 +43,6 @@
 	"loginInfo": "De adapter logt in met onzichtbaar Chrome, zoals de Family Link-website. Gebruik het account van een ouder in Family Link. Als Google om een ​​bevestiging vraagt, bevestig deze dan op je telefoon; het te kiezen nummer wordt weergegeven in de status info.loginPageText. Het wachtwoord wordt versleuteld opgeslagen, de sessiecookies worden versleuteld opgeslagen in de instancedatadirectory.",
 	"placesInfo": "Eén rij per kind (en apparaat indien gewenst): de locatie wordt verzonden naar plaatsen onder de opgegeven naam. \"Elk apparaat\" verzendt de locatie, ongeacht het apparaat van het kind dat het heeft opgegeven; als er een apparaat is geselecteerd, worden alleen locaties van dat apparaat verzonden. Kinderen en apparaten worden vermeld zodra de adapter actief is en is ingelogd.",
 	"rawDataHelp": "Slaat elk antwoord van de Family Link API op in de onderstaande statussen en schrijft het naar het foutopsporingslogboek. Alleen voor analyse bevatten de antwoorden persoonlijke gegevens zoals locaties en namen.",
-	"widgetInfo": "Instellingen van de webcomponent \"Family Link kind\" (AURA, vis-2, apparaten) wanneer deze gebruik maakt van \"Widget uit de adapterinstellingen\". In de widget kies je alleen het kind."
+	"widgetInfo": "Instellingen van de webcomponent \"Family Link kind\" (AURA, vis-2, apparaten) wanneer deze gebruik maakt van \"Widget uit de adapterinstellingen\". In de widget kies je alleen het kind.",
+	"Requests of the child (bell with approve and deny)": "Verzoeken van het kind (bel met goedkeuren en weigeren)"
 }

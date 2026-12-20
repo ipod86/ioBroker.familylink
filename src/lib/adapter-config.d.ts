@@ -45,6 +45,7 @@ declare global {
 			/** Web component: topAppsCount. */
 			widgetTopAppsCount: number;
 			/** Web component: showSchedule. */
+			widgetShowRequests: boolean;
 			widgetShowSchedule: boolean;
 			/** Web component: showMap. */
 			widgetShowMap: boolean;

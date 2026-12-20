@@ -768,6 +768,95 @@ export function parseNotifications(data: Json): FamilyNotification[] {
 	return result.sort((a, b) => b.time - a.time);
 }
 
+/** A request of a child waiting for a parent (e.g. "approve this app"), from the high urgency notifications. */
+export interface PendingRequest {
+	/** Id of the notification element (needed to answer). */
+	elementId: string;
+	/** Id of the Play approval, empty if the request cannot be answered here. */
+	approvalId: string;
+	/** Google id of the child that asked. */
+	childId: string;
+	/** Time of the request (ms). */
+	time: number;
+	/** When Google drops the request (ms), undefined if unknown. */
+	expires?: number;
+	/** What is asked for, e.g. the app name. */
+	name: string;
+	/** Details, e.g. "App • Free". */
+	detail: string;
+	/** Full sentence of Google, e.g. "Ben wants you to approve Simply Piano." */
+	title: string;
+	/** Icon URL, empty if none. */
+	icon: string;
+	/** Link in the Family Link web app. */
+	link: string;
+}
+
+/**
+ * Plain text of Google's HTML snippet: the aria-label if there is one, and the text without tags.
+ *
+ * @param html - snippet like <span aria-label="...">text</span>
+ */
+function plainText(html: string): { label: string; text: string } {
+	const label = /aria-label="([^"]*)"/.exec(html)?.[1] ?? '';
+	const decode = (t: string): string =>
+		t
+			.replace(/&quot;/g, '"')
+			.replace(/&#39;/g, "'")
+			.replace(/&lt;/g, '<')
+			.replace(/&gt;/g, '>')
+			.replace(/&amp;/g, '&');
+	return { label: decode(label).trim(), text: decode(html.replace(/<[^>]*>/g, '')).trim() };
+}
+
+/**
+ * Open requests of the children: the high urgency list (`[0]`) of `people/me/notificationElements`.
+ * An element is `[id, [sec, nanos], [titleHtml], [detailHtml], childId, childId, 1, [null, [[link]]],
+ * [[label, link, [null, [[approvalId, requesterId], state]], ...], ...], [[iconUrl]], [expiresSec, nanos], ...]`.
+ *
+ * @param data - parsed answer
+ */
+export function parseRequests(data: Json): PendingRequest[] {
+	const list = at(data, 0);
+	const result: PendingRequest[] = [];
+	for (const item of Array.isArray(list) ? list : []) {
+		const elementId = str(at(item, 0));
+		const seconds = numberFrom(at(item, 1, 0));
+		if (!elementId || seconds === undefined) {
+			continue;
+		}
+		let approvalId = '';
+		const actions = at(item, 8);
+		for (const action of Array.isArray(actions) ? actions : []) {
+			const id = str(at(action, 2, 1, 0, 0));
+			if (id) {
+				approvalId = id;
+				break;
+			}
+		}
+		const link = str(at(item, 7, 1, 0, 0));
+		if (!approvalId) {
+			approvalId = /\/approval\/([^/?#]+)/.exec(link)?.[1] ?? '';
+		}
+		const title = plainText(str(at(item, 2, 0)));
+		const detail = plainText(str(at(item, 3, 0)));
+		const expires = numberFrom(at(item, 10, 0));
+		result.push({
+			elementId,
+			approvalId: approvalId ? decodeURIComponent(approvalId) : '',
+			childId: str(at(item, 4)),
+			time: seconds * 1000 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
+			expires: expires === undefined ? undefined : expires * 1000,
+			name: title.text,
+			detail: detail.text,
+			title: title.label || title.text,
+			icon: str(at(item, 9, 0, 0)),
+			link,
+		});
+	}
+	return result.sort((a, b) => b.time - a.time);
+}
+
 /** Device capabilities HA gates its entities with (const.py). */
 export const CAP = {
 	onDemandLock: 'capabilityOnDemandLockDevice',
