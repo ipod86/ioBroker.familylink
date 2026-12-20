@@ -17,6 +17,7 @@ export const DEFAULTS = {
 	showWeek: true,
 	showDevices: true,
 	showTopApps: true,
+	appIcons: true,
 	topAppsCount: 5,
 	showSchedule: true,
 	showMap: false,
@@ -830,6 +831,9 @@ const STYLE = `
 .bat .pct { flex: none; }
 .bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
 .bsrc { flex: 1 1 0; width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+/* the device name stands before the battery symbol, so no gap opens between symbol and percentage */
+.bat svg { order: 1; }
+.bat .pct { order: 2; }
 /* only the own icons: Leaflet draws the marker into an svg of its own size */
 .ic { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; }
 .big { font-size: 2em; font-weight: 700; line-height: 1.1; }
@@ -853,6 +857,9 @@ button.lockb { background: transparent; color: var(--fl-err); border-color: var(
 .chip.warn { background: var(--fl-warn); color: var(--fl-on-warn); }
 .chip.err { background: var(--fl-err); color: var(--fl-on-err); }
 .chip.ok { background: var(--fl-accent); color: var(--fl-on-accent); }
+.an { display: flex; align-items: center; gap: .45em; min-width: 0; }
+.an > .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aic { width: 1.5em; height: 1.5em; flex: none; border-radius: .35em; object-fit: cover; background: var(--fl-track); }
 .app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em .5em; align-items: center; font-size: .92em; }
 .app .bar { grid-column: 1 / 3; height: .35em; }
 .sched { display: flex; align-items: center; gap: .5em; }
@@ -1555,6 +1562,20 @@ class FamilyLinkChild extends IobWebComponent {
 	}
 
 	/** @param {typeof DEFAULTS} cfg settings */
+	/**
+	 * @param {typeof DEFAULTS} cfg settings
+	 * @param {{icon?: string}} a app entry
+	 * @returns {string} icon of the app (loaded from Google), an empty square if it has none, or nothing
+	 */
+	_appIcon(cfg, a) {
+		if (!cfg.appIcons) {
+			return '';
+		}
+		return a.icon && /^https:\/\//.test(a.icon)
+			? `<img class="aic" src="${esc(a.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+			: '<span class="aic"></span>';
+	}
+
 	_topApps(cfg) {
 		const t = this.t;
 		const list = parse(this.cv('appsToday'), [])
@@ -1568,7 +1589,7 @@ class FamilyLinkChild extends IobWebComponent {
 		return `<div class="sec"><div class="ttl">${esc(t.topApps)}</div>${list
 			.map(
 				a =>
-					`<div class="app"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name || a.app)}</span><span class="sub">${hm(a.minutes)}</span><div class="bar"><i style="width:${((a.minutes / max) * 100).toFixed(1)}%"></i></div></div>`,
+					`<div class="app"><span class="an">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="sub">${hm(a.minutes)}</span><div class="bar"><i style="width:${((a.minutes / max) * 100).toFixed(1)}%"></i></div></div>`,
 			)
 			.join('')}</div>`;
 	}
@@ -1700,7 +1721,7 @@ class FamilyLinkChild extends IobWebComponent {
 			const sub = [];
 			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
 			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
-			return `<div class="ai"><span class="nm" title="${esc(a.app)}">${esc(a.name || a.app)}</span><span class="ctl"><button class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}" data-val="${blocked ? 0 : 1}"${dis}>${esc(blocked ? t.blocked : t.allowed)}</button><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
+			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><button class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}" data-val="${blocked ? 0 : 1}"${dis}>${esc(blocked ? t.blocked : t.allowed)}</button><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
 				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
 			}</div>`;
 		});

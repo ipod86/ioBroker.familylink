@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Kolor blokady i zablokowanych",
 	"orderHelp": "Oddzielone przecinkami: screenTime, week, devices, topApps, schedule, map, apps. Pozostałe bloki następują w tej kolejności.",
 	"hideDevicesHelp": "Nazwy lub klucze obiektów urządzeń, oddzielone przecinkami",
-	"bonusStepsHelp": "Do 4 wartości, oddzielone przecinkami, np. 15, 30, 60"
+	"bonusStepsHelp": "Do 4 wartości, oddzielone przecinkami, np. 15, 30, 60",
+	"App icons (loaded from Google)": "Ikony aplikacji (ładowane z Google)"
 }

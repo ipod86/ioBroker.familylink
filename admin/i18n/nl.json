@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Kleur voor vergrendelen en geblokkeerd",
 	"orderHelp": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps. Niet genoemde blokken volgen in deze volgorde.",
 	"hideDevicesHelp": "Namen of objectsleutels van de apparaten, gescheiden door komma's",
-	"bonusStepsHelp": "Tot 4 waarden, gescheiden door komma's, bijv. 15, 30, 60"
+	"bonusStepsHelp": "Tot 4 waarden, gescheiden door komma's, bijv. 15, 30, 60",
+	"App icons (loaded from Google)": "App-pictogrammen (geladen van Google)"
 }

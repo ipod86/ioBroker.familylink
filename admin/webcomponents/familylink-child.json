@@ -292,6 +292,24 @@
 						"default": 5,
 						"hidden": "data.mode === 'adapter' || !data.showTopApps"
 					},
+					"appIcons": {
+						"type": "checkbox",
+						"label": {
+							"en": "App icons (loaded from Google)",
+							"de": "App-Icons (werden von Google geladen)",
+							"ru": "Значки приложений (загружаются с Google)",
+							"pt": "Ícones das apps (carregados do Google)",
+							"nl": "App-pictogrammen (geladen van Google)",
+							"fr": "Icônes des applis (chargées depuis Google)",
+							"it": "Icone delle app (caricate da Google)",
+							"es": "Iconos de las apps (cargados desde Google)",
+							"pl": "Ikony aplikacji (ładowane z Google)",
+							"uk": "Значки застосунків (завантажуються з Google)",
+							"zh-cn": "应用图标（从 Google 加载）"
+						},
+						"default": true,
+						"hidden": "data.mode === 'adapter'"
+					},
 					"showWeek": {
 						"type": "checkbox",
 						"label": {

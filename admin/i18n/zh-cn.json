@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "锁定和屏蔽的颜色",
 	"orderHelp": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。",
 	"hideDevicesHelp": "设备名称或对象键，用逗号分隔",
-	"bonusStepsHelp": "最多 4 个值，用逗号分隔，例如 15, 30, 60"
+	"bonusStepsHelp": "最多 4 个值，用逗号分隔，例如 15, 30, 60",
+	"App icons (loaded from Google)": "应用图标（从 Google 加载）"
 }

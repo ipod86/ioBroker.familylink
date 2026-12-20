@@ -37,7 +37,7 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 - Ereignisse für Skripte: neue App auf einem Gerät, Tageslimit erreicht, Gerät offline
 - Systemzustand in Admin: meldet ein fehlendes Konto, fehlendes Chrome für die Anmeldung, eine dauerhaft scheiternde Google-Anmeldung und eine fehlende places-Instanz (`getHealth`)
 - Debug-Option, die jede Rohantwort der API speichert, um weitere Daten zu finden
-- Web-Komponente „Family Link Kind“ für AURA, vis-2 und devices: Kind auswählen, fertig. Bereiche, die sich ein- und ausschalten lassen: Kopf mit Alter und Akku, Bildschirmzeit mit Limit, Geräte (Zeit, Limit, Bonus, Sperre, Akku), meistgenutzte Apps, Bildschirmzeit der letzten 7 Tage, Anfragen (Glocke mit Genehmigen und Ablehnen), Schlafens-/Schulzeit heute, Karte (OpenStreetMap), Steuerung (Sperre, Bonus +15/+30/+60, Tageslimit von heute) und App-Verwaltung pro Gerät (erlauben, sperren, eigenes Limit). Reihenfolge der Bereiche, Kompaktansicht, eigene Bonus-Knöpfe (bis zu 4) und ausgeblendete Geräte sind einstellbar. Farben der Visualisierung (helles und dunkles Theme ziehen mit) oder hell, dunkel bzw. eigene Farben, auch für Warnung und Sperre; Einstellungen aus dem Reiter „Widget“ der Instanz oder direkt im Widget. Benötigt **AURA 0.106.0+**, **vis-2 2.20.7+** oder **devices 4.3.0+**.
+- Web-Komponente „Family Link Kind“ für AURA, vis-2 und devices: Kind auswählen, fertig. Bereiche, die sich ein- und ausschalten lassen: Kopf mit Alter und Akku, Bildschirmzeit mit Limit, Geräte (Zeit, Limit, Bonus, Sperre, Akku), meistgenutzte Apps, Bildschirmzeit der letzten 7 Tage, Anfragen (Glocke mit Genehmigen und Ablehnen), Schlafens-/Schulzeit heute, Karte (OpenStreetMap), Steuerung (Sperre, Bonus +15/+30/+60, Tageslimit von heute) und App-Verwaltung pro Gerät (erlauben, sperren, eigenes Limit). App-Icons in den App-Listen (optional), Reihenfolge der Bereiche, Kompaktansicht, eigene Bonus-Knöpfe (bis zu 4) und ausgeblendete Geräte sind einstellbar. Farben der Visualisierung (helles und dunkles Theme ziehen mit) oder hell, dunkel bzw. eigene Farben, auch für Warnung und Sperre; Einstellungen aus dem Reiter „Widget“ der Instanz oder direkt im Widget. Benötigt **AURA 0.106.0+**, **vis-2 2.20.7+** oder **devices 4.3.0+**.
 
 ### Voraussetzungen
 
@@ -62,7 +62,7 @@ Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser v
 
 ### Web-Komponente „Family Link Kind“
 
-In AURA, vis-2 oder devices das Widget „Family Link Kind“ hinzufügen und das Kind auswählen; Inhalt und Farben werden direkt im Widget eingestellt. Mehrere Widgets können sich stattdessen eine Einstellung teilen: Mit der Quelle „Widget aus den Adapter-Einstellungen“ kommen Inhalt und Farben aus dem Reiter **Widget** der Instanz (gespeichert in `widget.settings`). Das Widget liest und schreibt nur die Datenpunkte des Adapters. Sperre und Limit einer App gelten für alle Geräte des Kindes (Google kennt dafür keine Einstellung pro Gerät); die Geräteauswahl in der App-Liste ist nur ein Filter. Die Karte lädt ihre Kacheln von openstreetmap.org. In AURA für das Widget „Höhe passt sich dem Inhalt an“ einschalten; mit fester Höhe wird das Widget passend verkleinert (nur die App-Liste scrollt).
+In AURA, vis-2 oder devices das Widget „Family Link Kind“ hinzufügen und das Kind auswählen; Inhalt und Farben werden direkt im Widget eingestellt. Mehrere Widgets können sich stattdessen eine Einstellung teilen: Mit der Quelle „Widget aus den Adapter-Einstellungen“ kommen Inhalt und Farben aus dem Reiter **Widget** der Instanz (gespeichert in `widget.settings`). Das Widget liest und schreibt nur die Datenpunkte des Adapters. Sperre und Limit einer App gelten für alle Geräte des Kindes (Google kennt dafür keine Einstellung pro Gerät); die Geräteauswahl in der App-Liste ist nur ein Filter. Die Karte lädt ihre Kacheln von openstreetmap.org, die App-Icons kommen von den Servern von Google (beides abschaltbar). In AURA für das Widget „Höhe passt sich dem Inhalt an“ einschalten; mit fester Höhe wird das Widget passend verkleinert (nur die App-Liste scrollt).
 
 Die Anmelde-Cookies liegen verschlüsselt im Datenverzeichnis der Instanz, nie in Datenpunkten oder Logs. Der Browser (Chrome für puppeteer) wird zusammen mit dem Adapter installiert, siehe Voraussetzungen.
 
@@ -135,6 +135,9 @@ Kontakte, Webfilter, Google Play und Benachrichtigungen werden alle 30 Minuten g
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Widget: App-Icons vor den Namen in der Liste der meistgenutzten Apps und in der App-Verwaltung (optional, standardmäßig an)
+
 ### 1.0.1 (2026-12-20)
 - (ipod86) Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md
 

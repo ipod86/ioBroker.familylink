@@ -126,6 +126,7 @@
 		"widgetShowDevices": true,
 		"widgetShowTopApps": true,
 		"widgetTopAppsCount": 5,
+		"widgetAppIcons": true,
 		"widgetShowRequests": true,
 		"widgetShowWeek": true,
 		"widgetShowSchedule": true,
