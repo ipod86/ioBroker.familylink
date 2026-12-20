@@ -36,7 +36,7 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 
 - Node.js 22.12 oder neuer, js-controller 6.0.11 oder neuer, admin 7.8.23 oder neuer
 - Ein Google-Konto eines **Elternteils** in der Family-Link-Familiengruppe
-- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Fehlt es (z. B. nach einem Update, das ein neueres Chrome braucht), lädt der Adapter es selbst nach. Unter Linux braucht Chrome die üblichen Systembibliotheken. Auch für Linux auf 64-Bit-ARM (z. B. Raspberry Pi OS 64-Bit) gibt es ein Chrome von Google. Für 32-Bit-ARM bietet Google kein Chrome an: Chromium installieren (`sudo apt install chromium`); der Adapter findet es in `/usr/bin`, sonst seinen Pfad in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
+- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Unter Linux braucht Chrome die üblichen Systembibliotheken. Auch für Linux auf 64-Bit-ARM (z. B. Raspberry Pi OS 64-Bit) gibt es ein Chrome von Google. Für 32-Bit-ARM bietet Google kein Chrome an: Chromium über die Paketverwaltung des Systems installieren; der Adapter findet es in `/usr/bin`, sonst seinen Pfad in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
 
 Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser verhält (Google lehnt Browser ab, die sich als automatisiert melden). Family Link hat keine offizielle API: Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Web-App, die Google jederzeit ändern kann.
 

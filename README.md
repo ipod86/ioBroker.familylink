@@ -43,7 +43,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 - Node.js 22.12 or newer, js-controller 6.0.11 or newer, admin 7.8.23 or newer
 - A Google account of a **parent** in the Family Link family group
-- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). If it is missing (e.g. after an update that needs a newer Chrome), the adapter downloads it by itself. Linux needs the usual system libraries of Chrome. Linux on 64-bit ARM (e.g. Raspberry Pi OS 64-bit) gets a Chrome build of Google as well. For 32-bit ARM Google offers no Chrome: install Chromium (`sudo apt install chromium`); the adapter finds it in `/usr/bin`, otherwise enter its path in the setting "Path to Chrome or Chromium".
+- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). Linux needs the usual system libraries of Chrome. Linux on 64-bit ARM (e.g. Raspberry Pi OS 64-bit) gets a Chrome build of Google as well. For 32-bit ARM Google offers no Chrome: install Chromium with the package manager of the system; the adapter finds it in `/usr/bin`, otherwise enter its path in the setting "Path to Chrome or Chromium".
 
 The login uses an invisible Chrome that behaves like a normal browser (Google refuses browsers that report themselves as automated). Family Link has no official API: the adapter uses the same interface as the Family Link web app, which Google may change at any time.
 
@@ -140,6 +140,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
+- (ipod86) A configured path to Chrome is checked before it is used
+
 ### 1.0.4 (2026-12-20)
 - (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
 - (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically

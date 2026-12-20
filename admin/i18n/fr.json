@@ -59,5 +59,5 @@
 	"bonusStepsHelp": "Jusqu'à 4 valeurs, séparées par des virgules, p. ex. 15, 30, 60",
 	"App icons (loaded from Google)": "Icônes des applis (chargées depuis Google)",
 	"Path to Chrome or Chromium (optional)": "Chemin vers Chrome ou Chromium (facultatif)",
-	"chromePathHelp": "Vide : le Chrome fourni avec l'adaptateur (téléchargé automatiquement). Nécessaire seulement sur ARM 32 bits ou des installations particulières, p. ex. /usr/bin/chromium."
+	"chromePathHelp": "Vide : le Chrome fourni avec l'adaptateur. Nécessaire seulement sur ARM 32 bits ou des installations particulières, p. ex. /usr/bin/chromium."
 }
