@@ -59,5 +59,11 @@
 	"bonusStepsHelp": "Do 4 wartości, oddzielone przecinkami, np. 15, 30, 60",
 	"App icons (loaded from Google)": "Ikony aplikacji (ładowane z Google)",
 	"Path to Chrome or Chromium (optional)": "Ścieżka do Chrome lub Chromium (opcjonalnie)",
-	"chromePathHelp": "Puste: Chrome dostarczany z adapterem. Potrzebne tylko na 32-bitowym ARM lub w nietypowych instalacjach, np. /usr/bin/chromium."
+	"chromePathHelp": "Puste: Chrome dostarczany z adapterem. Potrzebne tylko na 32-bitowym ARM lub w nietypowych instalacjach, np. /usr/bin/chromium.",
+	"Protection": "Ochrona",
+	"Display only (no controls)": "Tylko podgląd (bez sterowania)",
+	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru, np. dla tabletu na ścianie. Można to też ustawić w każdym widżecie.",
+	"PIN for changes in the widget": "PIN do zmian w widżecie",
+	"widgetPinHelp": "Puste: bez PIN-u. W przeciwnym razie każdy widżet pyta o niego przed blokadą, dodaniem czasu, zmianą limitów lub aplikacji albo odpowiedzią na prośby. Sprawdza go adapter; nie jest zapisany w wizualizacji.",
+	"Stay unlocked for": "Pozostaje odblokowany przez"
 }

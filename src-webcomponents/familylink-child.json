@@ -440,6 +440,24 @@
 						"default": false,
 						"hidden": "data.mode === 'adapter'"
 					},
+					"readOnly": {
+						"type": "checkbox",
+						"label": {
+							"en": "Display only (no controls)",
+							"de": "Nur anzeigen (keine Bedienung)",
+							"ru": "Только просмотр (без управления)",
+							"pt": "Só mostrar (sem controlos)",
+							"nl": "Alleen weergeven (geen bediening)",
+							"fr": "Affichage seul (sans commandes)",
+							"it": "Solo visualizzazione (nessun comando)",
+							"es": "Solo mostrar (sin controles)",
+							"pl": "Tylko podgląd (bez sterowania)",
+							"uk": "Лише перегляд (без керування)",
+							"zh-cn": "仅显示（无操作）"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter'"
+					},
 					"bonusSteps": {
 						"type": "text",
 						"label": {

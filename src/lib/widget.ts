@@ -17,6 +17,7 @@ export const WIDGET_DEFAULTS = {
 	mapZoom: 15,
 	showControl: false,
 	showApps: false,
+	readOnly: false,
 	appsHeight: 260,
 	fontScale: 100,
 	theme: 'dark',

@@ -59,5 +59,11 @@
 	"bonusStepsHelp": "Jusqu'à 4 valeurs, séparées par des virgules, p. ex. 15, 30, 60",
 	"App icons (loaded from Google)": "Icônes des applis (chargées depuis Google)",
 	"Path to Chrome or Chromium (optional)": "Chemin vers Chrome ou Chromium (facultatif)",
-	"chromePathHelp": "Vide : le Chrome fourni avec l'adaptateur. Nécessaire seulement sur ARM 32 bits ou des installations particulières, p. ex. /usr/bin/chromium."
+	"chromePathHelp": "Vide : le Chrome fourni avec l'adaptateur. Nécessaire seulement sur ARM 32 bits ou des installations particulières, p. ex. /usr/bin/chromium.",
+	"Protection": "Protection",
+	"Display only (no controls)": "Affichage seul (sans commandes)",
+	"widgetReadOnlyHelp": "Masque tous les boutons et listes de choix, p. ex. pour une tablette murale. Réglable aussi dans chaque widget.",
+	"PIN for changes in the widget": "Code PIN pour les modifications dans le widget",
+	"widgetPinHelp": "Vide : pas de code PIN. Sinon chaque widget le demande avant de verrouiller, d'accorder du temps bonus, de modifier les limites ou les applis ou de répondre aux demandes. L'adaptateur le vérifie ; il n'est pas stocké dans la visualisation.",
+	"Stay unlocked for": "Rester déverrouillé pendant"
 }

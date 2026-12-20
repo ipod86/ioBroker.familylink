@@ -5,6 +5,7 @@ export const COMMANDS: { command: string; write: boolean }[] = [
 	{ command: 'getChildren', write: false },
 	{ command: 'getChildFolders', write: false },
 	{ command: 'getDevices', write: false },
+	{ command: 'checkPin', write: false },
 ];
 
 /** Plain English description of the adapter and its commands for AI agents */
@@ -14,5 +15,6 @@ Commands (sendTo familylink.0):
 - getChildFolders {}: the supervised children; answer [{label, value}] with value = full object id, e.g. familylink.0.children.Name
 - getDevices {child?}: the devices, child = Google id of a child to list only its devices; answer [{label, value}] with value = device id ('' = any device)
 - getHealth {lang?}: findings for the system health of admin (login, configuration); answer [{check, severity, lens, title, message}]
+- checkPin {pin}: checks the PIN of the widget (setting widgetPin); answer {ok, wait?} with wait = seconds until a new try is accepted after too many wrong PINs
 - help {}: this text; answer {help, commands}
 To act, write the command states: e.g. children.<name>.devices.<device>.locked, .addBonus, .dailyLimit, children.<name>.apps.<app>.blocked, children.<name>.requests.<n>.approve / .deny. Approving requests and unlocking devices should only be done on the explicit request of a parent.`;

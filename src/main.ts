@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, MissingTracker, sanitizeName } from './lib/ids';
+import { PinGuard } from './lib/pin';
 import { widgetSettings } from './lib/widget';
 import { COMMANDS, HELP } from './lib/help';
 import { healthFindings } from './lib/health';
@@ -149,6 +150,8 @@ class Familylink extends utils.Adapter {
 	/** A poll went through since the start (for the system health). */
 	private polledOnce = false;
 	/** Last known state per child|device for the events: installed apps, limit reached, offline. */
+	/** Checks the PIN of the widget */
+	private readonly pinGuard = new PinGuard();
 	private eventMemory = new Map<string, { apps: Set<string>; reached: boolean; offline: boolean }>();
 	private notificationsReadAt = 0;
 	/** Open requests of the children (approve an app, ...), by child id. */
@@ -212,7 +215,12 @@ class Familylink extends utils.Adapter {
 		});
 		await this.setState(
 			'widget.settings',
-			JSON.stringify(widgetSettings(this.config as unknown as Record<string, unknown>)),
+			JSON.stringify({
+				...widgetSettings(this.config as unknown as Record<string, unknown>),
+				// only whether a PIN is set, never the PIN itself
+				pin: !!(this.config.widgetPin || '').trim(),
+				pinMinutes: Math.min(60, Math.max(1, Math.round(Number(this.config.widgetPinMinutes) || 2))),
+			}),
 			true,
 		);
 		await this.loadStored();
@@ -2918,6 +2926,16 @@ class Familylink extends utils.Adapter {
 			case 'help':
 				reply({ help: HELP, commands: COMMANDS });
 				break;
+			case 'checkPin': {
+				const message = obj.message as { pin?: unknown } | null;
+				const wasBlocked = this.pinGuard.blocked;
+				const result = this.pinGuard.check((this.config.widgetPin || '').trim(), message?.pin);
+				if (!wasBlocked && this.pinGuard.blocked) {
+					this.log.warn('Too many wrong PINs in the widget, further tries are blocked for a few minutes.');
+				}
+				reply(result);
+				break;
+			}
 			case 'getHealth': {
 				const places = this.config.placesInstance;
 				const rows = (this.config.placesMapping ?? []).filter(r => r.enabled).length;

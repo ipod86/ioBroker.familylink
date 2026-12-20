@@ -50,6 +50,12 @@ declare global {
 			widgetTopAppsCount: number;
 			/** Web component: appIcons. */
 			widgetAppIcons: boolean;
+			/** Web component: readOnly (no controls at all). */
+			widgetReadOnly: boolean;
+			/** PIN that the widget asks for before it changes something, empty = none. */
+			widgetPin: string;
+			/** Minutes the widget stays unlocked after the right PIN. */
+			widgetPinMinutes: number;
 			/** Web component: showRequests. */
 			widgetShowRequests: boolean;
 			/** Web component: showWeek. */

@@ -59,5 +59,11 @@
 	"bonusStepsHelp": "Up to 4 values, comma separated, e.g. 15, 30, 60",
 	"App icons (loaded from Google)": "App icons (loaded from Google)",
 	"Path to Chrome or Chromium (optional)": "Path to Chrome or Chromium (optional)",
-	"chromePathHelp": "Empty: the Chrome that comes with the adapter. Only needed on 32-bit ARM or special setups, e.g. /usr/bin/chromium."
+	"chromePathHelp": "Empty: the Chrome that comes with the adapter. Only needed on 32-bit ARM or special setups, e.g. /usr/bin/chromium.",
+	"Protection": "Protection",
+	"Display only (no controls)": "Display only (no controls)",
+	"widgetReadOnlyHelp": "Hides every button and selection, e.g. for a tablet on the wall. Can also be set in each widget.",
+	"PIN for changes in the widget": "PIN for changes in the widget",
+	"widgetPinHelp": "Empty: no PIN. Otherwise every widget asks for it before it locks, gives bonus time, changes limits or apps or answers requests. The adapter checks it; it is not stored in the visualization.",
+	"Stay unlocked for": "Stay unlocked for"
 }

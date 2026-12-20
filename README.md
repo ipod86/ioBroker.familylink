@@ -69,6 +69,8 @@ Chrome needs some libraries of the system (e.g. `libnss3`, `libgbm1`, `libasound
 
 In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org, the app icons come from Google's servers (both can be switched off). In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
+Protection: with a **PIN for changes in the widget** (tab Widget of the instance) every widget asks for the PIN before it locks a device, gives bonus time, lets a device ring, changes limits or apps or answers requests; afterwards it stays unlocked for a few minutes (lock symbol in the header, tap to lock again). The adapter checks the PIN, it is not stored in the visualization; after 5 wrong PINs it accepts no further try for 5 minutes. **Display only** hides all controls, e.g. for a tablet on the wall. Both protect the widget only: anyone with access to ioBroker admin or scripts can still write the states.
+
 The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The Chrome profile of the login (also in the data directory of the instance) holds the signed-in Google session, so it can be renewed without the password; protect the ioBroker host and its backups like the Google account itself. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
 ### States
@@ -146,6 +148,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 ### **WORK IN PROGRESS**
 - (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
+- (ipod86) Widget: optional PIN for changes (checked by the adapter) and the option "Display only"
+- (ipod86) Widget: button to let a device ring
 
 ### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter

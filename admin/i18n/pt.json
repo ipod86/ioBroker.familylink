@@ -59,5 +59,11 @@
 	"bonusStepsHelp": "Até 4 valores, separados por vírgula, p. ex. 15, 30, 60",
 	"App icons (loaded from Google)": "Ícones das apps (carregados do Google)",
 	"Path to Chrome or Chromium (optional)": "Caminho para o Chrome ou Chromium (opcional)",
-	"chromePathHelp": "Vazio: o Chrome que vem com o adaptador. Só necessário em ARM de 32 bits ou instalações especiais, p. ex. /usr/bin/chromium."
+	"chromePathHelp": "Vazio: o Chrome que vem com o adaptador. Só necessário em ARM de 32 bits ou instalações especiais, p. ex. /usr/bin/chromium.",
+	"Protection": "Proteção",
+	"Display only (no controls)": "Só mostrar (sem controlos)",
+	"widgetReadOnlyHelp": "Oculta todos os botões e seleções, p. ex. para um tablet na parede. Também pode ser definido em cada widget.",
+	"PIN for changes in the widget": "PIN para alterações no widget",
+	"widgetPinHelp": "Vazio: sem PIN. Caso contrário, cada widget pede-o antes de bloquear, dar tempo bónus, alterar limites ou apps ou responder a pedidos. O adaptador verifica-o; não fica guardado na visualização.",
+	"Stay unlocked for": "Manter desbloqueado durante"
 }

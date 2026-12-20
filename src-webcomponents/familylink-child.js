@@ -25,6 +25,7 @@ export const DEFAULTS = {
 	mapZoom: 15,
 	showControl: false,
 	showApps: false,
+	readOnly: false,
 	appsHeight: 260,
 	fontScale: 100,
 	theme: 'dark',
@@ -85,6 +86,7 @@ const DEVICE_STATES = [
 	'battery',
 	'dailyLimitReached',
 	'apps',
+	'capabilities',
 ];
 
 const TXT = {
@@ -137,6 +139,15 @@ const TXT = {
 		wants: 'wants',
 		approve: 'Approve',
 		deny: 'Deny',
+		ring: 'Ring',
+		pinTitle: 'Enter PIN',
+		pinWrong: 'Wrong PIN',
+		pinWait: 'Too many tries, please wait {n} min',
+		cancel: 'Cancel',
+		ok: 'OK',
+		pinLock: 'Lock again',
+		pinOpen: 'Unlock with PIN',
+		readOnly: 'Display only',
 		expires: 'expires',
 		answerInApp: 'Answer in the Family Link app',
 		week: 'Last 7 days',
@@ -193,6 +204,15 @@ const TXT = {
 		wants: 'möchte',
 		approve: 'Genehmigen',
 		deny: 'Ablehnen',
+		ring: 'Klingeln',
+		pinTitle: 'PIN eingeben',
+		pinWrong: 'Falsche PIN',
+		pinWait: 'Zu viele Versuche, bitte {n} Min. warten',
+		cancel: 'Abbrechen',
+		ok: 'OK',
+		pinLock: 'Wieder sperren',
+		pinOpen: 'Mit PIN entsperren',
+		readOnly: 'Nur anzeigen',
 		expires: 'läuft ab',
 		answerInApp: 'In der Family-Link-App beantworten',
 		week: 'Letzte 7 Tage',
@@ -249,6 +269,15 @@ const TXT = {
 		wants: 'souhaite',
 		approve: 'Approuver',
 		deny: 'Refuser',
+		ring: 'Faire sonner',
+		pinTitle: 'Saisir le code PIN',
+		pinWrong: 'Code PIN incorrect',
+		pinWait: "Trop d'essais, patientez {n} min",
+		cancel: 'Annuler',
+		ok: 'OK',
+		pinLock: 'Verrouiller',
+		pinOpen: 'Déverrouiller avec le PIN',
+		readOnly: 'Affichage seul',
 		expires: 'expire',
 		answerInApp: "Répondre dans l'appli Family Link",
 		week: '7 derniers jours',
@@ -305,6 +334,15 @@ const TXT = {
 		wants: 'quiere',
 		approve: 'Aprobar',
 		deny: 'Rechazar',
+		ring: 'Hacer sonar',
+		pinTitle: 'Introducir PIN',
+		pinWrong: 'PIN incorrecto',
+		pinWait: 'Demasiados intentos, espere {n} min',
+		cancel: 'Cancelar',
+		ok: 'OK',
+		pinLock: 'Bloquear de nuevo',
+		pinOpen: 'Desbloquear con PIN',
+		readOnly: 'Solo mostrar',
 		expires: 'caduca',
 		answerInApp: 'Responder en la app Family Link',
 		week: 'Últimos 7 días',
@@ -361,6 +399,15 @@ const TXT = {
 		wants: 'vuole',
 		approve: 'Approva',
 		deny: 'Rifiuta',
+		ring: 'Fai squillare',
+		pinTitle: 'Inserisci PIN',
+		pinWrong: 'PIN errato',
+		pinWait: 'Troppi tentativi, attendi {n} min',
+		cancel: 'Annulla',
+		ok: 'OK',
+		pinLock: 'Blocca di nuovo',
+		pinOpen: 'Sblocca con PIN',
+		readOnly: 'Solo visualizzazione',
 		expires: 'scade',
 		answerInApp: "Rispondi nell'app Family Link",
 		week: 'Ultimi 7 giorni',
@@ -417,6 +464,15 @@ const TXT = {
 		wants: 'wil',
 		approve: 'Goedkeuren',
 		deny: 'Weigeren',
+		ring: 'Laten overgaan',
+		pinTitle: 'Pincode invoeren',
+		pinWrong: 'Verkeerde pincode',
+		pinWait: 'Te veel pogingen, wacht {n} min',
+		cancel: 'Annuleren',
+		ok: 'OK',
+		pinLock: 'Weer vergrendelen',
+		pinOpen: 'Ontgrendelen met pincode',
+		readOnly: 'Alleen weergeven',
 		expires: 'verloopt',
 		answerInApp: 'Beantwoorden in de Family Link-app',
 		week: 'Laatste 7 dagen',
@@ -473,6 +529,15 @@ const TXT = {
 		wants: 'quer',
 		approve: 'Aprovar',
 		deny: 'Recusar',
+		ring: 'Tocar',
+		pinTitle: 'Introduzir PIN',
+		pinWrong: 'PIN errado',
+		pinWait: 'Demasiadas tentativas, aguarde {n} min',
+		cancel: 'Cancelar',
+		ok: 'OK',
+		pinLock: 'Bloquear de novo',
+		pinOpen: 'Desbloquear com PIN',
+		readOnly: 'Só mostrar',
 		expires: 'expira',
 		answerInApp: 'Responder na app Family Link',
 		week: 'Últimos 7 dias',
@@ -529,6 +594,15 @@ const TXT = {
 		wants: 'chce',
 		approve: 'Zatwierdź',
 		deny: 'Odrzuć',
+		ring: 'Zadzwoń',
+		pinTitle: 'Wpisz PIN',
+		pinWrong: 'Błędny PIN',
+		pinWait: 'Za dużo prób, poczekaj {n} min',
+		cancel: 'Anuluj',
+		ok: 'OK',
+		pinLock: 'Zablokuj ponownie',
+		pinOpen: 'Odblokuj PIN-em',
+		readOnly: 'Tylko podgląd',
 		expires: 'wygasa',
 		answerInApp: 'Odpowiedz w aplikacji Family Link',
 		week: 'Ostatnie 7 dni',
@@ -585,6 +659,15 @@ const TXT = {
 		wants: 'хочет',
 		approve: 'Одобрить',
 		deny: 'Отклонить',
+		ring: 'Позвонить',
+		pinTitle: 'Введите PIN',
+		pinWrong: 'Неверный PIN',
+		pinWait: 'Слишком много попыток, подождите {n} мин',
+		cancel: 'Отмена',
+		ok: 'OK',
+		pinLock: 'Заблокировать снова',
+		pinOpen: 'Разблокировать PIN-кодом',
+		readOnly: 'Только просмотр',
 		expires: 'истекает',
 		answerInApp: 'Ответьте в приложении Family Link',
 		week: 'Последние 7 дней',
@@ -641,6 +724,15 @@ const TXT = {
 		wants: 'хоче',
 		approve: 'Схвалити',
 		deny: 'Відхилити',
+		ring: 'Подзвонити',
+		pinTitle: 'Введіть PIN',
+		pinWrong: 'Неправильний PIN',
+		pinWait: 'Забагато спроб, зачекайте {n} хв',
+		cancel: 'Скасувати',
+		ok: 'OK',
+		pinLock: 'Заблокувати знову',
+		pinOpen: 'Розблокувати PIN-кодом',
+		readOnly: 'Лише перегляд',
 		expires: 'спливає',
 		answerInApp: 'Дайте відповідь у застосунку Family Link',
 		week: 'Останні 7 днів',
@@ -697,6 +789,15 @@ const TXT = {
 		wants: '想要',
 		approve: '批准',
 		deny: '拒绝',
+		ring: '响铃',
+		pinTitle: '输入 PIN',
+		pinWrong: 'PIN 错误',
+		pinWait: '尝试次数过多，请等待 {n} 分钟',
+		cancel: '取消',
+		ok: '确定',
+		pinLock: '重新锁定',
+		pinOpen: '用 PIN 解锁',
+		readOnly: '仅显示',
 		expires: '到期',
 		answerInApp: '请在 Family Link 应用中回复',
 		week: '最近 7 天',
@@ -800,6 +901,9 @@ const isDark = hex => {
 };
 
 const ICON = {
+	ring: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2zM7.6 3.6 6.2 2.2A10 10 0 0 0 2 10h2a8 8 0 0 1 3.6-6.4zM20 10h2a10 10 0 0 0-4.2-7.8l-1.4 1.4A8 8 0 0 1 20 10z"/></svg>',
+	lockOpen:
+		'<svg class="ic" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-9.9-1l1.9.6A3 3 0 0 1 15 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>',
 	battery:
 		'<svg class="ic" viewBox="0 0 24 24"><path d="M16 4h-1.5V2h-5v2H8a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>',
 	phone: '<svg class="ic" viewBox="0 0 24 24"><path d="M16 1H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm-4 21a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-4H8V4h8v14z"/></svg>',
@@ -815,7 +919,7 @@ const STYLE = `
 :host { display: block; width: 100%; height: 100%; overflow: hidden; }
 :host([auto-height]) { height: auto; }
 * { box-sizing: border-box; }
-.wrap { container-type: inline-size; width: 100%; padding: .75em; display: flex; flex-direction: column; gap: .75em; color: var(--fl-text); background: var(--fl-bg); border-radius: var(--iob-border-radius, 4px); font-family: var(--iob-font-family, inherit); font-size: calc(var(--fl-scale, 1) * 14px); line-height: 1.3; }
+.wrap { position: relative; container-type: inline-size; width: 100%; padding: .75em; display: flex; flex-direction: column; gap: .75em; color: var(--fl-text); background: var(--fl-bg); border-radius: var(--iob-border-radius, 4px); font-family: var(--iob-font-family, inherit); font-size: calc(var(--fl-scale, 1) * 14px); line-height: 1.3; }
 .wrap.edit { pointer-events: none; }
 .msg { padding: 1em; opacity: .7; text-align: center; }
 .sec { display: flex; flex-direction: column; gap: .45em; }
@@ -903,7 +1007,17 @@ select.tg { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.6em; line-height: 0; opacity: .55; }
 .bell.has { opacity: 1; color: var(--fl-accent); }
 .bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--fl-err); color: var(--fl-on-err); font-size: .5em; font-weight: 700; line-height: 1.35em; text-align: center; }
-.bellrow { display: flex; justify-content: flex-end; }
+.bellrow { display: flex; justify-content: flex-end; align-items: center; }
+.pinb { flex: none; background: transparent; border: none; padding: .25em; font-size: 1.3em; line-height: 0; opacity: .55; }
+.pinb.open { opacity: 1; color: var(--fl-accent); }
+.head .pinb { margin-left: auto; }
+.head .bell + .pinb { margin-left: 0; }
+.pinov { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); padding: 1em; }
+.pinbox { width: min(17em, 100%); background: var(--fl-solid); color: var(--fl-text); border-radius: calc(var(--iob-border-radius, 4px) * 2); padding: 1em; display: flex; flex-direction: column; gap: .6em; box-shadow: 0 4px 24px rgba(0, 0, 0, .4); }
+.pinbox .ttl { font-weight: 600; }
+.pinbox input { width: 100%; font-size: 1.2em; letter-spacing: .3em; text-align: center; }
+.pinbox .err { color: var(--fl-err); min-height: 1.2em; font-size: .85em; }
+.pinbox .btns { justify-content: flex-end; }
 .req { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em .6em; align-items: center; }
 .req img, .req .noimg { width: 2.4em; height: 2.4em; border-radius: .5em; object-fit: cover; background: var(--fl-track); }
 .req .what { min-width: 0; }
@@ -958,6 +1072,10 @@ class FamilyLinkChild extends IobWebComponent {
 		this._toast = '';
 		this._flash = { key: '', state: '' };
 		this._reqOpen = false;
+		this._unlockUntil = 0;
+		this._pinDlg = null;
+		this._pinMsg = '';
+		this._pinVal = '';
 		this._reqHidden = new Map();
 		this._map = null;
 		this._mapEl = null;
@@ -1120,6 +1238,12 @@ class FamilyLinkChild extends IobWebComponent {
 		if (this.editMode) {
 			return;
 		}
+		if (this.cfg.readOnly || !(await this._unlock())) {
+			// show the old value again (a selection already shows the new one)
+			this._lastHtml = '';
+			this.render();
+			return false;
+		}
 		if (pendingKey) {
 			this._pending.set(pendingKey, { value, at: Date.now() });
 		}
@@ -1137,6 +1261,93 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		this.render();
 		return ok;
+	}
+
+	/** @returns {{on: boolean, minutes: number}} whether the instance asks for a PIN, and how long it stays unlocked */
+	_pinCfg() {
+		const s = parse(this.val(`${this.inst}.widget.settings`), {});
+		return { on: !!s && s.pin === true, minutes: Math.min(60, Math.max(1, Number(s && s.pinMinutes) || 2)) };
+	}
+
+	/**
+	 * @param {typeof DEFAULTS} cfg settings
+	 * @returns {string} lock button in the header while a PIN is set: open = unlocked, tap locks again
+	 */
+	_pinButton(cfg) {
+		if (cfg.readOnly || !this._pinCfg().on) {
+			return '';
+		}
+		const open = Date.now() < this._unlockUntil;
+		return open
+			? `<button class="pinb open" data-cmd="pinLock" title="${esc(this.t.pinLock)}">${ICON.lockOpen}</button>`
+			: `<button class="pinb" data-cmd="pinOpen" title="${esc(this.t.pinOpen)}">${ICON.lock}</button>`;
+	}
+
+	/** @returns {string} the PIN dialog */
+	_pinDialog() {
+		const t = this.t;
+		return `<div class="pinov"><div class="pinbox"><div class="ttl">${esc(t.pinTitle)}</div><input type="password" inputmode="numeric" autocomplete="off" data-cmd="pin"><div class="err">${esc(this._pinMsg)}</div><div class="btns"><button data-cmd="pinCancel">${esc(t.cancel)}</button><button class="pri" data-cmd="pinOk">${esc(t.ok)}</button></div></div></div>`;
+	}
+
+	/**
+	 * Asks for the PIN if the instance has one and the widget is not unlocked
+	 *
+	 * @returns {Promise<boolean>} true if the change may be sent
+	 */
+	_unlock() {
+		const pin = this._pinCfg();
+		if (!pin.on || Date.now() < this._unlockUntil) {
+			return Promise.resolve(true);
+		}
+		if (this._pinDlg) {
+			return this._pinDlg.promise;
+		}
+		let resolve = () => undefined;
+		const promise = new Promise(r => (resolve = r));
+		this._pinDlg = { resolve, promise };
+		this._pinMsg = '';
+		this._pinVal = '';
+		this.render();
+		return promise;
+	}
+
+	/** Lets the adapter check the PIN */
+	async _pinSubmit() {
+		if (!this._pinDlg || this._pinBusy) {
+			return;
+		}
+		this._pinBusy = true;
+		try {
+			const res = await this.socket.sendTo(this.inst, 'checkPin', { pin: this._pinVal });
+			if (res && res.ok) {
+				const minutes = this._pinCfg().minutes;
+				this._unlockUntil = Date.now() + minutes * 60000;
+				clearTimeout(this._pinTimer);
+				// lock again when the time is over
+				this._pinTimer = setTimeout(() => this.render(), minutes * 60000 + 500);
+				this._pinClose(true);
+				return;
+			}
+			this._pinVal = '';
+			this._pinMsg =
+				res && res.wait ? this.t.pinWait.replace('{n}', String(Math.ceil(res.wait / 60))) : this.t.pinWrong;
+		} catch (e) {
+			this._pinMsg = `${this.t.failed}: ${e && e.message ? e.message : e}`;
+		} finally {
+			this._pinBusy = false;
+		}
+		this._lastHtml = '';
+		this.render();
+	}
+
+	/** @param {boolean} ok result for the waiting change */
+	_pinClose(ok) {
+		const dlg = this._pinDlg;
+		this._pinDlg = null;
+		this._pinVal = '';
+		this._pinMsg = '';
+		this.render();
+		dlg && dlg.resolve(ok);
 	}
 
 	/**
@@ -1194,6 +1405,9 @@ class FamilyLinkChild extends IobWebComponent {
 	render() {
 		const t = this.t;
 		const cfg = this.cfg;
+		if (cfg.readOnly) {
+			cfg.showControl = false;
+		}
 		const c = this.child;
 		this._applyColors(cfg);
 		if (!c) {
@@ -1210,12 +1424,13 @@ class FamilyLinkChild extends IobWebComponent {
 			parts.push(`<div class="chip warn">${esc(t.offline)}</div>`);
 		}
 		const requests = cfg.showRequests ? this._requestList() : [];
+		const pinBtn = this._pinButton(cfg);
 		if (cfg.showHeader) {
-			parts.push(this._header(cfg.showRequests ? this._bell(requests) : ''));
-		} else if (requests.length) {
-			parts.push(`<div class="bellrow">${this._bell(requests)}</div>`);
+			parts.push(this._header((cfg.showRequests ? this._bell(requests) : '') + pinBtn));
+		} else if (requests.length || pinBtn) {
+			parts.push(`<div class="bellrow">${requests.length ? this._bell(requests) : ''}${pinBtn}</div>`);
 		}
-		cfg.showRequests && this._reqOpen && parts.push(this._requestPanel(requests));
+		cfg.showRequests && this._reqOpen && parts.push(this._requestPanel(requests, cfg.readOnly));
 		const blocks = {
 			screenTime: () => cfg.showScreenTime && this._screenTime(),
 			week: () => cfg.showWeek && this._week(),
@@ -1230,6 +1445,7 @@ class FamilyLinkChild extends IobWebComponent {
 			html && parts.push(html);
 		}
 		this._toast && parts.push(`<div class="toast">${esc(this._toast)}</div>`);
+		this._pinDlg && parts.push(this._pinDialog());
 		this._paint(parts.join(''), cfg);
 	}
 
@@ -1284,6 +1500,8 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		const accentHex = cfg.follow ? (this.theme && this.theme.primary) || '#1976d2' : accent;
 		this.style.setProperty('--fl-bg', bg);
+		// the PIN dialog needs a solid background, also when the widget itself is transparent
+		this.style.setProperty('--fl-solid', bg === 'transparent' ? 'var(--iob-paper, #fff)' : bg);
 		this.style.setProperty('--fl-text', text);
 		this.style.setProperty('--fl-accent', accent);
 		this.style.setProperty('--fl-bar', bar);
@@ -1390,9 +1608,10 @@ class FamilyLinkChild extends IobWebComponent {
 
 	/**
 	 * @param {FlRequest[]} list open requests
+	 * @param {boolean} readOnly without the buttons to answer
 	 * @returns {string} the requests with approve and deny
 	 */
-	_requestPanel(list) {
+	_requestPanel(list, readOnly) {
 		const t = this.t;
 		const full = String(this.cv('givenName') || this.cv('name') || '');
 		const who = full.trim().split(/\s+/)[0] || full;
@@ -1408,9 +1627,11 @@ class FamilyLinkChild extends IobWebComponent {
 				.join(' · ');
 			const deny = this._fx(`req|${r.id}|deny`, esc(t.deny));
 			const approve = this._fx(`req|${r.id}|approve`, esc(t.approve));
-			const btns = r.canAnswer
-				? `<div class="btns row"><button class="err ${deny.cls}" data-cmd="reqDeny" data-id="${esc(r.id)}">${deny.label}</button><button class="pri ${approve.cls}" data-cmd="reqApprove" data-id="${esc(r.id)}">${approve.label}</button></div>`
-				: `<div class="btns sub">${esc(t.answerInApp)}</div>`;
+			const btns = readOnly
+				? ''
+				: r.canAnswer
+					? `<div class="btns row"><button class="err ${deny.cls}" data-cmd="reqDeny" data-id="${esc(r.id)}">${deny.label}</button><button class="pri ${approve.cls}" data-cmd="reqApprove" data-id="${esc(r.id)}">${approve.label}</button></div>`
+					: `<div class="btns sub">${esc(t.answerInApp)}</div>`;
 			return `<div class="req">${img}<div class="what"><div>${esc(who)} ${esc(t.wants)} <b>${esc(r.name || r.title)}</b></div><div class="sub">${esc(meta)}</div></div>${btns}</div>`;
 		});
 		return `<div class="sec"><div class="ttl">${esc(t.requests)}</div>${rows.join('')}</div>`;
@@ -1534,6 +1755,14 @@ class FamilyLinkChild extends IobWebComponent {
 						? `<button class="pri" data-cmd="lock" data-dev="${esc(d)}" data-val="0">${esc(t.unlock)}</button>`
 						: `<button class="lockb" data-cmd="lock" data-dev="${esc(d)}" data-val="1">${ICON.lock} ${esc(t.lock)}</button>`
 				}${limitOn ? this._dayLimit(d, limit) : ''}${
+					String(this.dv(d, 'capabilities') || '').includes('capabilityRing')
+						? this._fxButton(
+								`ring|${d}`,
+								`${ICON.ring} ${esc(t.ring)}`,
+								`data-cmd="ring" data-dev="${esc(d)}"`,
+							)
+						: ''
+				}${
 					bonus > 0 || this._flash.key === `endBonus|${d}`
 						? this._fxButton(`endBonus|${d}`, esc(t.endBonus), `data-cmd="endBonus" data-dev="${esc(d)}"`)
 						: ''
@@ -1727,9 +1956,13 @@ class FamilyLinkChild extends IobWebComponent {
 			const sub = [];
 			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
 			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
-			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><span class="tgw ${blocked ? 'blk' : 'on'}"><select class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}"${dis}><option value="0"${blocked ? '' : ' selected'}>${esc(t.allowed)}</option><option value="1"${blocked ? ' selected' : ''}>${esc(t.blocked)}</option></select></span><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
-				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
-			}</div>`;
+			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span>${
+				cfg.readOnly
+					? `<span class="ctl"><span class="chip ${blocked ? 'err' : 'ok'}">${esc(blocked ? t.blocked : t.allowed)}</span>${
+							limit >= 0 ? `<span class="sub">${hm(limit)} ${esc(t.h)}</span>` : ''
+						}</span>`
+					: `<span class="ctl"><span class="tgw ${blocked ? 'blk' : 'on'}"><select class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}"${dis}><option value="0"${blocked ? '' : ' selected'}>${esc(t.allowed)}</option><option value="1"${blocked ? ' selected' : ''}>${esc(t.blocked)}</option></select></span><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>`
+			}${sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''}</div>`;
 		});
 		const devSel =
 			devs.length > 1
@@ -1780,6 +2013,11 @@ class FamilyLinkChild extends IobWebComponent {
 		this._bind(wrap);
 		const listNew = root.querySelector('.list');
 		listNew && (listNew.scrollTop = listScroll);
+		const pinInput = root.querySelector('input[data-cmd="pin"]');
+		if (pinInput) {
+			pinInput.value = this._pinVal;
+			pinInput.focus();
+		}
 		if (searchFocused) {
 			const input = root.querySelector('input[data-cmd="search"]');
 			if (input) {
@@ -1888,6 +2126,17 @@ class FamilyLinkChild extends IobWebComponent {
 				void this._send(`${base}.addBonus`, Number(val), undefined, `bonus|${dev}|${val}`);
 			} else if (cmd === 'endBonus') {
 				void this._send(`${base}.cancelBonus`, true, undefined, `endBonus|${dev}`);
+			} else if (cmd === 'ring') {
+				void this._send(`${base}.ring`, true, undefined, `ring|${dev}`);
+			} else if (cmd === 'pinOk') {
+				void this._pinSubmit();
+			} else if (cmd === 'pinCancel') {
+				this._pinClose(false);
+			} else if (cmd === 'pinLock') {
+				this._unlockUntil = 0;
+				this.render();
+			} else if (cmd === 'pinOpen') {
+				void this._unlock();
 			} else if (cmd === 'bell') {
 				this._reqOpen = !this._reqOpen;
 				this.render();
@@ -1941,6 +2190,18 @@ class FamilyLinkChild extends IobWebComponent {
 			if (el instanceof HTMLInputElement && el.dataset.cmd === 'search') {
 				this._appSearch = el.value;
 				this.render();
+			} else if (el instanceof HTMLInputElement && el.dataset.cmd === 'pin') {
+				this._pinVal = el.value;
+			}
+		});
+		wrap.addEventListener('keydown', e => {
+			const el = e.target;
+			if (el instanceof HTMLInputElement && el.dataset.cmd === 'pin') {
+				if (e.key === 'Enter') {
+					void this._pinSubmit();
+				} else if (e.key === 'Escape') {
+					this._pinClose(false);
+				}
 			}
 		});
 	}
@@ -1992,6 +2253,7 @@ class FamilyLinkChild extends IobWebComponent {
 		clearInterval(this._rediscover);
 		clearTimeout(this._toastTimer);
 		clearTimeout(this._flashTimer);
+		clearTimeout(this._pinTimer);
 		this._removeMap();
 	}
 
