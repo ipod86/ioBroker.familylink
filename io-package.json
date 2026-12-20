@@ -1,7 +1,7 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.0.2-dev.3",
+		"version": "0.0.2-dev.4",
 		"news": {
 			"0.0.1": {
 				"en": "initial release",
