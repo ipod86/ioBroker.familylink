@@ -144,6 +144,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
+
 ### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
 - (ipod86) A configured path to Chrome is checked before it is used
