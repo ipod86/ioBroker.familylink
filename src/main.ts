@@ -2003,7 +2003,7 @@ class Familylink extends utils.Adapter {
 			return;
 		}
 		await this.setObjectNotExistsAsync(id, { type, common: { name }, native });
-		await this.extendObjectAsync(id, { type, common: { name }, native });
+		await this.extendObjectAsync(id, { common: { name }, native });
 		this.ensured.add(id);
 	}
 
