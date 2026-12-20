@@ -118,7 +118,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
-- (ipod86) Requests of the children (e.g. approve an app): states requests.json, requests.count, requests.approve and requests.deny; the widget shows them behind a bell with Approve and Deny
+- (ipod86) Requests of the children (e.g. approve an app): requests.json, requests.count, requests.approve and requests.deny, and one channel requests.<n> per open request (1 = oldest) with approve and deny buttons; the widget shows them behind a bell
 - (ipod86) A granted or cancelled time bonus shows up right away, without waiting for the next poll
 - (ipod86) Widget: the bonus buttons turn green for a moment when the command was sent
 - (ipod86) Widget: the device filter of the app list still names all devices an app is installed on
