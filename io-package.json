@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.9.0",
+		"version": "0.9.1",
 		"news": {
+			"0.9.1": {
+				"en": "Writable states show what applies now or offer a choice instead of staying empty; bigger bell in the widget",
+				"de": "Schreibbare Datenpunkte zeigen, was gerade gilt, oder bieten eine Auswahl, statt leer zu bleiben; größere Glocke im Widget",
+				"ru": "Записываемые состояния показывают текущее значение или предлагают выбор вместо пустого значения; колокольчик в виджете крупнее",
+				"pt": "Os estados graváveis mostram o que se aplica agora ou oferecem uma escolha em vez de ficarem vazios; sino maior no widget",
+				"nl": "Schrijfbare states tonen wat nu geldt of bieden een keuze in plaats van leeg te blijven; grotere bel in de widget",
+				"fr": "Les états modifiables affichent ce qui s'applique ou proposent un choix au lieu de rester vides ; cloche plus grande dans le widget",
+				"it": "Gli stati scrivibili mostrano ciò che vale ora o offrono una scelta invece di restare vuoti; campanella più grande nel widget",
+				"es": "Los estados escribibles muestran lo que se aplica ahora u ofrecen una opción en lugar de quedar vacíos; campana más grande en el widget",
+				"pl": "Zapisywalne stany pokazują, co obowiązuje, lub oferują wybór zamiast pozostawać puste; większy dzwonek w widżecie",
+				"uk": "Записувані стани показують чинне значення або пропонують вибір замість порожнього; більший дзвіночок у віджеті",
+				"zh-cn": "可写状态显示当前生效的值或提供选项，而不再为空；小部件中的铃铛更大"
+			},
 			"0.9.0": {
 				"en": "First test version: screen time, limits, bonus and lock per device, apps, schedule, location, requests, history and the web component \"Family Link child\"",
 				"de": "Erste Testversion: Bildschirmzeit, Limits, Bonus und Sperre pro Gerät, Apps, Zeitplan, Standort, Anfragen, Verlauf und die Web-Komponente „Family Link child“",

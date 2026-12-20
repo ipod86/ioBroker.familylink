@@ -59,6 +59,8 @@ const CHILD_STATES = [
 	'today.nextRestrictionEnd',
 	'requests.json',
 	'history.week',
+	'history.average7',
+	'history.yesterday',
 ];
 const DEVICE_STATES = [
 	'name',
@@ -323,9 +325,9 @@ select option { color: #000; }
 .tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
-.bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.15em; line-height: 0; opacity: .55; }
+.bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.6em; line-height: 0; opacity: .55; }
 .bell.has { opacity: 1; color: var(--fl-accent); }
-.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .55em; font-weight: 700; line-height: 1.35em; text-align: center; }
+.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .5em; font-weight: 700; line-height: 1.35em; text-align: center; }
 .bellrow { display: flex; justify-content: flex-end; }
 .req { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em .6em; align-items: center; }
 .req img, .req .noimg { width: 2.4em; height: 2.4em; border-radius: .5em; object-fit: cover; background: var(--fl-track); }
@@ -822,9 +824,9 @@ class FamilyLinkChild extends IobWebComponent {
 			const h = min ? Math.max(4, (min / max) * 100) : 0;
 			return `<div class="wd${i === days.length - 1 ? ' today' : ''}" title="${esc(tip)}"><div class="wb"><i style="height:${h.toFixed(1)}%"></i></div><span>${esc(day)}</span></div>`;
 		});
-		const before = days.slice(0, -1);
-		const avg = before.length ? before.reduce((sum, d) => sum + (Number(d.minutes) || 0), 0) / before.length : 0;
-		const yesterday = before.length ? Number(before[before.length - 1].minutes) || 0 : 0;
+		// the same numbers as the states: average of the 7 days before today, yesterday
+		const avg = Number(this.cv('history.average7')) || 0;
+		const yesterday = Number(this.cv('history.yesterday')) || 0;
 		return `<div class="sec"><div class="ttl">${esc(t.week)}</div><div class="week">${cols.join('')}</div><div class="sub">${esc(t.avg)} ${hm(avg)} ${esc(t.h)} · ${esc(t.yesterday)} ${hm(yesterday)} ${esc(t.h)}</div></div>`;
 	}
 

@@ -704,7 +704,13 @@ class Familylink extends utils.Adapter {
 			}
 		}
 
-		await this.updateChildCommands(base, devices.length || deviceList.length);
+		const limitedToday = applied.filter(a => a.dailyLimitEnabled && a.dailyLimitMinutes > 0);
+		const sameLimit =
+			limitedToday.length > 0 &&
+			limitedToday.every(a => a.dailyLimitMinutes === limitedToday[0].dailyLimitMinutes)
+				? limitedToday[0].dailyLimitMinutes
+				: null;
+		await this.updateChildCommands(base, devices.length || deviceList.length, sameLimit);
 		if (devicesRaw !== undefined) {
 			// the device answer was read: states a device no longer gets (no details, unsupported) go
 			for (const dKey of deviceList.map(d => allocator.get(d.id)).filter(Boolean)) {
@@ -897,7 +903,7 @@ class Familylink extends utils.Adapter {
 		}
 	}
 
-	private async updateChildCommands(base: string, deviceCount: number): Promise<void> {
+	private async updateChildCommands(base: string, deviceCount: number, limitToday: number | null): Promise<void> {
 		await this.writeState(
 			`${base}.deviceCount`,
 			{ name: 'Number of devices', type: 'number', role: 'value', ...RO },
@@ -906,7 +912,7 @@ class Familylink extends utils.Adapter {
 		await this.writeState(
 			`${base}.dailyLimitToday`,
 			{
-				name: 'Daily limit today on all devices (write minutes)',
+				name: 'Daily limit today on all devices (write minutes; empty if the devices differ)',
 				type: 'number',
 				role: 'level',
 				unit: 'min',
@@ -914,7 +920,7 @@ class Familylink extends utils.Adapter {
 				max: 1440,
 				...RW,
 			},
-			undefined,
+			limitToday,
 		);
 		await this.writeState(
 			`${base}.blockDeviceForSchool`,
@@ -935,7 +941,7 @@ class Familylink extends utils.Adapter {
 		await this.writeState(
 			`${base}.pauseApps`,
 			{ name: 'Pause apps (package names, comma separated)', type: 'string', role: 'text', ...RW },
-			undefined,
+			'',
 		);
 		await this.writeState(
 			`${base}.resumeApps`,
@@ -945,7 +951,7 @@ class Familylink extends utils.Adapter {
 				role: 'text',
 				...RW,
 			},
-			undefined,
+			'',
 		);
 	}
 
@@ -1356,15 +1362,27 @@ class Familylink extends utils.Adapter {
 			},
 			policy.schoolTimeTodayOverride ?? null,
 		);
+		// the window of today as HH:MM-HH:MM, empty while it is off today
+		const todayWindow = (kind: 'bedtime' | 'schooltime'): string => {
+			const w = pick(kind);
+			if (!enabledToday[kind] || w.start === undefined || w.end === undefined) {
+				return '';
+			}
+			const hm = (ms: number): string => {
+				const d = new Date(ms);
+				return formatHm([d.getHours(), d.getMinutes()]);
+			};
+			return `${hm(w.start)}-${hm(w.end)}`;
+		};
 		await this.writeState(
 			`${tBase}.setBedtime`,
 			{ name: 'Bedtime for today only (write HH:MM-HH:MM)', type: 'string', role: 'text', ...RW },
-			undefined,
+			todayWindow('bedtime'),
 		);
 		await this.writeState(
 			`${tBase}.setSchoolTime`,
 			{ name: 'School time for today only (write HH:MM-HH:MM)', type: 'string', role: 'text', ...RW },
-			undefined,
+			todayWindow('schooltime'),
 		);
 		const next = timeLimit
 			? nextRestriction(now, { bedtime: pick('bedtime'), schooltime: pick('schooltime') }, timeLimit)
@@ -1490,12 +1508,12 @@ class Familylink extends utils.Adapter {
 			await this.writeState(
 				`${sBase}.schoolTime.${dayName}Start`,
 				{ name: `School time ${label} start (HH:MM, first window)`, type: 'string', role: 'text', ...RW },
-				school?.start ? formatHm(school.start) : null,
+				school?.start ? formatHm(school.start) : '',
 			);
 			await this.writeState(
 				`${sBase}.schoolTime.${dayName}End`,
 				{ name: `School time ${label} end (HH:MM, last window)`, type: 'string', role: 'text', ...RW },
-				school?.end ? formatHm(school.end) : null,
+				school?.end ? formatHm(school.end) : '',
 			);
 			await this.writeState(
 				`${sBase}.schoolTime.${dayName}Enabled`,
@@ -1597,8 +1615,19 @@ class Familylink extends utils.Adapter {
 					'Keep the blocked list in step with a list (https URL or domains; empty = stop and remove its entries)',
 				],
 			]) {
-				await this.writeState(`${wBase}.${id}`, { name: what, type: 'string', role: 'text', ...RW }, undefined);
+				await this.writeState(
+					`${wBase}.${id}`,
+					{ name: what, type: 'string', role: 'text', ...RW },
+					id === 'syncSiteList' ? (this.stored.siteSync[childId]?.source ?? '') : '',
+				);
 			}
+			await this.setStatesList(
+				`${wBase}.removeSite`,
+				Object.fromEntries([
+					...lists.approved.map(site => [site, `${site} (allowed)`]),
+					...lists.blocked.map(site => [site, `${site} (blocked)`]),
+				]),
+			);
 			const sync = this.stored.siteSync[childId];
 			await this.writeState(
 				`${wBase}.syncedSites`,
@@ -1679,13 +1708,7 @@ class Familylink extends utils.Adapter {
 	 */
 	private async writeSelect(id: string, name: string, options: Record<string, string>, value: string): Promise<void> {
 		await this.writeState(id, { name, type: 'string', role: 'level.mode', states: options, ...RW }, undefined);
-		const json = JSON.stringify(options);
-		if (this.statesLists.get(id) !== json) {
-			// clear the old list first, extendObject merges objects
-			await this.extendObjectAsync(id, { common: { states: null } });
-			await this.extendObjectAsync(id, { common: { states: options } });
-			this.statesLists.set(id, json);
-		}
+		await this.setStatesList(id, options);
 		await this.setStateChangedAsync(id, value, true);
 	}
 
@@ -1745,6 +1768,12 @@ class Familylink extends utils.Adapter {
 		}
 		const byInstall = apps.filter(a => a.installTime > 0).sort((a, b) => b.installTime - a.installTime);
 		const paused = this.stored.paused[child.id] ?? {};
+		await this.setStatesList(`${base}.resumeApps`, {
+			'': 'All paused apps',
+			...Object.fromEntries(
+				Object.keys(paused).map(pkg => [pkg, apps.find(a => a.packageName === pkg)?.title ?? pkg]),
+			),
+		});
 		await this.writeState(
 			`${sBase}.paused`,
 			{ name: 'Apps paused by the adapter (setting before the pause)', type: 'string', role: 'json', ...RO },
@@ -1964,7 +1993,11 @@ class Familylink extends utils.Adapter {
 			await this.writeState(
 				`${base}.${cmd}`,
 				{ name: label, type: 'string', role: 'text', read: true, write: true, def: '' },
-				undefined,
+				'',
+			);
+			await this.setStatesList(
+				`${base}.${cmd}`,
+				Object.fromEntries(list.filter(r => r.approvalId).map(r => [r.elementId, r.name || r.title])),
 			);
 		}
 		// one numbered channel per open request, 1 = the oldest: a new request does not shift the others
@@ -2189,6 +2222,23 @@ class Familylink extends utils.Adapter {
 	 * @param common - common part of the object
 	 * @param value - value to write, undefined = only create the object
 	 */
+	/**
+	 * Replace the allowed values (common.states) of a command state, only when they changed.
+	 *
+	 * @param id - state id
+	 * @param states - value -> label
+	 */
+	private async setStatesList(id: string, states: Record<string, string>): Promise<void> {
+		const key = JSON.stringify(states);
+		if (this.statesLists.get(id) === key) {
+			return;
+		}
+		// clear first: extendObject merges the old keys into the new list otherwise
+		await this.extendObjectAsync(id, { common: { states: null } });
+		await this.extendObjectAsync(id, { common: { states } });
+		this.statesLists.set(id, key);
+	}
+
 	private async writeState(id: string, common: StateDef, value: ioBroker.StateValue | undefined): Promise<void> {
 		this.written.add(id);
 		if (!this.ensured.has(id)) {
