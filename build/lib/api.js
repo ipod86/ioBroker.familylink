@@ -253,17 +253,6 @@ class FamilyLinkApi {
     });
   }
   /**
-   * TEMPORARY diagnostic call (local probe branch only, never released): any kidsmanagement request.
-   *
-   * @param method - HTTP method
-   * @param path - path below kidsmanagement/v1
-   * @param body - JSON body (positional arrays)
-   * @param params - query parameters
-   */
-  debugRequest(method, path, body, params) {
-    return this.request(method, path, { body, params, raw: { endpoint: "debug", childId: "" } });
-  }
-  /**
    * Approve or deny a request of a child (e.g. an app it wants to install).
    *
    * @param elementId - id of the notification element of the request

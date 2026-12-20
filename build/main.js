@@ -78,6 +78,8 @@ class Familylink extends utils.Adapter {
   notificationsReadAt = 0;
   /** Open requests of the children (approve an app, ...), by child id. */
   requests = /* @__PURE__ */ new Map();
+  /** The same in the order of the numbered channels requests.<n> (oldest first), by child id. */
+  requestSlots = /* @__PURE__ */ new Map();
   systemLanguage = "en";
   stored = { paused: {}, siteSync: {} };
   /** unsupported commands already logged */
@@ -1581,7 +1583,7 @@ class Familylink extends utils.Adapter {
   async writeRequests(child) {
     const base = `${this.childBase(child)}.requests`;
     const list = this.requests.get(child.id) ?? [];
-    await this.ensureObject(base, "channel", "Requests of the child (e.g. approve an app)");
+    await this.ensureObject(base, "folder", "Requests of the child (e.g. approve an app)");
     await this.writeState(
       `${base}.json`,
       { name: "Open requests (newest first)", type: "string", role: "json", ...RO },
@@ -1613,6 +1615,73 @@ class Familylink extends utils.Adapter {
         { name: label, type: "string", role: "text", read: true, write: true, def: "" },
         void 0
       );
+    }
+    const slots = [...list].sort((a, b) => a.time - b.time);
+    this.requestSlots.set(child.id, slots);
+    for (const [index, r] of slots.entries()) {
+      const slot = `${base}.${index + 1}`;
+      await this.ensureObject(slot, "channel", `Request ${index + 1}`);
+      await this.writeState(
+        `${slot}.id`,
+        { name: "Id of the request", type: "string", role: "text", ...RO },
+        r.elementId
+      );
+      await this.writeState(
+        `${slot}.name`,
+        { name: "What the child asks for", type: "string", role: "text", ...RO },
+        r.name
+      );
+      await this.writeState(
+        `${slot}.detail`,
+        { name: "Details (e.g. App \u2022 Free)", type: "string", role: "text", ...RO },
+        r.detail
+      );
+      await this.writeState(
+        `${slot}.title`,
+        { name: "Text of Google", type: "string", role: "text", ...RO },
+        r.title
+      );
+      await this.writeState(`${slot}.icon`, { name: "Icon", type: "string", role: "url.icon", ...RO }, r.icon);
+      await this.writeState(
+        `${slot}.time`,
+        { name: "Time of the request", type: "number", role: "value.time", ...RO },
+        r.time
+      );
+      await this.writeState(
+        `${slot}.expires`,
+        { name: "Google drops the request at", type: "number", role: "value.time", ...RO },
+        r.expires ?? null
+      );
+      await this.writeState(
+        `${slot}.canAnswer`,
+        { name: "Can be answered here", type: "boolean", role: "indicator", ...RO },
+        !!r.approvalId
+      );
+      for (const [cmd, label] of [
+        ["approve", "Approve this request"],
+        ["deny", "Deny this request"]
+      ]) {
+        await this.writeState(
+          `${slot}.${cmd}`,
+          { name: label, type: "boolean", role: "button", read: false, write: true },
+          void 0
+        );
+      }
+    }
+    const view = await this.getObjectViewAsync("system", "channel", {
+      startkey: `${this.namespace}.${base}.`,
+      endkey: `${this.namespace}.${base}.\u9999`
+    });
+    for (const row of view.rows) {
+      const key = row.id.slice(this.namespace.length + base.length + 2);
+      if (/^\d+$/.test(key) && Number(key) > slots.length) {
+        await this.delObjectAsync(`${base}.${key}`, { recursive: true }).catch(() => void 0);
+        for (const id of [...this.ensured]) {
+          if (id === `${base}.${key}` || id.startsWith(`${base}.${key}.`)) {
+            this.ensured.delete(id);
+          }
+        }
+      }
     }
   }
   async updateLocation(child, refresh) {
@@ -1741,7 +1810,7 @@ class Familylink extends utils.Adapter {
       return;
     }
     await this.setObjectNotExistsAsync(id, { type, common: { name }, native });
-    await this.extendObjectAsync(id, { common: { name }, native });
+    await this.extendObjectAsync(id, { type, common: { name }, native });
     this.ensured.add(id);
   }
   /**
@@ -1886,11 +1955,17 @@ class Familylink extends utils.Adapter {
     const val = state.val;
     const bool = val === true || val === "true" || val === 1 || val === "1";
     const text = typeof val === "string" ? val : String(val ?? "");
-    if (section === "requests" && parts.length === 4 && (last === "approve" || last === "deny")) {
+    if (section === "requests" && (parts.length === 4 || parts.length === 5 && /^\d+$/.test(parts[3])) && (last === "approve" || last === "deny")) {
+      const slot = parts.length === 5 ? Number(parts[3]) : 0;
+      if (slot && !bool) {
+        return void 0;
+      }
       const id = text.trim();
-      const request = (this.requests.get(childId) ?? []).find((r) => r.elementId === id || r.approvalId === id);
+      const request = slot ? (this.requestSlots.get(childId) ?? [])[slot - 1] : (this.requests.get(childId) ?? []).find((r) => r.elementId === id || r.approvalId === id);
       if (!request) {
-        throw new import_actions.ActionError(`no open request "${id}" of ${name}, see requests.json`);
+        throw new import_actions.ActionError(
+          slot ? `no open request number ${slot} of ${name}` : `no open request "${id}" of ${name}, see requests.json`
+        );
       }
       if (!request.approvalId) {
         throw new import_actions.ActionError(`the request "${request.name}" of ${name} cannot be answered here`);
@@ -1901,8 +1976,11 @@ class Familylink extends utils.Adapter {
         childId,
         (this.requests.get(childId) ?? []).filter((r) => r !== request)
       );
+      if (slot) {
+        await this.setState(parts.join("."), true, true);
+      }
       await this.writeRequests(cache.child);
-      return id;
+      return slot ? void 0 : id;
     }
     if (section === "location" && last === "refresh") {
       const child = cache.child;
@@ -2278,22 +2356,6 @@ class Familylink extends utils.Adapter {
           }))
         );
         break;
-      case "debugRequest": {
-        let parsed = obj.message;
-        try {
-          parsed = typeof parsed === "string" ? JSON.parse(parsed) : parsed;
-        } catch {
-          parsed = null;
-        }
-        const m = parsed;
-        if (!m?.path || !/^people\/|^families\//.test(m.path)) {
-          reply({ error: "path must start with people/ or families/" });
-          break;
-        }
-        this.log.info(`Diagnostic request ${m.method ?? "GET"} ${m.path}`);
-        this.api.debugRequest(m.method ?? "GET", m.path, m.body, m.params).then((data) => reply({ ok: true, data })).catch((e) => reply({ error: e.message }));
-        break;
-      }
       case "help":
         reply({
           commands: {
