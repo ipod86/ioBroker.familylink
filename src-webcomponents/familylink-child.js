@@ -480,7 +480,7 @@ class FamilyLinkChild extends IobWebComponent {
 	}
 
 	/**
-	 * Feedback on the pressed button itself: dimmed while sending, then green (or red) for a moment.
+	 * Feedback on the pressed button itself: dimmed while sending, then green (or red) for a moment, same size.
 	 *
 	 * @param {string} key button key
 	 * @param {'busy'|'ok'|'err'} state state to show
@@ -517,11 +517,8 @@ class FamilyLinkChild extends IobWebComponent {
 		if (this._flash.key !== key || !this._flash.state) {
 			return { cls: '', label };
 		}
-		const st = this._flash.state;
-		return {
-			cls: `fx-${st}`,
-			label: st === 'ok' ? `&#10003; ${label}` : st === 'err' ? `&#10007; ${label}` : label,
-		};
+		// only the color changes, so the button keeps its size and the row does not wrap differently
+		return { cls: `fx-${this._flash.state}`, label };
 	}
 
 	/** @param {string} text note shown for a few seconds */
