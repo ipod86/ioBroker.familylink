@@ -2118,6 +2118,8 @@ class Familylink extends utils.Adapter {
 					const seen = await this.actions.addBonus(childId, deviceId, minutes);
 					if (seen) {
 						this.log.info(`Time bonus of ${minutes} min granted to ${name} on ${parts[3]}.`);
+						// Google confirmed it: show it now, the read-back poll fills in the rest
+						await this.setStateChangedAsync(`${parts.slice(0, 4).join('.')}.bonusRemaining`, minutes, true);
 					} else {
 						this.log.warn(
 							`Google accepted the time bonus for ${parts[3]} of ${name} but does not show it applied.`,
@@ -2129,6 +2131,7 @@ class Familylink extends utils.Adapter {
 					this.requireCapability(cache, deviceId, 'time bonus', ...CAPS_BONUS);
 					const count = await this.actions.cancelBonus(childId, deviceId);
 					this.log.info(`${count} time bonus(es) of ${name} on ${parts[3]} cancelled.`);
+					await this.setStateChangedAsync(`${parts.slice(0, 4).join('.')}.bonusRemaining`, 0, true);
 					return val;
 				}
 				case 'ring':

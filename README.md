@@ -118,6 +118,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) A granted or cancelled time bonus shows up right away, without waiting for the next poll
 - (ipod86) Widget: the bonus buttons turn green for a moment when the command was sent
 - (ipod86) Widget: the device filter of the app list still names all devices an app is installed on
 - (ipod86) Retry after 30 s, 60 s and 120 s when Google is not reachable, then at the normal interval
