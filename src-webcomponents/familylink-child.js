@@ -283,6 +283,10 @@ select option { color: #000; }
 .tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
+button:not(:disabled):active { transform: scale(.94); }
+button.fx-busy { opacity: .6; }
+button.fx-ok { background: var(--iob-success, #43a047); color: #fff; border-color: transparent; }
+button.fx-err { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
 .leaflet-container { font: inherit; }
 `;
 
@@ -298,6 +302,7 @@ class FamilyLinkChild extends IobWebComponent {
 		this._appSearch = '';
 		this._pending = new Map();
 		this._toast = '';
+		this._flash = { key: '', state: '' };
 		this._map = null;
 		this._mapEl = null;
 	}
@@ -451,22 +456,72 @@ class FamilyLinkChild extends IobWebComponent {
 	 * @param {string} id full state id
 	 * @param {ioBroker.StateValue} value value
 	 * @param {string} [pendingKey] key of an optimistic value shown until the adapter confirms
+	 * @param {string} [flashKey] key of the pressed button that shows the result
+	 * @param flashKey
 	 */
-	async _send(id, value, pendingKey) {
+	async _send(id, value, pendingKey, flashKey) {
 		if (this.editMode) {
 			return;
 		}
 		if (pendingKey) {
 			this._pending.set(pendingKey, { value, at: Date.now() });
 		}
+		flashKey && this._setFlash(flashKey, 'busy');
 		try {
 			await this.setState(id, value);
 			this._note(this.t.sent);
+			flashKey && this._setFlash(flashKey, 'ok');
 		} catch (e) {
 			pendingKey && this._pending.delete(pendingKey);
 			this._note(`${this.t.failed}: ${e && e.message ? e.message : e}`);
+			flashKey && this._setFlash(flashKey, 'err');
 		}
 		this.render();
+	}
+
+	/**
+	 * Feedback on the pressed button itself: dimmed while sending, then green (or red) for a moment.
+	 *
+	 * @param {string} key button key
+	 * @param {'busy'|'ok'|'err'} state state to show
+	 */
+	_setFlash(key, state) {
+		this._flash = { key, state };
+		clearTimeout(this._flashTimer);
+		this.render();
+		if (state !== 'busy') {
+			this._flashTimer = setTimeout(() => {
+				this._flash = { key: '', state: '' };
+				this.render();
+			}, 2000);
+		}
+	}
+
+	/**
+	 * @param {string} key button key
+	 * @param {string} label normal label (HTML)
+	 * @param {string} attrs data attributes
+	 * @returns {string} button HTML with feedback state
+	 */
+	_fxButton(key, label, attrs) {
+		const fx = this._fx(key, label);
+		return `<button class="${fx.cls}" ${attrs}>${fx.label}</button>`;
+	}
+
+	/**
+	 * @param {string} key button key
+	 * @param {string} label normal label (HTML)
+	 * @returns {{cls: string, label: string}} class and label for the button
+	 */
+	_fx(key, label) {
+		if (this._flash.key !== key || !this._flash.state) {
+			return { cls: '', label };
+		}
+		const st = this._flash.state;
+		return {
+			cls: `fx-${st}`,
+			label: st === 'ok' ? `&#10003; ${label}` : st === 'err' ? `&#10007; ${label}` : label,
+		};
 	}
 
 	/** @param {string} text note shown for a few seconds */
@@ -675,8 +730,13 @@ class FamilyLinkChild extends IobWebComponent {
 					locked
 						? `<button class="pri" data-cmd="lock" data-dev="${esc(d)}" data-val="0">${esc(t.unlock)}</button>`
 						: `<button class="err" data-cmd="lock" data-dev="${esc(d)}" data-val="1">${ICON.lock} ${esc(t.lock)}</button>`
-				}${BONUS.map(b => `<button data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}">+${b} ${esc(t.min)}</button>`).join('')}${
-					bonus > 0 ? `<button data-cmd="endBonus" data-dev="${esc(d)}">${esc(t.endBonus)}</button>` : ''
+				}${BONUS.map(b => {
+					const fx = this._fx(`bonus|${d}|${b}`, `+${b} ${esc(t.min)}`);
+					return `<button class="${fx.cls}" data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}">${fx.label}</button>`;
+				}).join('')}${
+					bonus > 0 || this._flash.key === `endBonus|${d}`
+						? this._fxButton(`endBonus|${d}`, esc(t.endBonus), `data-cmd="endBonus" data-dev="${esc(d)}"`)
+						: ''
 				}</div>`;
 			}
 			return `${html}</div>`;
@@ -984,9 +1044,9 @@ class FamilyLinkChild extends IobWebComponent {
 			if (cmd === 'lock') {
 				void this._send(`${base}.locked`, val === '1', `lock|${dev}`);
 			} else if (cmd === 'bonus') {
-				void this._send(`${base}.addBonus`, Number(val));
+				void this._send(`${base}.addBonus`, Number(val), undefined, `bonus|${dev}|${val}`);
 			} else if (cmd === 'endBonus') {
-				void this._send(`${base}.cancelBonus`, true);
+				void this._send(`${base}.cancelBonus`, true, undefined, `endBonus|${dev}`);
 			} else if (cmd === 'block') {
 				const key = this._appKeys.get(app);
 				key && void this._send(`${this.child}.apps.${key}.blocked`, val === '1', `blk|${app}`);
@@ -1071,6 +1131,7 @@ class FamilyLinkChild extends IobWebComponent {
 		this._ro && this._ro.disconnect();
 		clearInterval(this._rediscover);
 		clearTimeout(this._toastTimer);
+		clearTimeout(this._flashTimer);
 		this._removeMap();
 	}
 

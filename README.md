@@ -118,6 +118,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) Widget: the bonus buttons turn green with a check mark when the command was sent
 - (ipod86) Widget: the device filter of the app list still names all devices an app is installed on
 - (ipod86) Retry after 30 s, 60 s and 120 s when Google is not reachable, then at the normal interval
 - (ipod86) Widget: app time can be set to "Unlimited" (always allowed) as in the Family Link app
