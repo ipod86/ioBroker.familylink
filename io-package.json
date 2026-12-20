@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.9.4",
+		"version": "0.9.5",
 		"news": {
+			"0.9.5": {
+				"en": "Widget: app names and the name of the child are no longer squeezed in narrow tiles",
+				"de": "Widget: App-Namen und der Name des Kindes werden in schmalen Kacheln nicht mehr zusammengedrückt",
+				"ru": "Виджет: названия приложений и имя ребёнка больше не сжимаются в узких плитках",
+				"pt": "Widget: os nomes das apps e o nome da criança já não ficam apertados em mosaicos estreitos",
+				"nl": "Widget: appnamen en de naam van het kind worden in smalle tegels niet meer samengedrukt",
+				"fr": "Widget : les noms des applis et le nom de l'enfant ne sont plus écrasés dans les tuiles étroites",
+				"it": "Widget: i nomi delle app e il nome del bambino non vengono più compressi nei riquadri stretti",
+				"es": "Widget: los nombres de las apps y el nombre del niño ya no se comprimen en mosaicos estrechos",
+				"pl": "Widżet: nazwy aplikacji i imię dziecka nie są już ściskane w wąskich kafelkach",
+				"uk": "Віджет: назви застосунків та ім'я дитини більше не стискаються у вузьких плитках",
+				"zh-cn": "小部件：在窄磁贴中，应用名称和孩子的名字不再被挤压"
+			},
 			"0.9.4": {
 				"en": "Widget: names no longer cut off, bonus buttons in one row, compact view, order of the blocks, own bonus buttons, hidden devices, colors for warnings and locks",
 				"de": "Widget: Namen werden nicht mehr abgeschnitten, Bonus-Knöpfe in einer Zeile, Kompaktansicht, Reihenfolge der Bereiche, eigene Bonus-Knöpfe, Geräte ausblenden, Farben für Warnung und Sperre",
