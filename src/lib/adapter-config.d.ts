@@ -32,6 +32,8 @@ declare global {
 			placesMapping: PlacesMapping[];
 			/** Lock with code 7 (always allowed apps stay usable) instead of 1 (emergency calls only). */
 			lockKeepsAllowedApps: boolean;
+			/** Hours without activity after which a device counts as offline (event), 0 = off. */
+			offlineHours: number;
 			/** Keep the raw answers of the API in states and the debug log. */
 			rawData: boolean;
 			/** Web component: showHeader. */
@@ -46,6 +48,8 @@ declare global {
 			widgetTopAppsCount: number;
 			/** Web component: showSchedule. */
 			widgetShowRequests: boolean;
+			/** Web component: showWeek. */
+			widgetShowWeek: boolean;
 			widgetShowSchedule: boolean;
 			/** Web component: showMap. */
 			widgetShowMap: boolean;

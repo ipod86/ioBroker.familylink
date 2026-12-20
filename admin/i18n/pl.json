@@ -44,5 +44,8 @@
 	"placesInfo": "Jeden wiersz na dziecko (i urządzenie, jeśli jest wymagane): lokalizacja jest wysyłana do miejsc o podanej nazwie. „Dowolne urządzenie” wysyła lokalizację niezależnie od urządzenia dziecka, które ją udostępniło; po wybraniu urządzenia wysyłane są tylko lokalizacje tego urządzenia. Elementy podrzędne i urządzenia są wyświetlane po uruchomieniu adaptera i zalogowaniu się.",
 	"rawDataHelp": "Przechowuje każdą odpowiedź interfejsu API Family Link w poniższych stanach w stanie surowym i zapisuje ją w dzienniku debugowania. Odpowiedzi zawierają dane osobowe, takie jak lokalizacje i nazwiska, wyłącznie na potrzeby analizy.",
 	"widgetInfo": "Ustawienia komponentu sieciowego „Family Link child” (AURA, vis-2, urządzenia), gdy korzysta on z „Widżeta z ustawień adaptera”. W widżecie wybierasz tylko dziecko.",
-	"Requests of the child (bell with approve and deny)": "Prośby dziecka (dzwonek z zatwierdzaniem i odrzucaniem)"
+	"Requests of the child (bell with approve and deny)": "Prośby dziecka (dzwonek z zatwierdzaniem i odrzucaniem)",
+	"Device offline after (hours, 0 = off)": "Urządzenie offline po (godzinach, 0 = wyłączone)",
+	"offlineHoursHelp": "Zapisuje zdarzenie events.deviceOffline, gdy urządzenie nie było używane przez tyle godzin",
+	"Screen time of the last 7 days": "Czas przed ekranem z ostatnich 7 dni"
 }

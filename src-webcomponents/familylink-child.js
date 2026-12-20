@@ -14,6 +14,7 @@ export const DEFAULTS = {
 	showHeader: true,
 	showRequests: true,
 	showScreenTime: true,
+	showWeek: true,
 	showDevices: true,
 	showTopApps: true,
 	topAppsCount: 5,
@@ -57,6 +58,7 @@ const CHILD_STATES = [
 	'today.nextRestrictionStart',
 	'today.nextRestrictionEnd',
 	'requests.json',
+	'history.week',
 ];
 const DEVICE_STATES = [
 	'name',
@@ -125,6 +127,10 @@ const TXT = {
 		deny: 'Deny',
 		expires: 'expires',
 		answerInApp: 'Answer in the Family Link app',
+		week: 'Last 7 days',
+		avg: 'Ø',
+		yesterday: 'yesterday',
+		limitToday: 'Limit today',
 	},
 	de: {
 		pick: 'Bitte in den Einstellungen ein Kind auswählen.',
@@ -177,6 +183,10 @@ const TXT = {
 		deny: 'Ablehnen',
 		expires: 'läuft ab',
 		answerInApp: 'In der Family-Link-App beantworten',
+		week: 'Letzte 7 Tage',
+		avg: 'Ø',
+		yesterday: 'gestern',
+		limitToday: 'Limit heute',
 	},
 };
 
@@ -283,6 +293,13 @@ const STYLE = `
 .app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em .5em; align-items: center; font-size: .92em; }
 .app .bar { grid-column: 1 / 3; height: .35em; }
 .sched { display: flex; align-items: center; gap: .5em; }
+.week { display: flex; gap: .3em; align-items: flex-end; }
+.wd { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0; font-size: .75em; opacity: .75; }
+.wd.today { opacity: 1; font-weight: 600; }
+.wb { width: 100%; height: 3.5em; display: flex; align-items: flex-end; border-radius: .25em; background: var(--fl-track); overflow: hidden; }
+.wb > i { display: block; width: 100%; border-radius: .25em .25em 0 0; background: var(--fl-bar); }
+.wd.today .wb > i { background: var(--fl-accent); }
+select.day { margin-left: auto; }
 .sched .grow { flex: 1; }
 .map { width: 100%; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); overflow: hidden; background: var(--fl-track); }
 a { color: var(--fl-accent); }
@@ -594,6 +611,7 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		cfg.showRequests && this._reqOpen && parts.push(this._requestPanel(requests));
 		cfg.showScreenTime && parts.push(this._screenTime());
+		cfg.showWeek && parts.push(this._week());
 		cfg.showDevices && this._devices.length && parts.push(this._deviceList(cfg));
 		cfg.showTopApps && parts.push(this._topApps(cfg));
 		cfg.showSchedule && parts.push(this._schedule());
@@ -787,6 +805,29 @@ class FamilyLinkChild extends IobWebComponent {
 		return `${html}</div>`;
 	}
 
+	/** @returns {string} screen time of the last 7 days as bars, today on the right */
+	_week() {
+		const t = this.t;
+		const days = parse(this.cv('history.week'), []).filter(d => d && typeof d.date === 'string');
+		if (!days.length) {
+			return '';
+		}
+		const max = Math.max(1, ...days.map(d => Number(d.minutes) || 0));
+		const lang = this.systemLang || undefined;
+		const cols = days.map((d, i) => {
+			const min = Number(d.minutes) || 0;
+			const date = new Date(`${d.date}T12:00:00`);
+			const day = date.toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, '');
+			const tip = `${date.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'numeric' })}: ${hm(min)} ${t.h}`;
+			const h = min ? Math.max(4, (min / max) * 100) : 0;
+			return `<div class="wd${i === days.length - 1 ? ' today' : ''}" title="${esc(tip)}"><div class="wb"><i style="height:${h.toFixed(1)}%"></i></div><span>${esc(day)}</span></div>`;
+		});
+		const before = days.slice(0, -1);
+		const avg = before.length ? before.reduce((sum, d) => sum + (Number(d.minutes) || 0), 0) / before.length : 0;
+		const yesterday = before.length ? Number(before[before.length - 1].minutes) || 0 : 0;
+		return `<div class="sec"><div class="ttl">${esc(t.week)}</div><div class="week">${cols.join('')}</div><div class="sub">${esc(t.avg)} ${hm(avg)} ${esc(t.h)} · ${esc(t.yesterday)} ${hm(yesterday)} ${esc(t.h)}</div></div>`;
+	}
+
 	/**
 	 * Minutes that count against the daily limit of a device: Google's own counter for the usage day,
 	 * which leaves out always allowed apps. Falls back to the calendar day screen time.
@@ -849,7 +890,7 @@ class FamilyLinkChild extends IobWebComponent {
 				}${BONUS.map(b => {
 					const fx = this._fx(`bonus|${d}|${b}`, `+${b} ${esc(t.min)}`);
 					return `<button class="${fx.cls}" data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}">${fx.label}</button>`;
-				}).join('')}${
+				}).join('')}${limitOn ? this._dayLimit(d, limit) : ''}${
 					bonus > 0 || this._flash.key === `endBonus|${d}`
 						? this._fxButton(`endBonus|${d}`, esc(t.endBonus), `data-cmd="endBonus" data-dev="${esc(d)}"`)
 						: ''
@@ -858,6 +899,24 @@ class FamilyLinkChild extends IobWebComponent {
 			return `${html}</div>`;
 		});
 		return `<div class="sec"><div class="ttl">${esc(t.devices)}</div>${rows.join('')}</div>`;
+	}
+
+	/**
+	 * Select for the daily limit of today of one device
+	 *
+	 * @param {string} d device key
+	 * @param {number} limit current limit of today in minutes
+	 * @returns {string} html
+	 */
+	_dayLimit(d, limit) {
+		const pend = this._pending.get(`day|${d}`);
+		const cur = pend && Date.now() - pend.at < 60000 && pend.value !== limit ? pend.value : limit;
+		const opts = [...new Set([...LIMITS, cur])]
+			.filter(m => m > 0)
+			.sort((a, b) => a - b)
+			.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${hm(m)} ${esc(this.t.h)}</option>`)
+			.join('');
+		return `<select class="day" data-cmd="dayLimit" data-dev="${esc(d)}" title="${esc(this.t.limitToday)}">${opts}</select>`;
 	}
 
 	/** @param {typeof DEFAULTS} cfg settings */
@@ -969,7 +1028,11 @@ class FamilyLinkChild extends IobWebComponent {
 		const q = this._appSearch.trim().toLowerCase();
 		const list = [...apps.values()]
 			.filter(a => !q || String(a.name).toLowerCase().includes(q) || a.app.toLowerCase().includes(q))
-			.sort((a, b) => b.minutesToday - a.minutesToday || String(a.name).localeCompare(String(b.name)));
+			.sort((a, b) =>
+				String(a.name || a.app).localeCompare(String(b.name || b.app), this.systemLang || undefined, {
+					sensitivity: 'base',
+				}),
+			);
 		const devName = d => String(this.dv(d, 'name') || d.replace(/_/g, ' '));
 		const rows = list.map(a => {
 			const pb = this._pending.get(`blk|${a.app}`);
@@ -1188,7 +1251,10 @@ class FamilyLinkChild extends IobWebComponent {
 			if (!(el instanceof HTMLSelectElement) || this.editMode) {
 				return;
 			}
-			if (el.dataset.cmd === 'appDevice') {
+			if (el.dataset.cmd === 'dayLimit') {
+				const dev = el.dataset.dev;
+				void this._send(`${this.child}.devices.${dev}.dailyLimit`, Number(el.value), `day|${dev}`);
+			} else if (el.dataset.cmd === 'appDevice') {
 				this._appDevice = el.value;
 				this.render();
 			} else if (el.dataset.cmd === 'limit') {

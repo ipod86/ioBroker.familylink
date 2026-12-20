@@ -11,6 +11,8 @@ import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, isLegacyChildKey, isLegacyDeviceKey, MissingTracker } from './lib/ids';
 import { widgetSettings } from './lib/widget';
+import { COMMANDS, HELP } from './lib/help';
+import { healthFindings } from './lib/health';
 import {
 	appsPerDevice,
 	CAP,
@@ -32,6 +34,7 @@ import {
 	type PendingRequest,
 	parsePlayCategory,
 	parseScreenTime,
+	screenTimeHistory,
 	parseSettingChoice,
 	parseWebsites,
 	remainingMinutes,
@@ -137,6 +140,10 @@ class Familylink extends utils.Adapter {
 	private lastLoginAttempt = 0;
 	private lastBrowserRefresh = 0;
 	private loggedIn = false;
+	/** A poll went through since the start (for the system health). */
+	private polledOnce = false;
+	/** Last known state per child|device for the events: installed apps, limit reached, offline. */
+	private eventMemory = new Map<string, { apps: Set<string>; reached: boolean; offline: boolean }>();
 	private legacyCleaned = false;
 	private notificationsReadAt = 0;
 	/** Open requests of the children (approve an app, ...), by child id. */
@@ -425,6 +432,7 @@ class Familylink extends utils.Adapter {
 				await this.updateChild(child);
 			}
 			await this.updateNotifications();
+			this.polledOnce = true;
 			await this.setState('info.lastUpdate', Date.now(), true);
 			if (!this.legacyCleaned && this.children.length) {
 				this.legacyCleaned = true;
@@ -672,6 +680,13 @@ class Familylink extends utils.Adapter {
 			});
 		}
 		this.childDevices.set(child.id, deviceList);
+		await this.updateHistory(base, child.id, usage, now, deviceList, appNames);
+		await this.updateEvents(base, child, deviceList, {
+			apps: appsByDevice,
+			limits: applied,
+			activity: new Map(devices.map(d => [d.id, d.lastActivity])),
+			now,
+		});
 		// only from successful, non-empty answers, and only after two of them without the device
 		const goneDevices = this.missing(`devices|${child.id}`).observe(
 			[...allocator.entries()].map(([deviceId]) => deviceId),
@@ -719,6 +734,166 @@ class Familylink extends utils.Adapter {
 
 		if (this.config.location) {
 			await this.optional('location', () => this.updateLocation(child, false));
+		}
+	}
+
+	/**
+	 * Screen time of the last 7 and 30 days (Google keeps the sessions of about 30 days).
+	 *
+	 * @param base - channel of the child
+	 * @param childId - Google id of the child
+	 * @param usage - answer of appsandusage
+	 * @param now - now
+	 * @param deviceList - devices of the child
+	 * @param appNames - app names by package
+	 */
+	private async updateHistory(
+		base: string,
+		childId: string,
+		usage: unknown,
+		now: Date,
+		deviceList: { id: string; name: string }[],
+		appNames: Record<string, string>,
+	): Promise<void> {
+		const allocator = this.allocator(this.deviceIds, childId);
+		const days = screenTimeHistory(usage, now, 30).map(day => ({
+			date: day.date,
+			weekday: new Date(`${day.date}T12:00:00`).getDay(),
+			minutes: Math.round(day.total / 60),
+			devices: Object.entries(day.perDevice)
+				.map(([id, seconds]) => ({
+					device: allocator.get(id) ?? id,
+					name: deviceList.find(d => d.id === id)?.name ?? id,
+					minutes: Math.round(seconds / 60),
+				}))
+				.sort((a, b) => b.minutes - a.minutes),
+			apps: Object.entries(day.perApp)
+				.map(([app, seconds]) => ({ app, name: appNames[app] ?? app, minutes: Math.round(seconds / 60) }))
+				.filter(a => a.minutes > 0)
+				.sort((a, b) => b.minutes - a.minutes),
+		}));
+		const week = days.slice(-7);
+		const before = days.slice(-8, -1);
+		await this.ensureObject(`${base}.history`, 'channel', 'Screen time of the last days');
+		await this.writeState(
+			`${base}.history.week`,
+			{
+				name: 'Screen time of the last 7 days, today included (oldest first)',
+				type: 'string',
+				role: 'json',
+				...RO,
+			},
+			JSON.stringify(week),
+		);
+		await this.writeState(
+			`${base}.history.month`,
+			{
+				name: 'Screen time of the last 30 days, today included (oldest first, without apps)',
+				type: 'string',
+				role: 'json',
+				...RO,
+			},
+			JSON.stringify(days.map(({ apps: _apps, ...day }) => day)),
+		);
+		await this.writeState(
+			`${base}.history.yesterday`,
+			{ name: 'Screen time yesterday', type: 'number', role: 'value', unit: 'min', ...RO },
+			days[days.length - 2]?.minutes ?? 0,
+		);
+		await this.writeState(
+			`${base}.history.average7`,
+			{
+				name: 'Average screen time of the 7 days before today',
+				type: 'number',
+				role: 'value',
+				unit: 'min',
+				...RO,
+			},
+			Math.round(before.reduce((sum, d) => sum + d.minutes, 0) / Math.max(1, before.length)),
+		);
+	}
+
+	/**
+	 * Events for scripts: a new app on a device, a device that reached its daily limit, a device that has been
+	 * offline for the configured hours. Each event is written once, as JSON; the first poll after the start only
+	 * learns the current state.
+	 *
+	 * @param base - channel of the child
+	 * @param child - the child
+	 * @param deviceList - devices of the child
+	 * @param data - what the poll found
+	 * @param data.apps - apps per device
+	 * @param data.limits - applied limits per device
+	 * @param data.activity - last activity per device (ms)
+	 * @param data.now - now
+	 */
+	private async updateEvents(
+		base: string,
+		child: Child,
+		deviceList: { id: string; name: string }[],
+		data: {
+			apps: Map<string, { app: string; name: string }[]>;
+			limits: DeviceLimits[];
+			activity: Map<string, number>;
+			now: Date;
+		},
+	): Promise<void> {
+		await this.ensureObject(`${base}.events`, 'channel', 'Events (written once per event)');
+		const defs = {
+			newApp: 'New app on a device: {time, app, name, device, deviceName}',
+			limitReached: 'A device reached its daily limit: {time, device, deviceName, limit}',
+			deviceOffline:
+				'A device has been offline for the configured hours: {time, device, deviceName, lastActivity}',
+		};
+		for (const [key, name] of Object.entries(defs)) {
+			await this.writeState(`${base}.events.${key}`, { name, type: 'string', role: 'json', ...RO }, undefined);
+		}
+		const allocator = this.allocator(this.deviceIds, child.id);
+		const offlineMs = Math.max(0, Number(this.config.offlineHours) || 0) * 3600000;
+		const time = data.now.getTime();
+		for (const device of deviceList) {
+			const key = `${child.id}|${device.id}`;
+			const known = this.eventMemory.get(key);
+			const deviceKey = allocator.get(device.id) ?? device.id;
+			const apps = data.apps.get(device.id) ?? [];
+			const limit = data.limits.find(l => l.deviceId === device.id);
+			const left = limit ? dailyLimitRemaining(limit) : null;
+			const reached = left !== null && left <= 0;
+			const activity = data.activity.get(device.id) ?? 0;
+			const offline = offlineMs > 0 && activity > 0 && time - activity > offlineMs;
+			const current = { apps: new Set(apps.map(a => a.app)), reached, offline };
+			this.eventMemory.set(key, current);
+			if (!known) {
+				continue;
+			}
+			const event = { time, device: deviceKey, deviceName: device.name };
+			// an empty list is no answer: do not report every app as new afterwards
+			if (known.apps.size) {
+				for (const app of apps.filter(a => !known.apps.has(a.app))) {
+					this.log.info(`New app on ${device.name} of ${child.name}: ${app.name}.`);
+					await this.setStateAsync(
+						`${base}.events.newApp`,
+						JSON.stringify({ ...event, app: app.app, name: app.name }),
+						true,
+					);
+				}
+			} else if (!apps.length) {
+				current.apps = known.apps;
+			}
+			if (reached && !known.reached) {
+				await this.setStateAsync(
+					`${base}.events.limitReached`,
+					JSON.stringify({ ...event, limit: limit?.dailyLimitMinutes ?? null }),
+					true,
+				);
+			}
+			if (offline && !known.offline) {
+				await this.setStateAsync(
+					`${base}.events.deviceOffline`,
+					JSON.stringify({ ...event, lastActivity: activity }),
+					true,
+				);
+			}
 		}
 	}
 
@@ -2601,16 +2776,33 @@ class Familylink extends utils.Adapter {
 				);
 				break;
 			case 'help':
-				reply({
-					commands: {
-						getChildren: 'List of the supervised children as [{label, value}] (value = child id)',
-						getChildFolders:
-							'List of the supervised children as [{label, value}] (value = full object id of the child, e.g. familylink.0.children.Name)',
-						getDevices:
-							'List of the devices as [{label, value}] (value = device id). The message {child: <child id>} limits it to one child.',
-					},
-				});
+				reply({ help: HELP, commands: COMMANDS });
 				break;
+			case 'getHealth': {
+				const places = this.config.placesInstance;
+				const rows = (this.config.placesMapping ?? []).filter(r => r.enabled).length;
+				const check = places
+					? this.getForeignObjectAsync(`system.adapter.${places}`).then(o => !!o)
+					: Promise.resolve(false);
+				check
+					.catch(() => true)
+					.then(placesExists =>
+						reply(
+							healthFindings({
+								hasAccount: !!this.config.googleUsername,
+								failedLogins: this.failedLogins,
+								loggedIn: this.loggedIn,
+								polled: this.polledOnce,
+								children: this.children.length,
+								placesInstance: places,
+								placesRows: this.config.location ? rows : 0,
+								placesExists,
+							}),
+						),
+					)
+					.catch(() => reply([]));
+				break;
+			}
 			default:
 				reply({ error: `Unknown command ${obj.command}` });
 		}

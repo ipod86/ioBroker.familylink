@@ -44,5 +44,8 @@
 	"Bar color": "Bar color",
 	"Main settings": "Main settings",
 	"Widget": "Widget",
-	"Requests of the child (bell with approve and deny)": "Requests of the child (bell with approve and deny)"
+	"Requests of the child (bell with approve and deny)": "Requests of the child (bell with approve and deny)",
+	"Device offline after (hours, 0 = off)": "Device offline after (hours, 0 = off)",
+	"offlineHoursHelp": "Writes the event events.deviceOffline when a device has not been used for so many hours",
+	"Screen time of the last 7 days": "Screen time of the last 7 days"
 }

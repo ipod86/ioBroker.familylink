@@ -139,6 +139,15 @@
 						"default": 5,
 						"hidden": "data.mode !== 'custom' || !data.showTopApps"
 					},
+					"showWeek": {
+						"type": "checkbox",
+						"label": {
+							"en": "Screen time of the last 7 days",
+							"de": "Bildschirmzeit der letzten 7 Tage"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
 					"showRequests": {
 						"type": "checkbox",
 						"label": {
