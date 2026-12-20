@@ -86,7 +86,6 @@ class Familylink extends utils.Adapter {
   polledOnce = false;
   /** Last known state per child|device for the events: installed apps, limit reached, offline. */
   eventMemory = /* @__PURE__ */ new Map();
-  legacyCleaned = false;
   notificationsReadAt = 0;
   /** Open requests of the children (approve an app, ...), by child id. */
   requests = /* @__PURE__ */ new Map();
@@ -164,7 +163,7 @@ class Familylink extends utils.Adapter {
     this.subscribeStates("info.login");
     this.subscribeStates("children.*");
     if (!this.config.rawData) {
-      await this.delObjectAsync("raw", { recursive: true }).catch(() => void 0);
+      await this.deleteUnlessUsed("raw", true);
     }
     this.schedulePoll(Math.floor(Math.random() * 1e4) + 2e3);
   }
@@ -275,7 +274,7 @@ class Familylink extends utils.Adapter {
     for (const row of deviceView.rows) {
       const parts = row.id.slice(prefix.length).split(".");
       const childId = row.value?.native?.childId;
-      if (parts.length === 1 && childId && !(0, import_ids.isLegacyChildKey)(parts[0])) {
+      if (parts.length === 1 && childId) {
         children.push([childId, parts[0]]);
         childOfKey.set(parts[0], childId);
         if (!this.children.some((c) => c.id === childId)) {
@@ -292,7 +291,7 @@ class Familylink extends utils.Adapter {
         continue;
       }
       const native = row.value?.native ?? {};
-      if (parts[1] === "devices" && native.deviceId && !(0, import_ids.isLegacyDeviceKey)(parts[2])) {
+      if (parts[1] === "devices" && native.deviceId) {
         devices.set(childId, [...devices.get(childId) ?? [], [native.deviceId, parts[2]]]);
         const list = this.childDevices.get(childId) ?? [];
         if (!list.some((d) => d.id === native.deviceId)) {
@@ -361,10 +360,6 @@ class Familylink extends utils.Adapter {
       await this.updateNotifications();
       this.polledOnce = true;
       await this.setState("info.lastUpdate", Date.now(), true);
-      if (!this.legacyCleaned && this.children.length) {
-        this.legacyCleaned = true;
-        await this.deleteLegacyObjects();
-      }
       if (Date.now() - this.lastBrowserRefresh > BROWSER_REFRESH_MS) {
         this.lastBrowserRefresh = Date.now();
         if (await this.session.refreshWithBrowser(true)) {
@@ -411,9 +406,10 @@ class Familylink extends utils.Adapter {
         continue;
       }
       this.forget(`children.${key}`);
-      const rawKey = childId.replace(this.FORBIDDEN_CHARS, "_").replace(/[.\s]/g, "_");
-      await this.delObjectAsync(`raw.${rawKey}`, { recursive: true }).catch(() => void 0);
-      this.forget(`raw.${rawKey}`);
+      const rawKey = (0, import_ids.sanitizeName)(childId, this.FORBIDDEN_CHARS);
+      if (await this.deleteUnlessUsed(`raw.${rawKey}`, true)) {
+        this.forget(`raw.${rawKey}`);
+      }
       this.childIds.remove(childId);
       this.cache.delete(childId);
       this.childDevices.delete(childId);
@@ -433,30 +429,6 @@ class Familylink extends utils.Adapter {
       this.trackers.set(scope, tracker);
     }
     return tracker;
-  }
-  /** Delete children and devices of the old development versions, which used the Google ids as object ids. */
-  async deleteLegacyObjects() {
-    const prefix = `${this.namespace}.children.`;
-    const range = { startkey: prefix, endkey: `${prefix}\u9999` };
-    const legacy = /* @__PURE__ */ new Set();
-    for (const type of ["device", "channel", "folder"]) {
-      const view = await this.getObjectViewAsync("system", type, range);
-      for (const row of view.rows) {
-        const parts = row.id.slice(prefix.length).split(".");
-        if ((0, import_ids.isLegacyChildKey)(parts[0])) {
-          legacy.add(`children.${parts[0]}`);
-        } else if (parts.length === 3 && parts[1] === "devices" && (0, import_ids.isLegacyDeviceKey)(parts[2])) {
-          legacy.add(`children.${parts.join(".")}`);
-        }
-      }
-    }
-    for (const id of legacy) {
-      this.log.info(`Deleting ${id} of an older version (object ids are names now).`);
-      await this.delObjectAsync(id, { recursive: true }).catch(
-        (e) => this.log.warn(`Could not delete ${id}: ${e.message}`)
-      );
-      this.forget(id);
-    }
   }
   /**
    * Forget the created objects below an id (after deleting it).
@@ -2113,7 +2085,7 @@ class Familylink extends utils.Adapter {
       await this.ensureObject("raw", "folder", "Raw API answers (debug)");
       let id = `raw.${endpoint}`;
       if (childId) {
-        const key = childId.replace(this.FORBIDDEN_CHARS, "_").replace(/[.\s]/g, "_");
+        const key = (0, import_ids.sanitizeName)(childId, this.FORBIDDEN_CHARS);
         await this.ensureObject(
           `raw.${key}`,
           "channel",
@@ -2667,6 +2639,7 @@ class Familylink extends utils.Adapter {
               loggedIn: this.loggedIn,
               polled: this.polledOnce,
               browserMissing: this.session.browserMissing,
+              browserLibrary: this.session.browserLibrary,
               children: this.children.length,
               placesInstance: places,
               placesRows: this.config.location ? rows : 0,

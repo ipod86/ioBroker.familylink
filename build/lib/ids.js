@@ -21,8 +21,6 @@ __export(ids_exports, {
   IdAllocator: () => IdAllocator,
   MissingTracker: () => MissingTracker,
   firstName: () => firstName,
-  isLegacyChildKey: () => isLegacyChildKey,
-  isLegacyDeviceKey: () => isLegacyDeviceKey,
   sanitizeName: () => sanitizeName
 });
 module.exports = __toCommonJS(ids_exports);
@@ -112,12 +110,6 @@ class IdAllocator {
     return void 0;
   }
 }
-function isLegacyChildKey(key) {
-  return /^\d{10,}$/.test(key);
-}
-function isLegacyDeviceKey(key) {
-  return key.startsWith("aannn") && key.length > 30;
-}
 class MissingTracker {
   misses = /* @__PURE__ */ new Map();
   /**
@@ -161,8 +153,6 @@ class MissingTracker {
   IdAllocator,
   MissingTracker,
   firstName,
-  isLegacyChildKey,
-  isLegacyDeviceKey,
   sanitizeName
 });
 //# sourceMappingURL=ids.js.map

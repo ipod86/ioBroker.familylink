@@ -1,7 +1,7 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "1.0.5",
+		"version": "1.0.6-alpha.0",
 		"news": {
 			"1.0.5": {
 				"en": "The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter\nA configured path to Chrome is checked before it is used\nA missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker",
