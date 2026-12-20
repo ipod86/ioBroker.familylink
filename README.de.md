@@ -1,0 +1,163 @@
+![Logo](admin/familylink.png)
+# ioBroker.familylink
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.familylink.svg)](https://www.npmjs.com/package/iobroker.familylink)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.familylink.svg)](https://www.npmjs.com/package/iobroker.familylink)
+![Number of Installations](https://iobroker.live/badges/familylink-installed.svg)
+![Current version in stable repository](https://iobroker.live/badges/familylink-stable.svg)
+
+[![NPM](https://nodei.co/npm/iobroker.familylink.png?downloads=true)](https://nodei.co/npm/iobroker.familylink/)
+
+**Tests:** ![Test and Release](https://github.com/ipod86/ioBroker.familylink/workflows/Test%20and%20Release/badge.svg)
+
+## Google Family Link Adapter für ioBroker
+
+Bildschirmzeit, Tageslimits, Gerätesperre, Bonuszeit und Standort der Kinder, die mit [Google Family Link](https://families.google.com/familylink/) betreut werden.
+
+### Haftungsausschluss
+
+Google, Google Family Link und das Family-Link-Logo sind Marken der Google LLC. Dieser Adapter steht in keiner Verbindung zu Google und wird von Google weder unterstützt noch empfohlen.
+Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Website. Sie kann sich jederzeit ändern, und diese Nutzung ist vermutlich nicht durch die Nutzungsbedingungen von Google gedeckt. Nutzung auf eigene Gefahr.
+
+### Highlights
+
+- Bildschirmzeit von heute pro Kind, pro Gerät und pro App (auch als h:mm), meistgenutzte App
+- Tageslimit, genutzte Zeit, Restzeit, „Limit erreicht“ und laufende Bonuszeit pro Gerät
+- Gerät sperren und entsperren (eine Sperre beendet zuerst einen laufenden Bonus), Bonuszeit geben oder beenden, Gerät klingeln lassen; Befehle, die ein Gerät nicht unterstützt, werden nicht angelegt
+- Tageslimit, Schlafenszeit und Schulzeit ein- und ausschalten (Wochenschalter und heute, wie in der App); Schlafens- und Schulzeit nur für heute
+- Wochenplan: Tageslimit, Schlafenszeit und Schulzeit pro Wochentag, lesbar und schreibbar, Tage an/aus, Schultage mit Pause
+- Schlafens- und Schulzeit von heute so, wie Google sie anwendet (Änderungen nur für heute eingeschlossen), nächste Einschränkung pro Gerät
+- Apps: sperren, eigenes Tageslimit, immer erlaubt, pausieren und fortsetzen, Nutzung heute, auf welchem Gerät installiert, neueste und selbst installierte Apps; alle Apps für die Schule sperren und alle wieder freigeben
+- Chrome-Webfilter, erlaubte und gesperrte Websites (mehrere auf einmal), Abgleich der Sperrliste mit einer veröffentlichten Liste; Google-Play-Genehmigung und Altersfreigaben; wer anrufen und schreiben darf
+- Akku, Android-Version, letzte Synchronisierung, Zeitzone und Einschränkungen pro Gerät
+- Standort der Kinder (Koordinaten, Adresse, Akku des ortenden Geräts), auf Wunsch an den Adapter [places](https://github.com/ioBroker/ioBroker.places) gesendet, pro Kind und Gerät unter eigenem Namen
+- Anmeldung mit einem unsichtbaren Chrome, auch mit Googles Bestätigung auf dem Handy (Bestätigung in zwei Schritten)
+- Anfragen der Kinder (z. B. eine App installieren): per Datenpunkt oder im Widget genehmigen oder ablehnen
+- Verlauf der Bildschirmzeit der letzten 7 und 30 Tage pro Tag, Gerät und App (JSON für eigene Diagramme und Statistiken)
+- Ereignisse für Skripte: neue App auf einem Gerät, Tageslimit erreicht, Gerät offline
+- Systemzustand in Admin: meldet ein fehlendes Konto, fehlendes Chrome für die Anmeldung, eine dauerhaft scheiternde Google-Anmeldung und eine fehlende places-Instanz (`getHealth`)
+- Debug-Option, die jede Rohantwort der API speichert, um weitere Daten zu finden
+- Web-Komponente „Family Link Kind“ für AURA, vis-2 und devices: Kind auswählen, fertig. Bereiche, die sich ein- und ausschalten lassen: Kopf mit Alter und Akku, Bildschirmzeit mit Limit, Geräte (Zeit, Limit, Bonus, Sperre, Akku), meistgenutzte Apps, Bildschirmzeit der letzten 7 Tage, Anfragen (Glocke mit Genehmigen und Ablehnen), Schlafens-/Schulzeit heute, Karte (OpenStreetMap), Steuerung (Sperre, Bonus +15/+30/+60, Tageslimit von heute) und App-Verwaltung pro Gerät (erlauben, sperren, eigenes Limit). Farben der Visualisierung oder eigene Farben; Einstellungen aus dem Reiter „Widget“ der Instanz oder direkt im Widget. Benötigt **AURA 0.106.0+**, **vis-2 2.20.7+** oder **devices 4.3.0+**.
+
+### Voraussetzungen
+
+- Node.js 22.12 oder neuer, js-controller 6.0.11 oder neuer, admin 7.8.23 oder neuer
+- Ein Google-Konto eines **Elternteils** in der Family-Link-Familiengruppe
+- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Unter Linux braucht Chrome die üblichen Systembibliotheken. Für Linux auf ARM (z. B. Raspberry Pi) bietet Google kein Chrome an; dort braucht die Anmeldung ein Chrome oder Chromium des Systems, festgelegt mit der Umgebungsvariable `PUPPETEER_EXECUTABLE_PATH`.
+
+Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser verhält (Google lehnt Browser ab, die sich als automatisiert melden). Family Link hat keine offizielle API: Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Web-App, die Google jederzeit ändern kann.
+
+### Konfiguration
+
+| Option | Beschreibung |
+| --- | --- |
+| Google-Konto / Passwort | Konto eines **Elternteils** in Family Link. Das Passwort wird verschlüsselt gespeichert. |
+| Auf Bestätigung am Handy warten | Wie lange die Anmeldung auf eine Bestätigung von Google wartet. Die Zahl, die am Handy gewählt werden muss, steht in `info.loginPageText`, ein Bildschirmfoto in `info.loginScreenshot`. |
+| Abfrageintervall | Minuten zwischen zwei Aktualisierungen (Standard 5). |
+| Standort der Kinder abrufen | Liest den Standort, den die Family-Link-App anzeigt. |
+| Standort an places senden | places-Instanz, die den Standort bekommt; die Tabelle legt pro Kind und Gerät fest, ob er gesendet wird und unter welchem Namen (die Geräteliste zeigt die Geräte des Kindes aus der Zeile). |
+| Sperre lässt immer erlaubte Apps offen | An (Standard, wie in HAFamilyLink): Ein gesperrtes Gerät öffnet weiter die immer erlaubten Apps. Aus: Eine Sperre lässt nur Notrufe zu. |
+| Gerät offline nach | Stunden ohne Aktivität, nach denen für ein Gerät `events.deviceOffline` geschrieben wird (0 = aus). |
+| Rohantworten der API speichern (Debug) | Speichert jede Antwort unter `raw` und im Debug-Log. Enthält persönliche Daten, nur zur Analyse. |
+
+### Web-Komponente „Family Link Kind“
+
+In AURA, vis-2 oder devices das Widget „Family Link Kind“ hinzufügen und das Kind auswählen. Mit der Quelle „Widget aus den Adapter-Einstellungen“ kommen Inhalt und Farben aus dem Reiter **Widget** der Instanz (gespeichert in `widget.settings`); mit „Eigene Einstellungen hier“ wird alles im Widget eingestellt. Das Widget liest und schreibt nur die Datenpunkte des Adapters. Sperre und Limit einer App gelten für alle Geräte des Kindes (Google kennt dafür keine Einstellung pro Gerät); die Geräteauswahl in der App-Liste ist nur ein Filter. Die Karte lädt ihre Kacheln von openstreetmap.org. In AURA für das Widget „Höhe passt sich dem Inhalt an“ einschalten; mit fester Höhe wird das Widget passend verkleinert (nur die App-Liste scrollt).
+
+Die Anmelde-Cookies liegen verschlüsselt im Datenverzeichnis der Instanz, nie in Datenpunkten oder Logs. Der Browser (Chrome für puppeteer) wird zusammen mit dem Adapter installiert, siehe Voraussetzungen.
+
+### Datenpunkte
+
+Kinder und Geräte bekommen lesbare Objekt-IDs: den Vornamen des Kindes (`children.Anna`) und den Gerätenamen aus Family Link (`devices.Tab_Anna`). Umlaute werden umschrieben, andere Zeichen durch `_` ersetzt, bei Doppelten folgt `_2`, `_3` … Die Google-IDs stehen in `native` (`childId`, `deviceId`) und in den `id`-Datenpunkten; ein Objekt behält seine ID, auch wenn sich der Name in Google später ändert. Apps verwenden den Paketnamen (`apps.com_google_android_youtube`).
+
+| Datenpunkt | Beschreibung |
+| --- | --- |
+| `info.connection` | Bei Family Link angemeldet |
+| `info.login` | Knopf: neu bei Google anmelden |
+| `info.loginPageText`, `info.loginScreenshot` | Was der Anmelde-Browser zeigt, während Google eine Bestätigung will |
+| `children.<kind>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Angaben zum Kind |
+| `children.<kind>.deviceCount` | Anzahl der Geräte |
+| `children.<kind>.dailyLimitToday` | Tageslimit von heute, wenn es auf allen Geräten gleich ist (sonst leer); Minuten schreiben: Tageslimit von heute auf allen Geräten des Kindes (bei ausgeschaltetem Tageslimit wird nur der Wochenwert von heute geschrieben, das Limit bleibt aus) |
+| `children.<kind>.blockDeviceForSchool` / `unblockAllApps` | Knöpfe: alle Apps sperren außer Telefon, Kontakte, Nachrichten, Einstellungen, Uhr, Karten und System-Apps / alle Apps freigeben |
+| `children.<kind>.pauseApps` / `resumeApps` | Paketnamen schreiben (durch Komma getrennt): Apps mit einem 1-Minuten-Limit pausieren (sie bleiben installiert, anders als beim Sperren) / die Einstellung von vor der Pause wiederherstellen (leer = alle; `resumeApps` bietet die pausierten Apps zur Auswahl an) |
+| `children.<kind>.screenTimeToday` / `screenTimeTodayFormatted` | Bildschirmzeit von heute über alle Geräte (min, h:mm) |
+| `children.<kind>.appsToday` / `topApp` / `topAppMinutes` | Bildschirmzeit pro App heute (JSON), meistgenutzte App |
+| `children.<kind>.settings.dailyLimitEnabled` | Tageslimit an/aus (aus entfernt auch die heutigen Limits pro Gerät) |
+| `children.<kind>.settings.bedtimeEnabled` / `schoolTimeEnabled` | Schlafenszeit / Schulzeit an/aus: Wochenschalter plus heute, so wie die App es macht |
+| `children.<kind>.settings.downtimeUnlimitedApps` | Apps ohne Zeitlimit während der Ruhezeit erlauben |
+| `children.<kind>.settings.contactRestriction` | Wer anrufen und schreiben darf: 1 alle, 3 nur von mir hinzugefügte Kontakte, 4 von mir hinzugefügte Kontakte und eingeschränkte Gruppen (0 = nie festgelegt) |
+| `children.<kind>.today.*` | Schlafens- und Schulzeit von heute: `…EnabledToday` so, wie Google es anwendet (die neueste Änderung „nur heute“ gewinnt gegen den Wochenschalter), läuft gerade, Beginn, Ende, `nextRestriction` (Text, Beginn, Ende) |
+| `children.<kind>.today.setBedtime` / `setSchoolTime` | Zeitfenster von heute als `HH:MM-HH:MM` (leer, solange es heute aus ist); `HH:MM-HH:MM` schreiben ändert es nur für heute, der Wochenplan bleibt |
+| `children.<kind>.schedule.dailyLimit.<wochentag>` | Geltendes Tageslimit pro Wochentag (min, Änderung von heute eingeschlossen), schreibbar: schreibt den Wochenwert, für heute bei eingeschaltetem Tageslimit auch auf die Geräte |
+| `children.<kind>.schedule.bedtime.<wochentag>Start` / `End` / `Enabled` | Schlafenszeit im Wochenplan (HH:MM; ein Beginn um 00:00 wird als 23:59 geschrieben), Tag an/aus |
+| `children.<kind>.schedule.schoolTime.<wochentag>Start` / `End` / `Enabled` / `Windows` | Schulzeit im Wochenplan: frühester Beginn bis spätestes Ende des Tages (leer, solange der Tag aus ist; ein Beginn geht an das erste Fenster, ein Ende an das letzte), Tag an/aus, alle Fenster (`08:00-12:00,13:00-15:00` fügt eine Pause ein, ein einzelnes Fenster entfernt sie). Die Tage brauchen eine Schulzeit in Family Link |
+| `children.<kind>.schedule.json` | Die ganze Woche als JSON |
+| `children.<kind>.appSummary.*` | Anzahl und JSON-Listen aller, gesperrten, immer erlaubten, begrenzten, unbegrenzten und selbst installierten Apps, vom Adapter pausierte Apps, neueste App, Apps der letzten 7 Tage |
+| `children.<kind>.apps.<paket>.blocked` / `alwaysAllowed` / `dailyLimit` / `paused` | App sperren, immer erlauben, begrenzen (`dailyLimit` -1 = kein eigenes Limit) oder pausieren |
+| `children.<kind>.apps.<paket>.usageToday` / `devices` / `name` / `source` / `sideloaded` / `icon` / `installTime` | Nutzung heute (min), Geräte, auf denen die App installiert ist, Herkunft, Icon-URL |
+| `children.<kind>.web.filter` | Chrome-Webfilter: `filtered` oder `approved_only` |
+| `children.<kind>.web.approved` / `blocked` | Erlaubte und gesperrte Websites (JSON); Websites (durch Komma getrennt) in `allowSite`, `blockSite` oder `removeSite` schreiben (`removeSite` bietet die eingetragenen Websites zur Auswahl an) |
+| `children.<kind>.web.syncSiteList` / `syncedSites` | https-Adresse einer Domainliste (oder die Domains) schreiben: Die Sperrliste folgt ihr, von Hand eingetragene Einträge bleiben; leerer Wert = Abgleich beenden und entfernen, was die Liste hinzugefügt hat |
+| `children.<kind>.play.approval` / `appsRating` | Google-Play-Genehmigung und Altersfreigabe für Apps & Spiele, Optionen wie bei Google; Freigaben der anderen Kategorien (Filme, Serien, Bücher) nur lesbar |
+| `children.<kind>.devices.<gerät>.screenTimeToday` | Bildschirmzeit von heute auf diesem Gerät (min) |
+| `children.<kind>.devices.<gerät>.usedToday` / `dailyLimitEnabled` / `remaining` / `dailyLimitReached` | Tageslimit von heute: `remaining` nur bei eingeschaltetem Limit (ein Bonus ersetzt die Restzeit), `dailyLimitReached` beachtet den Bonus nicht |
+| `children.<kind>.devices.<gerät>.dailyLimit` | Tageslimit von heute (min); schreiben ändert es für heute auf diesem Gerät |
+| `children.<kind>.devices.<gerät>.nextRestriction` / `nextRestrictionType` / `nextRestrictionTime` | Nächste Einschränkung des Geräts („Bedtime at 20:00“, „School time (ends at 13:00)“, „Daily limit soon reached“) |
+| `children.<kind>.devices.<gerät>.capabilities` / `usageDayStart` / `usageDayEnd` / `lastSync` / `lastUsageUpload` | Was das Gerät unterstützt, Nutzungstag bei Google, letzte Synchronisierung |
+| `children.<kind>.devices.<gerät>.bonusRemaining` / `addBonus` / `cancelBonus` | Laufende Bonuszeit; Minuten schreiben gibt einen Bonus (Google **ersetzt** damit die Restzeit von heute), Knopf beendet die heutigen Boni |
+| `children.<kind>.devices.<gerät>.locked` | Gerät sperren (`true`) oder entsperren (`false`) |
+| `children.<kind>.devices.<gerät>.ring` | Knopf: Gerät klingeln lassen |
+| `children.<kind>.devices.<gerät>.battery` / `androidVersion` / `build` / `playServices` / `timezone` / `restrictions` | Gerätedetails |
+| `children.<kind>.devices.<gerät>.apps` / `appCount` | Auf diesem Gerät installierte Apps mit ihren Einstellungen und der heutigen Nutzung auf diesem Gerät (JSON) |
+| `children.<kind>.location.*` | Breite, Länge, Genauigkeit, Zeit, Adresse, Akku, gespeicherter Ort (`placeName`); `refresh` fordert vom Gerät einen neuen Standort an |
+| `children.<kind>.requests.json` / `count` | Offene Anfragen des Kindes (z. B. eine App installieren), JSON und Anzahl |
+| `children.<kind>.requests.approve` / `deny` | ID einer Anfrage schreiben, um sie zu genehmigen oder abzulehnen; die offenen Anfragen stehen zur Auswahl |
+| `children.<kind>.requests.<n>.*` | Ein Kanal pro offener Anfrage, 1 = älteste: `name`, `detail`, `title`, `icon`, `time`, `expires`, `canAnswer` und die Knöpfe `approve` / `deny`. Beantwortete Anfragen verschwinden und die folgenden rücken nach, Skripte sollten deshalb die `id` verwenden |
+| `children.<kind>.history.week` / `month` | Bildschirmzeit der letzten 7 / 30 Tage einschließlich heute, älteste zuerst (JSON: `date`, `weekday`, `minutes`, `devices`, in `week` auch `apps`); Google speichert etwa 30 Tage |
+| `children.<kind>.history.yesterday` / `average7` | Bildschirmzeit gestern, Durchschnitt der 7 Tage vor heute (min) |
+| `children.<kind>.events.newApp` / `limitReached` / `deviceOffline` | Einmal pro Ereignis geschrieben (JSON mit `time`, `device`, `deviceName` und `app`/`name`, `limit` oder `lastActivity`), für Skripte. Apps erscheinen, sobald das Gerät sie an Google meldet, das kann etwas dauern |
+| `notifications.json` / `latest` / `latestTime` / `latestId` / `latestType` | Benachrichtigungen des Elternkontos (neue Apps, Orte erreicht oder verlassen), neueste zuerst |
+| `notifications.newNotification` | Einmal pro neuer Benachrichtigung geschrieben (JSON), für Skripte |
+
+Sperre, Limit und „immer erlaubt“ einer App gelten für das Kind, nicht für ein einzelnes Gerät: Googles API kennt dafür keinen Geräteparameter. Die App-Listen pro Gerät sind nur eine Übersicht.
+
+Kinder, Geräte und Apps, die nicht mehr in Family Link sind, werden mit ihren Datenpunkten gelöscht, aber erst nach zwei erfolgreichen Abfragen hintereinander ohne sie (nie nach einem Fehler oder einer leeren Antwort). Datenpunkte, die ein Gerät oder der Wochenplan nicht mehr liefert, werden ebenfalls gelöscht. Hat ein solcher Datenpunkt (oder einer darunter) eine History oder andere eigene Einstellungen, bleibt er stehen, und eine Warnung im Log weist darauf hin.
+
+Kontakte, Webfilter, Google Play und Benachrichtigungen werden alle 30 Minuten gelesen (und direkt nach einer Änderung), alles andere bei jeder Abfrage.
+
+### Danke
+
+- Die Family-Link-Schnittstellen und -Payloads folgen [HAFamilyLink](https://github.com/noiwid/HAFamilyLink) (MIT) für Home Assistant.
+- Die Google-Anmeldung basiert auf [ioBroker.google-sharedlocations2](https://github.com/Garfonso/ioBroker.google-sharedlocations2) (MIT) von Garfonso.
+
+## Changelog
+<!--
+	Placeholder for the next version (at the beginning of the line):
+	### **WORK IN PROGRESS**
+-->
+### **WORK IN PROGRESS**
+- (ipod86) Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse
+- (ipod86) Web-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+
+
+## License
+MIT License
+
+Copyright (c) 2026 ipod86 <david@graef.email>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
