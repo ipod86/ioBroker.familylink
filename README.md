@@ -12,6 +12,8 @@
 
 ## Google Family Link adapter for ioBroker
 
+**Deutsche Anleitung: [README.de.md](README.de.md)**
+
 Screen time, daily limits, device lock, time bonus and location of the children supervised with [Google Family Link](https://families.google.com/familylink/).
 
 ### Disclaimer
@@ -35,7 +37,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Requests of the children (e.g. install an app): approve or deny them with states or in the widget
 - Screen time history of the last 7 and 30 days per day, device and app (JSON for own charts and statistics)
 - Events for scripts: new app on a device, daily limit reached, device offline
-- System health of admin: reports a missing account, a Google login that keeps failing and a missing places instance (`getHealth`)
+- System health of admin: reports a missing account, missing Chrome for the login, a Google login that keeps failing and a missing places instance (`getHealth`)
 - Debug option that stores every raw answer of the API, to find more data
 - Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
@@ -121,7 +123,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 
 Blocking an app, its limit and "always allowed" apply to the child, not to a single device: Google's API has no device parameter for them. The per-device app lists are an overview only.
 
-Children, devices and apps that are no longer in Family Link are deleted with their states, but only after two successful polls in a row without them (never after an error or an empty answer). States a device or the schedule no longer gets are deleted as well.
+Children, devices and apps that are no longer in Family Link are deleted with their states, but only after two successful polls in a row without them (never after an error or an empty answer). States a device or the schedule no longer gets are deleted as well. A state that has history or other custom settings (on itself or below it) stays, and a warning in the log says so.
 
 Contacts, web filter, Google Play and notifications are read every 30 minutes (and right after a change), everything else at every poll.
 
