@@ -1,14 +1,7 @@
-![Logo](admin/familylink.png)
+![Logo](../../admin/familylink.png)
 # ioBroker.familylink
 
-[![NPM version](https://img.shields.io/npm/v/iobroker.familylink.svg)](https://www.npmjs.com/package/iobroker.familylink)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.familylink.svg)](https://www.npmjs.com/package/iobroker.familylink)
-![Number of Installations](https://iobroker.live/badges/familylink-installed.svg)
-![Current version in stable repository](https://iobroker.live/badges/familylink-stable.svg)
-
-[![NPM](https://nodei.co/npm/iobroker.familylink.png?downloads=true)](https://nodei.co/npm/iobroker.familylink/)
-
-**Tests:** ![Test and Release](https://github.com/ipod86/ioBroker.familylink/workflows/Test%20and%20Release/badge.svg)
+**English: [README.md](../../README.md)**
 
 ## Google Family Link Adapter für ioBroker
 
@@ -43,9 +36,13 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 
 - Node.js 22.12 oder neuer, js-controller 6.0.11 oder neuer, admin 7.8.23 oder neuer
 - Ein Google-Konto eines **Elternteils** in der Family-Link-Familiengruppe
-- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Unter Linux braucht Chrome die üblichen Systembibliotheken. Für Linux auf ARM (z. B. Raspberry Pi) bietet Google kein Chrome an; dort braucht die Anmeldung ein Chrome oder Chromium des Systems, festgelegt mit der Umgebungsvariable `PUPPETEER_EXECUTABLE_PATH`.
+- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Unter Linux braucht Chrome die üblichen Systembibliotheken. Auch für Linux auf 64-Bit-ARM (z. B. Raspberry Pi OS 64-Bit) gibt es ein Chrome von Google. Für 32-Bit-ARM bietet Google kein Chrome an: Chromium über die Paketverwaltung des Systems installieren; der Adapter findet es in `/usr/bin`, sonst seinen Pfad in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
 
 Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser verhält (Google lehnt Browser ab, die sich als automatisiert melden). Family Link hat keine offizielle API: Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Web-App, die Google jederzeit ändern kann.
+
+### Docker und schlanke Systeme
+
+Chrome braucht einige Bibliotheken des Systems (z. B. `libnss3`, `libgbm1`, `libasound2`), die in Docker-Images und schlanken Installationen oft fehlen. Dann scheitert die Anmeldung, und Log und Systemzustand nennen die fehlende Bibliothek. Die Bibliotheken über die Paketverwaltung des Systems installieren; die Liste für Debian/Ubuntu steht in der [Fehlerhilfe von puppeteer](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). Beim offiziellen ioBroker-Docker-Image die Pakete in die Umgebungsvariable `PACKAGES` des Containers eintragen, dann werden sie auch nach dem Neuerstellen des Containers wieder installiert. Alternativ den Pfad zu einem Chrome oder Chromium des Systems in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
 
 ### Konfiguration
 
@@ -53,6 +50,7 @@ Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser v
 | --- | --- |
 | Google-Konto / Passwort | Konto eines **Elternteils** in Family Link. Das Passwort wird verschlüsselt gespeichert. |
 | Auf Bestätigung am Handy warten | Wie lange die Anmeldung auf eine Bestätigung von Google wartet. Die Zahl, die am Handy gewählt werden muss, steht in `info.loginPageText`, ein Bildschirmfoto in `info.loginScreenshot`. |
+| Pfad zu Chrome oder Chromium (optional) | Leer: das Chrome, das mit dem Adapter kommt. Nur nötig auf 32-Bit-ARM oder bei besonderen Installationen, z. B. `/usr/bin/chromium`. |
 | Abfrageintervall | Minuten zwischen zwei Aktualisierungen (Standard 5). |
 | Standort der Kinder abrufen | Liest den Standort, den die Family-Link-App anzeigt. |
 | Standort an places senden | places-Instanz, die den Standort bekommt; die Tabelle legt pro Kind und Gerät fest, ob er gesendet wird und unter welchem Namen (die Geräteliste zeigt die Geräte des Kindes aus der Zeile). |
@@ -64,7 +62,7 @@ Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser v
 
 In AURA, vis-2 oder devices das Widget „Family Link Kind“ hinzufügen und das Kind auswählen; Inhalt und Farben werden direkt im Widget eingestellt. Mehrere Widgets können sich stattdessen eine Einstellung teilen: Mit der Quelle „Widget aus den Adapter-Einstellungen“ kommen Inhalt und Farben aus dem Reiter **Widget** der Instanz (gespeichert in `widget.settings`). Das Widget liest und schreibt nur die Datenpunkte des Adapters. Sperre und Limit einer App gelten für alle Geräte des Kindes (Google kennt dafür keine Einstellung pro Gerät); die Geräteauswahl in der App-Liste ist nur ein Filter. Die Karte lädt ihre Kacheln von openstreetmap.org, die App-Icons kommen von den Servern von Google (beides abschaltbar). In AURA für das Widget „Höhe passt sich dem Inhalt an“ einschalten; mit fester Höhe wird das Widget passend verkleinert (nur die App-Liste scrollt).
 
-Die Anmelde-Cookies liegen verschlüsselt im Datenverzeichnis der Instanz, nie in Datenpunkten oder Logs. Der Browser (Chrome für puppeteer) wird zusammen mit dem Adapter installiert, siehe Voraussetzungen.
+Die Anmelde-Cookies liegen verschlüsselt im Datenverzeichnis der Instanz, nie in Datenpunkten oder Logs. Das Chrome-Profil der Anmeldung (ebenfalls im Datenverzeichnis der Instanz) enthält die angemeldete Google-Sitzung, damit sie ohne Passwort erneuert werden kann; den ioBroker-Rechner und seine Backups daher so schützen wie das Google-Konto selbst. Der Browser (Chrome für puppeteer) wird zusammen mit dem Adapter installiert, siehe Voraussetzungen.
 
 ### Datenpunkte
 
@@ -129,41 +127,3 @@ Kontakte, Webfilter, Google Play und Benachrichtigungen werden alle 30 Minuten g
 
 - Die Family-Link-Schnittstellen und -Payloads folgen [HAFamilyLink](https://github.com/noiwid/HAFamilyLink) (MIT) für Home Assistant.
 - Die Google-Anmeldung basiert auf [ioBroker.google-sharedlocations2](https://github.com/Garfonso/ioBroker.google-sharedlocations2) (MIT) von Garfonso.
-
-## Changelog
-<!--
-	Placeholder for the next version (at the beginning of the line):
-	### **WORK IN PROGRESS**
--->
-### **WORK IN PROGRESS**
-- (ipod86) Widget: App-Icons vor den Namen in der Liste der meistgenutzten Apps und in der App-Verwaltung (optional, standardmäßig an)
-
-### 1.0.1 (2026-12-20)
-- (ipod86) Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md
-
-### 1.0.0 (2026-12-20)
-- (ipod86) Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse
-- (ipod86) Web-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+
-
-## License
-MIT License
-
-Copyright (c) 2026 ipod86 <david@graef.email>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.

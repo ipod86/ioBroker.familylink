@@ -12,8 +12,6 @@
 
 ## Google Family Link adapter for ioBroker
 
-**Deutsche Anleitung: [README.de.md](README.de.md)**
-
 Screen time, daily limits, device lock, time bonus and location of the children supervised with [Google Family Link](https://families.google.com/familylink/).
 
 ### Disclaimer
@@ -45,9 +43,13 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 - Node.js 22.12 or newer, js-controller 6.0.11 or newer, admin 7.8.23 or newer
 - A Google account of a **parent** in the Family Link family group
-- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). Linux needs the usual system libraries of Chrome. Google offers no Chrome build for Linux on ARM (e.g. Raspberry Pi); there the login needs a Chrome or Chromium of the system, set with the environment variable `PUPPETEER_EXECUTABLE_PATH`.
+- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). Linux needs the usual system libraries of Chrome. Linux on 64-bit ARM (e.g. Raspberry Pi OS 64-bit) gets a Chrome build of Google as well. For 32-bit ARM Google offers no Chrome: install Chromium with the package manager of the system; the adapter finds it in `/usr/bin`, otherwise enter its path in the setting "Path to Chrome or Chromium".
 
 The login uses an invisible Chrome that behaves like a normal browser (Google refuses browsers that report themselves as automated). Family Link has no official API: the adapter uses the same interface as the Family Link web app, which Google may change at any time.
+
+### Docker and minimal systems
+
+Chrome needs some libraries of the system (e.g. `libnss3`, `libgbm1`, `libasound2`) that Docker images and minimal installations often do not have. Then the login fails and the log and the system health name the missing library. Install the libraries with the package manager of the system; the list for Debian/Ubuntu is in the [puppeteer troubleshooting](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). With the official ioBroker Docker image add them to the environment variable `PACKAGES` of the container, so they are installed again when the container is recreated. Alternatively enter the path of a Chrome or Chromium of the system in the setting "Path to Chrome or Chromium".
 
 ### Configuration
 
@@ -55,6 +57,7 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 | --- | --- |
 | Google account / password | Account of a **parent** in Family Link. The password is stored encrypted. |
 | Wait for confirmation on the phone | How long the login waits for a Google confirmation. The number to choose on the phone is shown in `info.loginPageText`, a screenshot in `info.loginScreenshot`. |
+| Path to Chrome or Chromium (optional) | Empty: the Chrome that comes with the adapter. Only needed on 32-bit ARM or special setups, e.g. `/usr/bin/chromium`. |
 | Poll interval | Minutes between two updates (default 5). |
 | Read the location of the children | Reads the location shown in the Family Link app. |
 | Send the location to places | places instance that gets the location; the table decides per child and device whether it is sent and under which name (the device list shows the devices of the child chosen in the row). |
@@ -66,7 +69,7 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 
 In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org, the app icons come from Google's servers (both can be switched off). In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
-The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
+The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The Chrome profile of the login (also in the data directory of the instance) holds the signed-in Google session, so it can be renewed without the password; protect the ioBroker host and its backups like the Google account itself. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
 ### States
 
@@ -132,20 +135,38 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - The Family Link endpoints and payloads follow [HAFamilyLink](https://github.com/noiwid/HAFamilyLink) (MIT) for Home Assistant.
 - The Google login is based on [ioBroker.google-sharedlocations2](https://github.com/Garfonso/ioBroker.google-sharedlocations2) (MIT) by Garfonso.
 
+## Documentation
+
+- [Benutzerhandbuch (Deutsch)](doc/de/README.md)
+
 ## Changelog
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
+
+### 1.0.5 (2026-12-20)
+- (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
+- (ipod86) A configured path to Chrome is checked before it is used
+- (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
+
+### 1.0.4 (2026-12-20)
+- (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
+- (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
+- (ipod86) Adapter type is household (like other parental control adapters)
+
+### 1.0.3 (2026-12-20)
+- (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
+- (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
+- (ipod86) The raw debug states are only deleted when they have no history or other custom settings
+
+### 1.0.2 (2026-12-20)
 - (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
 ### 1.0.1 (2026-12-20)
 - (ipod86) Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md
-
-### 1.0.0 (2026-12-20)
-- (ipod86) initial release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events
-- (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
 
 ## License
 MIT License

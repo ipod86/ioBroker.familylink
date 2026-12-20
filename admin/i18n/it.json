@@ -57,5 +57,7 @@
 	"orderHelp": "Separati da virgola: screenTime, week, devices, topApps, schedule, map, apps. I blocchi non indicati seguono in questo ordine.",
 	"hideDevicesHelp": "Nomi o chiavi oggetto dei dispositivi, separati da virgola",
 	"bonusStepsHelp": "Fino a 4 valori, separati da virgola, ad es. 15, 30, 60",
-	"App icons (loaded from Google)": "Icone delle app (caricate da Google)"
+	"App icons (loaded from Google)": "Icone delle app (caricate da Google)",
+	"Path to Chrome or Chromium (optional)": "Percorso di Chrome o Chromium (opzionale)",
+	"chromePathHelp": "Vuoto: il Chrome fornito con l'adattatore. Serve solo su ARM a 32 bit o installazioni particolari, ad es. /usr/bin/chromium."
 }

@@ -890,8 +890,10 @@ select option { color: #000; }
 .ai .ctl select { max-width: 9em; }
 .ai .sub { grid-column: 1 / 3; }
 .tg { padding: .2em .6em; border-radius: 1em; white-space: nowrap; }
-.tg.on { background: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
-.tg.blk { background: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
+/* allowed/blocked is a choice: a small arrow like the select next to it */
+select.tg { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 1.6em; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right .85em top 55%, right .55em top 55%; background-size: .3em .3em; background-repeat: no-repeat; }
+.tg.on { background-color: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
+.tg.blk { background-color: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
 .bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.6em; line-height: 0; opacity: .55; }
@@ -920,7 +922,7 @@ button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color
 	.ai { grid-template-columns: minmax(0, 1fr); }
 	.ai .nm { white-space: normal; overflow-wrap: anywhere; }
 	.ai .ctl { justify-content: flex-end; }
-	.ai .ctl select { flex: 1; max-width: none; }
+	.ai .ctl select:not(.tg) { flex: 1; max-width: none; }
 	.ai .sub { grid-column: 1; }
 }
 /* narrow tiles */
@@ -1721,7 +1723,7 @@ class FamilyLinkChild extends IobWebComponent {
 			const sub = [];
 			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
 			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
-			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><button class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}" data-val="${blocked ? 0 : 1}"${dis}>${esc(blocked ? t.blocked : t.allowed)}</button><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
+			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><select class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}"${dis}><option value="0"${blocked ? '' : ' selected'}>${esc(t.allowed)}</option><option value="1"${blocked ? ' selected' : ''}>${esc(t.blocked)}</option></select><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
 				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
 			}</div>`;
 		});
@@ -1874,7 +1876,7 @@ class FamilyLinkChild extends IobWebComponent {
 			if (!btn || btn.disabled || this.editMode) {
 				return;
 			}
-			const { cmd, dev, val, app } = btn.dataset;
+			const { cmd, dev, val } = btn.dataset;
 			const base = `${this.child}.devices.${dev}`;
 			if (cmd === 'lock') {
 				void this._send(`${base}.locked`, val === '1', `lock|${dev}`);
@@ -1897,9 +1899,6 @@ class FamilyLinkChild extends IobWebComponent {
 						}, 1200);
 					}
 				});
-			} else if (cmd === 'block') {
-				const key = this._appKeys.get(app);
-				key && void this._send(`${this.child}.apps.${key}.blocked`, val === '1', `blk|${app}`);
 			}
 		});
 		wrap.addEventListener('change', e => {
@@ -1913,6 +1912,10 @@ class FamilyLinkChild extends IobWebComponent {
 			} else if (el.dataset.cmd === 'appDevice') {
 				this._appDevice = el.value;
 				this.render();
+			} else if (el.dataset.cmd === 'block') {
+				const app = el.dataset.app || '';
+				const key = this._appKeys.get(app);
+				key && void this._send(`${this.child}.apps.${key}.blocked`, el.value === '1', `blk|${app}`);
 			} else if (el.dataset.cmd === 'limit') {
 				const key = this._appKeys.get(el.dataset.app);
 				const minutes = Number(el.value);

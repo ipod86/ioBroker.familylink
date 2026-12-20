@@ -57,5 +57,7 @@
 	"orderHelp": "Durch Komma getrennt: screenTime, week, devices, topApps, schedule, map, apps. Nicht genannte Bereiche folgen in dieser Reihenfolge.",
 	"hideDevicesHelp": "Namen oder Objekt-Schlüssel der Geräte, durch Komma getrennt",
 	"bonusStepsHelp": "Bis zu 4 Werte, durch Komma getrennt, z. B. 15, 30, 60",
-	"App icons (loaded from Google)": "App-Icons (werden von Google geladen)"
+	"App icons (loaded from Google)": "App-Icons (werden von Google geladen)",
+	"Path to Chrome or Chromium (optional)": "Pfad zu Chrome oder Chromium (optional)",
+	"chromePathHelp": "Leer: das Chrome, das mit dem Adapter kommt. Nur nötig auf 32-Bit-ARM oder bei besonderen Installationen, z. B. /usr/bin/chromium."
 }

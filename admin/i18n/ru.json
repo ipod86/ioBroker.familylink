@@ -57,5 +57,7 @@
 	"orderHelp": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps. Неуказанные блоки следуют в этом порядке.",
 	"hideDevicesHelp": "Имена или ключи объектов устройств через запятую",
 	"bonusStepsHelp": "До 4 значений через запятую, напр. 15, 30, 60",
-	"App icons (loaded from Google)": "Значки приложений (загружаются с Google)"
+	"App icons (loaded from Google)": "Значки приложений (загружаются с Google)",
+	"Path to Chrome or Chromium (optional)": "Путь к Chrome или Chromium (необязательно)",
+	"chromePathHelp": "Пусто: Chrome, поставляемый с адаптером. Нужно только на 32-битном ARM или в особых установках, например /usr/bin/chromium."
 }

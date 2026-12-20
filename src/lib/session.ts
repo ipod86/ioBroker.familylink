@@ -8,7 +8,8 @@
  */
 import puppeteer from 'puppeteer';
 import type { Browser, Page } from 'puppeteer';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { arch } from 'node:os';
 import * as path from 'node:path';
 import type { SessionCookie } from './api';
 
@@ -19,6 +20,8 @@ const SESSION_FILE = 'session.enc';
 const LOGIN_URL = 'https://accounts.google.com/ServiceLogin?hl=en&continue=https://familylink.google.com/';
 /** Cookies a logged in Google session always has. */
 const REQUIRED_COOKIE_NAMES = ['SID', 'SAPISID'];
+/** Chromium of the system, tried on 32-bit ARM, where Google offers no Chrome build. */
+const SYSTEM_CHROMIUM = ['/usr/bin/chromium', '/usr/bin/chromium-browser'];
 
 /** What the session helper needs from the adapter. */
 export interface SessionHost {
@@ -79,6 +82,8 @@ export class GoogleSession {
 	private browser: Browser | null = null;
 	/** Chrome for the login could not be found (for the system health). */
 	browserMissing = false;
+	/** Library of the system that Chrome could not load, empty = none (for the system health). */
+	browserLibrary = '';
 	private stopped = false;
 
 	/**
@@ -144,19 +149,52 @@ export class GoogleSession {
 		return path.join(this.dataDir, 'browser');
 	}
 
+	/**
+	 * The Chrome to start: the path from the settings, on 32-bit ARM a Chromium of the system,
+	 * otherwise undefined (the Chrome that comes with puppeteer).
+	 */
+	private async chromePath(): Promise<string | undefined> {
+		const configured = (this.host.config.chromePath || '').trim();
+		if (configured) {
+			try {
+				await access(configured);
+			} catch {
+				this.log.error(
+					`The Chrome "${configured}" from the instance settings does not exist. Check the path; the Chrome that comes with the adapter is used instead.`,
+				);
+				return undefined;
+			}
+			return configured;
+		}
+		if (arch() === 'arm') {
+			for (const candidate of SYSTEM_CHROMIUM) {
+				try {
+					await access(candidate);
+					return candidate;
+				} catch {
+					// not installed there
+				}
+			}
+		}
+		return undefined;
+	}
+
 	private async startBrowser(): Promise<Page | undefined> {
 		if (this.browser) {
 			this.log.info('A login is already running.');
 			return undefined;
 		}
+		const executablePath = await this.chromePath();
 		try {
 			this.browser = await puppeteer.launch({
+				executablePath,
 				headless: true,
 				args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'],
 				ignoreDefaultArgs: ['--enable-automation'],
 				userDataDir: this.browserDir(),
 			});
 			this.browserMissing = false;
+			this.browserLibrary = '';
 			const page = await this.browser.newPage();
 			await page.evaluateOnNewDocument(() => {
 				Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -173,10 +211,23 @@ export class GoogleSession {
 			const message = (e as Error).message;
 			this.log.error(`Could not start the browser for the Google login: ${message}`);
 			await this.cleanUp();
-			this.browserMissing = /Could not find Chrome/i.test(message);
-			if (this.browserMissing) {
+			const missing = /Could not find Chrome|Browser was not found|ENOENT|Exec format error|Syntax error/i.test(
+				message,
+			);
+			this.browserMissing = missing;
+			// Chrome is there but cannot start: a library of the system is missing (typical for Docker)
+			this.browserLibrary = /error while loading shared libraries: ([^\s:]+)/.exec(message)?.[1] ?? '';
+			if (this.browserLibrary) {
 				this.log.error(
-					'Chrome for the Google login is missing. It is installed together with the adapter; install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.',
+					`Chrome cannot start because the library ${this.browserLibrary} of the system is missing (typical for Docker containers and minimal systems). Install the libraries Chrome needs with the package manager of the system, see the section Docker in the README.`,
+				);
+			} else if (missing) {
+				this.log.error(
+					executablePath
+						? `The configured Chrome "${executablePath}" could not be started. Check the path in the instance settings.`
+						: arch() === 'arm'
+							? 'Google offers no Chrome for 32-bit ARM. Install Chromium with the package manager of the system and, if it is not found automatically, enter its path in the instance settings.'
+							: 'Chrome for the Google login is missing. It is installed together with the adapter: install the adapter again, or enter the path of a Chrome or Chromium of the system in the instance settings.',
 				);
 			}
 			return undefined;

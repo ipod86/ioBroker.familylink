@@ -57,5 +57,7 @@
 	"orderHelp": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps. Niet genoemde blokken volgen in deze volgorde.",
 	"hideDevicesHelp": "Namen of objectsleutels van de apparaten, gescheiden door komma's",
 	"bonusStepsHelp": "Tot 4 waarden, gescheiden door komma's, bijv. 15, 30, 60",
-	"App icons (loaded from Google)": "App-pictogrammen (geladen van Google)"
+	"App icons (loaded from Google)": "App-pictogrammen (geladen van Google)",
+	"Path to Chrome or Chromium (optional)": "Pad naar Chrome of Chromium (optioneel)",
+	"chromePathHelp": "Leeg: de Chrome die met de adapter meekomt. Alleen nodig op 32-bit ARM of speciale installaties, bijv. /usr/bin/chromium."
 }

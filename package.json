@@ -1,6 +1,6 @@
 {
   "name": "iobroker.familylink",
-  "version": "1.0.2-alpha.0",
+  "version": "1.0.5",
   "description": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
   "author": {
     "name": "ipod86",
@@ -14,9 +14,7 @@
     "family link",
     "google",
     "parental control",
-    "Kindersicherung",
     "screen time",
-    "Bildschirmzeit",
     "children",
     "location"
   ],

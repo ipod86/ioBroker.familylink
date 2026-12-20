@@ -10,6 +10,8 @@ export interface HealthInput {
 	polled: boolean;
 	/** Chrome for the login is missing. */
 	browserMissing: boolean;
+	/** Library of the system that Chrome cannot load (e.g. in Docker), empty = none. */
+	browserLibrary: string;
 	/** Number of supervised children found. */
 	children: number;
 	/** The places instance of the settings, empty = none. */
@@ -68,6 +70,35 @@ const TEXTS: Record<string, { title: Record<string, string>; message: Record<str
 			'zh-cn': '请在实例设置中输入家长的 Google 账号和密码。',
 		},
 	},
+	browserLibrary: {
+		title: {
+			en: 'Family Link: Chrome cannot start, a system library is missing',
+			de: 'Family Link: Chrome startet nicht, eine Systembibliothek fehlt',
+			ru: 'Family Link: Chrome не запускается, нет системной библиотеки',
+			pt: 'Family Link: o Chrome não inicia, falta uma biblioteca do sistema',
+			nl: 'Family Link: Chrome start niet, er ontbreekt een systeembibliotheek',
+			fr: 'Family Link : Chrome ne démarre pas, une bibliothèque système manque',
+			it: 'Family Link: Chrome non si avvia, manca una libreria di sistema',
+			es: 'Family Link: Chrome no arranca, falta una biblioteca del sistema',
+			pl: 'Family Link: Chrome się nie uruchamia, brakuje biblioteki systemowej',
+			uk: 'Family Link: Chrome не запускається, бракує системної бібліотеки',
+			'zh-cn': 'Family Link：Chrome 无法启动，缺少系统库',
+		},
+		message: {
+			en: 'Chrome for the Google login cannot load the library {lib} of the system. This is typical for Docker containers and minimal systems: install the libraries Chrome needs with the package manager of the system (see the section Docker in the README), or enter the path of a Chrome or Chromium of the system in the instance settings.',
+			de: 'Chrome für die Google-Anmeldung kann die Systembibliothek {lib} nicht laden. Das ist typisch für Docker-Container und schlanke Systeme: die Bibliotheken, die Chrome braucht, über die Paketverwaltung des Systems installieren (siehe Abschnitt Docker in der README) oder in den Instanz-Einstellungen den Pfad zu einem Chrome oder Chromium des Systems eintragen.',
+			ru: 'Chrome для входа в Google не может загрузить системную библиотеку {lib}. Это типично для контейнеров Docker и минимальных систем: установите нужные Chrome библиотеки через менеджер пакетов системы (см. раздел Docker в README) или укажите в настройках экземпляра путь к системному Chrome или Chromium.',
+			pt: 'O Chrome para o início de sessão no Google não consegue carregar a biblioteca do sistema {lib}. Isto é típico de contentores Docker e sistemas mínimos: instale as bibliotecas de que o Chrome precisa com o gestor de pacotes do sistema (ver a secção Docker no README) ou indique nas definições da instância o caminho de um Chrome ou Chromium do sistema.',
+			nl: 'Chrome voor het aanmelden bij Google kan de systeembibliotheek {lib} niet laden. Dat is typisch voor Docker-containers en minimale systemen: installeer de bibliotheken die Chrome nodig heeft met het pakketbeheer van het systeem (zie de sectie Docker in de README) of vul in de instantie-instellingen het pad naar een Chrome of Chromium van het systeem in.',
+			fr: "Chrome pour la connexion à Google ne peut pas charger la bibliothèque système {lib}. C'est typique des conteneurs Docker et des systèmes minimaux : installez les bibliothèques dont Chrome a besoin avec le gestionnaire de paquets du système (voir la section Docker du README) ou indiquez dans les réglages de l'instance le chemin d'un Chrome ou Chromium du système.",
+			it: "Chrome per l'accesso a Google non riesce a caricare la libreria di sistema {lib}. È tipico dei container Docker e dei sistemi minimi: installa le librerie di cui Chrome ha bisogno con il gestore pacchetti del sistema (vedi la sezione Docker nel README) oppure inserisci nelle impostazioni dell'istanza il percorso di un Chrome o Chromium di sistema.",
+			es: 'Chrome para iniciar sesión en Google no puede cargar la biblioteca del sistema {lib}. Es típico de contenedores Docker y sistemas mínimos: instale las bibliotecas que necesita Chrome con el gestor de paquetes del sistema (ver la sección Docker del README) o indique en los ajustes de la instancia la ruta de un Chrome o Chromium del sistema.',
+			pl: 'Chrome do logowania w Google nie może załadować biblioteki systemowej {lib}. To typowe dla kontenerów Docker i minimalnych systemów: zainstaluj biblioteki potrzebne Chrome menedżerem pakietów systemu (zob. sekcję Docker w README) lub wpisz w ustawieniach instancji ścieżkę do systemowego Chrome lub Chromium.',
+			uk: 'Chrome для входу в Google не може завантажити системну бібліотеку {lib}. Це типово для контейнерів Docker і мінімальних систем: встановіть потрібні Chrome бібліотеки менеджером пакетів системи (див. розділ Docker у README) або вкажіть у налаштуваннях екземпляра шлях до системного Chrome або Chromium.',
+			'zh-cn':
+				'用于 Google 登录的 Chrome 无法加载系统库 {lib}。这在 Docker 容器和精简系统中很常见：请使用系统的包管理器安装 Chrome 所需的库（参见 README 中的 Docker 部分），或在实例设置中填写系统中 Chrome 或 Chromium 的路径。',
+		},
+	},
 	browserMissing: {
 		title: {
 			en: 'Family Link: Chrome for the login is missing',
@@ -83,18 +114,18 @@ const TEXTS: Record<string, { title: Record<string, string>; message: Record<str
 			'zh-cn': 'Family Link：缺少用于登录的 Chrome',
 		},
 		message: {
-			en: 'The adapter needs Chrome (from puppeteer) to log in to Google. Install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.',
-			de: 'Der Adapter braucht Chrome (von puppeteer) für die Google-Anmeldung. Den Adapter neu installieren oder im ioBroker-Verzeichnis als ioBroker-Benutzer "npx puppeteer browsers install chrome" ausführen.',
-			ru: 'Для входа в Google адаптеру нужен Chrome (из puppeteer). Переустановите адаптер или выполните "npx puppeteer browsers install chrome" в каталоге ioBroker от имени пользователя ioBroker.',
-			pt: 'O adaptador precisa do Chrome (do puppeteer) para iniciar sessão no Google. Reinstale o adaptador ou execute "npx puppeteer browsers install chrome" no diretório do ioBroker como utilizador ioBroker.',
-			nl: 'De adapter heeft Chrome (van puppeteer) nodig om bij Google aan te melden. Installeer de adapter opnieuw of voer "npx puppeteer browsers install chrome" uit in de ioBroker-map als de ioBroker-gebruiker.',
-			fr: "L'adaptateur a besoin de Chrome (de puppeteer) pour se connecter à Google. Réinstallez l'adaptateur ou exécutez « npx puppeteer browsers install chrome » dans le dossier ioBroker en tant qu'utilisateur ioBroker.",
-			it: 'L\'adattatore ha bisogno di Chrome (da puppeteer) per accedere a Google. Reinstalla l\'adattatore oppure esegui "npx puppeteer browsers install chrome" nella cartella di ioBroker come utente ioBroker.',
-			es: 'El adaptador necesita Chrome (de puppeteer) para iniciar sesión en Google. Reinstale el adaptador o ejecute "npx puppeteer browsers install chrome" en el directorio de ioBroker como usuario de ioBroker.',
-			pl: 'Adapter potrzebuje Chrome (z puppeteer) do logowania w Google. Zainstaluj adapter ponownie lub uruchom "npx puppeteer browsers install chrome" w katalogu ioBroker jako użytkownik ioBroker.',
-			uk: 'Адаптеру потрібен Chrome (з puppeteer) для входу в Google. Перевстановіть адаптер або виконайте "npx puppeteer browsers install chrome" у каталозі ioBroker від імені користувача ioBroker.',
+			en: 'The adapter needs Chrome to log in to Google and could not start it. Chrome is installed together with the adapter: install the adapter again, or enter the path of a Chrome or Chromium of the system in the instance settings (needed on 32-bit ARM, e.g. Raspberry Pi OS 32-bit).',
+			de: 'Der Adapter braucht Chrome für die Google-Anmeldung und konnte es nicht starten. Chrome wird zusammen mit dem Adapter installiert: den Adapter neu installieren oder in den Instanz-Einstellungen den Pfad zu einem Chrome oder Chromium des Systems eintragen (nötig auf 32-Bit-ARM, z. B. Raspberry Pi OS 32-Bit).',
+			ru: 'Адаптеру нужен Chrome для входа в Google, но его не удалось запустить. Chrome устанавливается вместе с адаптером: переустановите адаптер или укажите в настройках экземпляра путь к системному Chrome или Chromium (нужно на 32-битном ARM, например Raspberry Pi OS 32-bit).',
+			pt: 'O adaptador precisa do Chrome para iniciar sessão no Google e não o conseguiu iniciar. O Chrome é instalado com o adaptador: reinstale o adaptador ou indique nas definições da instância o caminho de um Chrome ou Chromium do sistema (necessário em ARM de 32 bits, p. ex. Raspberry Pi OS 32 bits).',
+			nl: 'De adapter heeft Chrome nodig om bij Google aan te melden en kon het niet starten. Chrome wordt samen met de adapter geïnstalleerd: installeer de adapter opnieuw of vul in de instantie-instellingen het pad naar een Chrome of Chromium van het systeem in (nodig op 32-bit ARM, bijv. Raspberry Pi OS 32-bit).',
+			fr: "L'adaptateur a besoin de Chrome pour se connecter à Google et n'a pas pu le démarrer. Chrome est installé avec l'adaptateur : réinstallez l'adaptateur ou indiquez dans les réglages de l'instance le chemin d'un Chrome ou Chromium du système (nécessaire sur ARM 32 bits, p. ex. Raspberry Pi OS 32 bits).",
+			it: "L'adattatore ha bisogno di Chrome per accedere a Google e non è riuscito ad avviarlo. Chrome viene installato insieme all'adattatore: reinstalla l'adattatore oppure inserisci nelle impostazioni dell'istanza il percorso di un Chrome o Chromium di sistema (necessario su ARM a 32 bit, ad es. Raspberry Pi OS a 32 bit).",
+			es: 'El adaptador necesita Chrome para iniciar sesión en Google y no pudo iniciarlo. Chrome se instala junto con el adaptador: reinstale el adaptador o indique en los ajustes de la instancia la ruta de un Chrome o Chromium del sistema (necesario en ARM de 32 bits, p. ej. Raspberry Pi OS de 32 bits).',
+			pl: 'Adapter potrzebuje Chrome do logowania w Google i nie mógł go uruchomić. Chrome instaluje się razem z adapterem: zainstaluj adapter ponownie lub wpisz w ustawieniach instancji ścieżkę do systemowego Chrome lub Chromium (potrzebne na 32-bitowym ARM, np. Raspberry Pi OS 32-bit).',
+			uk: 'Адаптеру потрібен Chrome для входу в Google, але його не вдалося запустити. Chrome встановлюється разом з адаптером: перевстановіть адаптер або вкажіть у налаштуваннях екземпляра шлях до системного Chrome або Chromium (потрібно на 32-бітному ARM, напр. Raspberry Pi OS 32-bit).',
 			'zh-cn':
-				'适配器需要 Chrome（来自 puppeteer）才能登录 Google。请重新安装适配器，或以 ioBroker 用户身份在 ioBroker 目录中运行 "npx puppeteer browsers install chrome"。',
+				'适配器需要 Chrome 才能登录 Google，但无法启动它。Chrome 随适配器一起安装：请重新安装适配器，或在实例设置中填写系统中 Chrome 或 Chromium 的路径（32 位 ARM 上需要，例如 32 位 Raspberry Pi OS）。',
 		},
 	},
 	loginRejected: {
@@ -216,7 +247,14 @@ export function healthFindings(s: HealthInput): HealthFinding[] {
 		});
 		return findings;
 	}
-	if (s.browserMissing) {
+	if (s.browserLibrary) {
+		findings.push({
+			check: 'browserLibrary',
+			severity: 'error',
+			lens: 'running',
+			...texts('browserLibrary', { lib: s.browserLibrary }),
+		});
+	} else if (s.browserMissing) {
 		findings.push({
 			check: 'browserMissing',
 			severity: 'error',
