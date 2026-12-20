@@ -166,7 +166,13 @@
 		"widgetBgColor": "#1e1e1e",
 		"widgetTextColor": "#ffffff",
 		"widgetAccentColor": "#4caf50",
-		"widgetBarColor": "#2196f3"
+		"widgetBarColor": "#2196f3",
+		"widgetCompact": false,
+		"widgetOrder": "screenTime,week,devices,topApps,schedule,map,apps",
+		"widgetBonusSteps": "15,30,60",
+		"widgetHideDevices": "",
+		"widgetWarnColor": "#fb8c00",
+		"widgetErrColor": "#e53935"
 	},
 	"objects": [],
 	"instanceObjects": [

@@ -47,5 +47,14 @@
 	"Requests of the child (bell with approve and deny)": "Verzoeken van het kind (bel met goedkeuren en weigeren)",
 	"Device offline after (hours, 0 = off)": "Apparaat offline na (uren, 0 = uit)",
 	"offlineHoursHelp": "Schrijft de gebeurtenis events.deviceOffline wanneer een apparaat zoveel uren niet is gebruikt",
-	"Screen time of the last 7 days": "Schermtijd van de afgelopen 7 dagen"
+	"Screen time of the last 7 days": "Schermtijd van de afgelopen 7 dagen",
+	"Compact view (less space, no block titles)": "Compacte weergave (minder ruimte, zonder bloktitels)",
+	"Order of the blocks": "Volgorde van de blokken",
+	"Hide devices": "Apparaten verbergen",
+	"Bonus buttons (minutes)": "Bonusknoppen (minuten)",
+	"Warning color (limit reached)": "Waarschuwingskleur (limiet bereikt)",
+	"Color for lock and blocked": "Kleur voor vergrendelen en geblokkeerd",
+	"orderHelp": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps. Niet genoemde blokken volgen in deze volgorde.",
+	"hideDevicesHelp": "Namen of objectsleutels van de apparaten, gescheiden door komma's",
+	"bonusStepsHelp": "Tot 4 waarden, gescheiden door komma's, bijv. 15, 30, 60"
 }

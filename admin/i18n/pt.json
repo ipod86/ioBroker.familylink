@@ -47,5 +47,14 @@
 	"Requests of the child (bell with approve and deny)": "Pedidos da criança (sino com aprovar e recusar)",
 	"Device offline after (hours, 0 = off)": "Dispositivo offline após (horas, 0 = desligado)",
 	"offlineHoursHelp": "Grava o evento events.deviceOffline quando um dispositivo não é usado por tantas horas",
-	"Screen time of the last 7 days": "Tempo de tela dos últimos 7 dias"
+	"Screen time of the last 7 days": "Tempo de tela dos últimos 7 dias",
+	"Compact view (less space, no block titles)": "Vista compacta (menos espaço, sem títulos dos blocos)",
+	"Order of the blocks": "Ordem dos blocos",
+	"Hide devices": "Ocultar dispositivos",
+	"Bonus buttons (minutes)": "Botões de bónus (minutos)",
+	"Warning color (limit reached)": "Cor de aviso (limite atingido)",
+	"Color for lock and blocked": "Cor para bloqueio e bloqueado",
+	"orderHelp": "Separados por vírgula: screenTime, week, devices, topApps, schedule, map, apps. Os blocos não indicados seguem nesta ordem.",
+	"hideDevicesHelp": "Nomes ou chaves de objeto dos dispositivos, separados por vírgula",
+	"bonusStepsHelp": "Até 4 valores, separados por vírgula, p. ex. 15, 30, 60"
 }

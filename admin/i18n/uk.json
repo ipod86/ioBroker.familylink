@@ -47,5 +47,14 @@
 	"Requests of the child (bell with approve and deny)": "Запити дитини (дзвіночок зі схваленням і відхиленням)",
 	"Device offline after (hours, 0 = off)": "Пристрій офлайн через (годин, 0 = вимкнено)",
 	"offlineHoursHelp": "Записує подію events.deviceOffline, коли пристрій не використовувався стільки годин",
-	"Screen time of the last 7 days": "Екранний час за останні 7 днів"
+	"Screen time of the last 7 days": "Екранний час за останні 7 днів",
+	"Compact view (less space, no block titles)": "Компактний вигляд (менше відступів, без заголовків блоків)",
+	"Order of the blocks": "Порядок блоків",
+	"Hide devices": "Приховати пристрої",
+	"Bonus buttons (minutes)": "Кнопки бонусу (хвилини)",
+	"Warning color (limit reached)": "Колір попередження (ліміт досягнуто)",
+	"Color for lock and blocked": "Колір блокування",
+	"orderHelp": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
+	"hideDevicesHelp": "Імена або ключі об'єктів пристроїв через кому",
+	"bonusStepsHelp": "До 4 значень через кому, напр. 15, 30, 60"
 }

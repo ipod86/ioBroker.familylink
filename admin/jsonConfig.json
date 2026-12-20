@@ -129,10 +129,7 @@
 					"md": 12,
 					"lg": 12,
 					"xl": 12,
-					"uniqueColumns": [
-						"child",
-						"device"
-					],
+					"uniqueColumns": ["child", "device"],
 					"items": [
 						{
 							"type": "checkbox",
@@ -159,9 +156,7 @@
 							"width": "30%",
 							"default": "",
 							"jsonData": "{\"child\": \"${data.child}\"}",
-							"alsoDependsOn": [
-								"child"
-							]
+							"alsoDependsOn": ["child"]
 						},
 						{
 							"type": "text",
@@ -377,6 +372,49 @@
 					"hidden": "!data.widgetShowApps",
 					"unit": "px"
 				},
+				"widgetBonusSteps": {
+					"type": "text",
+					"label": "Bonus buttons (minutes)",
+					"help": "bonusStepsHelp",
+					"xs": 12,
+					"sm": 6,
+					"md": 6,
+					"lg": 4,
+					"xl": 4,
+					"hidden": "!data.widgetShowControl"
+				},
+				"widgetCompact": {
+					"type": "checkbox",
+					"label": "Compact view (less space, no block titles)",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetOrder": {
+					"type": "text",
+					"label": "Order of the blocks",
+					"help": "orderHelp",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 8,
+					"xl": 8
+				},
+				"widgetHideDevices": {
+					"type": "text",
+					"label": "Hide devices",
+					"help": "hideDevicesHelp",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"_wHdrLook": {
 					"type": "header",
 					"text": "Appearance",
@@ -453,6 +491,26 @@
 				"widgetBarColor": {
 					"type": "color",
 					"label": "Bar color",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				},
+				"widgetWarnColor": {
+					"type": "color",
+					"label": "Warning color (limit reached)",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2,
+					"hidden": "data.widgetTheme !== 'custom'"
+				},
+				"widgetErrColor": {
+					"type": "color",
+					"label": "Color for lock and blocked",
 					"xs": 12,
 					"sm": 6,
 					"md": 3,

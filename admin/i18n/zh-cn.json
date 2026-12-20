@@ -47,5 +47,14 @@
 	"Requests of the child (bell with approve and deny)": "孩子的请求（铃铛，可批准和拒绝）",
 	"Device offline after (hours, 0 = off)": "设备离线时间（小时，0 = 关闭）",
 	"offlineHoursHelp": "当设备在这么多小时内未被使用时，写入事件 events.deviceOffline",
-	"Screen time of the last 7 days": "最近 7 天的屏幕使用时间"
+	"Screen time of the last 7 days": "最近 7 天的屏幕使用时间",
+	"Compact view (less space, no block titles)": "紧凑视图（间距更小，不显示区块标题）",
+	"Order of the blocks": "区块顺序",
+	"Hide devices": "隐藏设备",
+	"Bonus buttons (minutes)": "奖励按钮（分钟）",
+	"Warning color (limit reached)": "警告颜色（已达限制）",
+	"Color for lock and blocked": "锁定和屏蔽的颜色",
+	"orderHelp": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。",
+	"hideDevicesHelp": "设备名称或对象键，用逗号分隔",
+	"bonusStepsHelp": "最多 4 个值，用逗号分隔，例如 15, 30, 60"
 }
