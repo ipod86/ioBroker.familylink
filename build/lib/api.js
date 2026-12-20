@@ -253,6 +253,17 @@ class FamilyLinkApi {
     });
   }
   /**
+   * TEMPORARY diagnostic call (local probe branch only, never released): any kidsmanagement request.
+   *
+   * @param method - HTTP method
+   * @param path - path below kidsmanagement/v1
+   * @param body - JSON body (positional arrays)
+   * @param params - query parameters
+   */
+  debugRequest(method, path, body, params) {
+    return this.request(method, path, { body, params, raw: { endpoint: "debug", childId: "" } });
+  }
+  /**
    * Notifications of the parent account (e.g. new app installed).
    *
    * @param timeZone - IANA time zone for the timestamps

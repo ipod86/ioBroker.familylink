@@ -2207,6 +2207,22 @@ class Familylink extends utils.Adapter {
           }))
         );
         break;
+      case "debugRequest": {
+        let parsed = obj.message;
+        try {
+          parsed = typeof parsed === "string" ? JSON.parse(parsed) : parsed;
+        } catch {
+          parsed = null;
+        }
+        const m = parsed;
+        if (!m?.path || !/^people\/|^families\//.test(m.path)) {
+          reply({ error: "path must start with people/ or families/" });
+          break;
+        }
+        this.log.info(`Diagnostic request ${m.method ?? "GET"} ${m.path}`);
+        this.api.debugRequest(m.method ?? "GET", m.path, m.body, m.params).then((data) => reply({ ok: true, data })).catch((e) => reply({ error: e.message }));
+        break;
+      }
       case "help":
         reply({
           commands: {
