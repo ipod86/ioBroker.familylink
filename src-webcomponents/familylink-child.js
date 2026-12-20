@@ -802,6 +802,7 @@ const STYLE = `
 .week { display: flex; gap: .3em; align-items: flex-end; }
 .wd { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2em; min-width: 0; font-size: .75em; opacity: .75; }
 .wd.today { opacity: 1; font-weight: 600; }
+.wv { font-weight: inherit; font-size: .9em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wb { width: 100%; height: 3.5em; display: flex; align-items: flex-end; border-radius: .25em; background: var(--fl-track); overflow: hidden; }
 .wb > i { display: block; width: 100%; border-radius: .25em .25em 0 0; background: var(--fl-bar); }
 .wd.today .wb > i { background: var(--fl-accent); }
@@ -1326,7 +1327,8 @@ class FamilyLinkChild extends IobWebComponent {
 			const day = date.toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, '');
 			const tip = `${date.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'numeric' })}: ${hm(min)} ${t.h}`;
 			const h = min ? Math.max(4, (min / max) * 100) : 0;
-			return `<div class="wd${i === days.length - 1 ? ' today' : ''}" title="${esc(tip)}"><div class="wb"><i style="height:${h.toFixed(1)}%"></i></div><span>${esc(day)}</span></div>`;
+			// the time above every bar: a tooltip alone does not work on touch screens
+			return `<div class="wd${i === days.length - 1 ? ' today' : ''}" title="${esc(tip)}"><b class="wv">${min ? hm(min) : '–'}</b><div class="wb"><i style="height:${h.toFixed(1)}%"></i></div><span>${esc(day)}</span></div>`;
 		});
 		// the same numbers as the states: average of the 7 days before today, yesterday
 		const avg = Number(this.cv('history.average7')) || 0;
