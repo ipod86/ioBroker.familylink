@@ -144,7 +144,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
 - (ipod86) A configured path to Chrome is checked before it is used
 - (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
@@ -164,10 +164,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 
 ### 1.0.1 (2026-12-20)
 - (ipod86) Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md
-
-### 1.0.0 (2026-12-20)
-- (ipod86) initial release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events
-- (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
 
 ## License
 MIT License
