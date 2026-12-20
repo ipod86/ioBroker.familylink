@@ -140,7 +140,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.4 (2026-12-20)
 - (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
 - (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
 - (ipod86) Adapter type is household (like other parental control adapters)
