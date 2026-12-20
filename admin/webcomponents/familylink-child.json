@@ -69,24 +69,8 @@
 							"uk": "Джерело",
 							"zh-cn": "来源"
 						},
-						"default": "adapter",
+						"default": "custom",
 						"options": [
-							{
-								"value": "adapter",
-								"label": {
-									"en": "Widget from the adapter settings",
-									"de": "Widget aus den Adapter-Einstellungen",
-									"ru": "Виджет из настроек адаптера",
-									"pt": "Widget das definições do adaptador",
-									"nl": "Widget uit de adapterinstellingen",
-									"fr": "Widget selon les réglages de l'adaptateur",
-									"it": "Widget dalle impostazioni dell'adattatore",
-									"es": "Widget según los ajustes del adaptador",
-									"pl": "Widżet z ustawień adaptera",
-									"uk": "Віджет із налаштувань адаптера",
-									"zh-cn": "使用适配器设置中的小部件"
-								}
-							},
 							{
 								"value": "custom",
 								"label": {
@@ -101,6 +85,22 @@
 									"pl": "Własne ustawienia tutaj",
 									"uk": "Власні налаштування тут",
 									"zh-cn": "在此自定义设置"
+								}
+							},
+							{
+								"value": "adapter",
+								"label": {
+									"en": "Widget from the adapter settings",
+									"de": "Widget aus den Adapter-Einstellungen",
+									"ru": "Виджет из настроек адаптера",
+									"pt": "Widget das definições do adaptador",
+									"nl": "Widget uit de adapterinstellingen",
+									"fr": "Widget selon les réglages de l'adaptateur",
+									"it": "Widget dalle impostazioni dell'adattatore",
+									"es": "Widget según los ajustes del adaptador",
+									"pl": "Widżet z ustawień adaptera",
+									"uk": "Віджет із налаштувань адаптера",
+									"zh-cn": "使用适配器设置中的小部件"
 								}
 							}
 						]
@@ -180,7 +180,7 @@
 							"uk": "Вміст і кольори беруться з вкладки «Widget» у налаштуваннях екземпляра адаптера.",
 							"zh-cn": "内容和颜色来自适配器实例设置中的“Widget”选项卡。"
 						},
-						"hidden": "data.mode === 'custom'"
+						"hidden": "data.mode !== 'adapter'"
 					}
 				}
 			},
@@ -216,7 +216,7 @@
 							"zh-cn": "带姓名和电量的标题"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showScreenTime": {
 						"type": "checkbox",
@@ -234,7 +234,7 @@
 							"zh-cn": "今日屏幕使用时间"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showDevices": {
 						"type": "checkbox",
@@ -252,7 +252,7 @@
 							"zh-cn": "设备的屏幕时间、限制和电量"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showTopApps": {
 						"type": "checkbox",
@@ -270,7 +270,7 @@
 							"zh-cn": "今日最常用的应用"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"topAppsCount": {
 						"type": "number",
@@ -290,7 +290,7 @@
 						"min": 1,
 						"max": 20,
 						"default": 5,
-						"hidden": "data.mode !== 'custom' || !data.showTopApps"
+						"hidden": "data.mode === 'adapter' || !data.showTopApps"
 					},
 					"showWeek": {
 						"type": "checkbox",
@@ -308,7 +308,7 @@
 							"zh-cn": "最近 7 天的屏幕使用时间"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showRequests": {
 						"type": "checkbox",
@@ -326,7 +326,7 @@
 							"zh-cn": "孩子的请求（铃铛，可批准或拒绝）"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showSchedule": {
 						"type": "checkbox",
@@ -344,7 +344,7 @@
 							"zh-cn": "今日就寝和上学时间"
 						},
 						"default": true,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"showMap": {
 						"type": "checkbox",
@@ -362,7 +362,7 @@
 							"zh-cn": "显示位置的地图"
 						},
 						"default": false,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"mapHeight": {
 						"type": "number",
@@ -382,7 +382,7 @@
 						"min": 80,
 						"max": 600,
 						"default": 180,
-						"hidden": "data.mode !== 'custom' || !data.showMap"
+						"hidden": "data.mode === 'adapter' || !data.showMap"
 					},
 					"mapZoom": {
 						"type": "number",
@@ -402,7 +402,7 @@
 						"min": 5,
 						"max": 19,
 						"default": 15,
-						"hidden": "data.mode !== 'custom' || !data.showMap"
+						"hidden": "data.mode === 'adapter' || !data.showMap"
 					},
 					"showControl": {
 						"type": "checkbox",
@@ -420,7 +420,7 @@
 							"zh-cn": "控制：锁定和奖励时间"
 						},
 						"default": false,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"bonusSteps": {
 						"type": "text",
@@ -451,7 +451,7 @@
 							"zh-cn": "最多 4 个值，用逗号分隔，例如 15, 30, 60"
 						},
 						"default": "15,30,60",
-						"hidden": "data.mode !== 'custom' || !data.showControl"
+						"hidden": "data.mode === 'adapter' || !data.showControl"
 					},
 					"showApps": {
 						"type": "checkbox",
@@ -469,7 +469,7 @@
 							"zh-cn": "应用管理：允许、屏蔽、限制"
 						},
 						"default": false,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"appsHeight": {
 						"type": "number",
@@ -489,7 +489,7 @@
 						"min": 120,
 						"max": 800,
 						"default": 260,
-						"hidden": "data.mode !== 'custom' || !data.showApps"
+						"hidden": "data.mode === 'adapter' || !data.showApps"
 					},
 					"compact": {
 						"type": "checkbox",
@@ -507,7 +507,7 @@
 							"zh-cn": "紧凑视图（间距更小，不显示区块标题）"
 						},
 						"default": false,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"order": {
 						"type": "text",
@@ -538,7 +538,7 @@
 							"zh-cn": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。"
 						},
 						"default": "screenTime,week,devices,topApps,schedule,map,apps",
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"hideDevices": {
 						"type": "text",
@@ -569,7 +569,7 @@
 							"zh-cn": "设备名称或对象键，用逗号分隔"
 						},
 						"default": "",
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					}
 				}
 			},
@@ -608,7 +608,7 @@
 						"max": 150,
 						"step": 5,
 						"default": 100,
-						"hidden": "data.mode !== 'custom'"
+						"hidden": "data.mode === 'adapter'"
 					},
 					"theme": {
 						"type": "select",
@@ -626,7 +626,7 @@
 							"zh-cn": "颜色"
 						},
 						"default": "dark",
-						"hidden": "data.mode !== 'custom' || data.follow",
+						"hidden": "data.mode === 'adapter' || data.follow",
 						"options": [
 							{
 								"value": "dark",
@@ -694,7 +694,7 @@
 							"zh-cn": "背景颜色"
 						},
 						"default": "#1e1e1e",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					},
 					"textColor": {
 						"type": "color",
@@ -712,7 +712,7 @@
 							"zh-cn": "文字颜色"
 						},
 						"default": "#ffffff",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					},
 					"accentColor": {
 						"type": "color",
@@ -730,7 +730,7 @@
 							"zh-cn": "强调色"
 						},
 						"default": "#4caf50",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					},
 					"barColor": {
 						"type": "color",
@@ -748,7 +748,7 @@
 							"zh-cn": "条形颜色"
 						},
 						"default": "#2196f3",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					},
 					"warnColor": {
 						"type": "color",
@@ -766,7 +766,7 @@
 							"zh-cn": "警告颜色（已达限制）"
 						},
 						"default": "#fb8c00",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					},
 					"errColor": {
 						"type": "color",
@@ -784,7 +784,7 @@
 							"zh-cn": "锁定和屏蔽的颜色"
 						},
 						"default": "#e53935",
-						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
 					}
 				}
 			}

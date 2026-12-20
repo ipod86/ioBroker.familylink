@@ -979,7 +979,8 @@ class FamilyLinkChild extends IobWebComponent {
 	/** @returns {typeof DEFAULTS & {follow: boolean}} effective settings: own ones or those of the instance */
 	get cfg() {
 		const s = this.settings || {};
-		const src = s.mode === 'custom' ? s : parse(this.val(`${this.inst}.widget.settings`), {});
+		// own settings unless the widget explicitly takes them from the instance
+		const src = s.mode !== 'adapter' ? s : parse(this.val(`${this.inst}.widget.settings`), {});
 		const out = { ...DEFAULTS };
 		for (const k of Object.keys(DEFAULTS)) {
 			const v = src[k];
