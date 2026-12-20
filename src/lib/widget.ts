@@ -5,6 +5,7 @@
 export const WIDGET_DEFAULTS = {
 	showHeader: true,
 	showRequests: true,
+	showWeek: true,
 	showScreenTime: true,
 	showDevices: true,
 	showTopApps: true,

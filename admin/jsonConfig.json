@@ -183,6 +183,19 @@
 					"lg": 8,
 					"xl": 8
 				},
+				"offlineHours": {
+					"type": "number",
+					"label": "Device offline after (hours, 0 = off)",
+					"help": "offlineHoursHelp",
+					"min": 0,
+					"max": 720,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"rawData": {
 					"type": "checkbox",
 					"label": "Store the raw API answers (debug)",
@@ -265,6 +278,16 @@
 					"lg": 2,
 					"xl": 2,
 					"hidden": "!data.widgetShowTopApps"
+				},
+				"widgetShowWeek": {
+					"type": "checkbox",
+					"label": "Screen time of the last 7 days",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
 				},
 				"widgetShowRequests": {
 					"type": "checkbox",

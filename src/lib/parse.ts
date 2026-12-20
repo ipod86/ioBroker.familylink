@@ -270,6 +270,37 @@ export function parseScreenTime(data: Json, day: Date): ScreenTime {
 	return result;
 }
 
+/** Screen time of one day, for the history. */
+export interface DayUsage {
+	/** Local date YYYY-MM-DD. */
+	date: string;
+	/** Seconds on all devices. */
+	total: number;
+	/** Seconds per device id. */
+	perDevice: Record<string, number>;
+	/** Seconds per app (package). */
+	perApp: Record<string, number>;
+}
+
+/**
+ * Screen time of the last days from the app usage sessions (Google keeps about 30 days), oldest first,
+ * today included. Days without use are in the list with 0.
+ *
+ * @param data - parsed JSON answer of `people/{id}/appsandusage`
+ * @param today - the current local day
+ * @param days - number of days, today included
+ */
+export function screenTimeHistory(data: Json, today: Date, days: number): DayUsage[] {
+	const result: DayUsage[] = [];
+	for (let back = days - 1; back >= 0; back--) {
+		const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+		const screen = parseScreenTime(data, day);
+		const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+		result.push({ date, total: screen.total, perDevice: screen.perDevice, perApp: screen.perApp });
+	}
+	return result;
+}
+
 /**
  * Applied time limits per device from `people/{id}/appliedTimeLimits`.
  *

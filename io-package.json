@@ -92,6 +92,11 @@
 			}
 		],
 		"messagebox": true,
+		"supportedMessages": {
+			"custom": true,
+			"help": true,
+			"health": true
+		},
 		"webComponents": [
 			"webcomponents/familylink-child.json"
 		]
@@ -105,6 +110,7 @@
 		"placesInstance": "",
 		"placesMapping": [],
 		"lockKeepsAllowedApps": true,
+		"offlineHours": 0,
 		"rawData": false,
 		"widgetShowHeader": true,
 		"widgetShowScreenTime": true,
@@ -112,6 +118,7 @@
 		"widgetShowTopApps": true,
 		"widgetTopAppsCount": 5,
 		"widgetShowRequests": true,
+		"widgetShowWeek": true,
 		"widgetShowSchedule": true,
 		"widgetShowMap": false,
 		"widgetMapHeight": 180,

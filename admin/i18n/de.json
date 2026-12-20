@@ -44,5 +44,8 @@
 	"placesInfo": "Eine Zeile pro Kind (und auf Wunsch pro Gerät): Der Standort geht unter dem angegebenen Namen an places. „Beliebiges Gerät“ sendet den Standort, egal welches Gerät des Kindes ihn geliefert hat; mit gewähltem Gerät werden nur Standorte dieses Geräts gesendet. Kinder und Geräte erscheinen, sobald der Adapter läuft und angemeldet ist.",
 	"rawDataHelp": "Speichert jede Antwort der Family-Link-API in Datenpunkten unter raw und schreibt sie ins Debug-Log. Nur zur Analyse, die Antworten enthalten persönliche Daten wie Standorte und Namen.",
 	"widgetInfo": "Einstellungen der Web-Komponente „Family Link Kind“ (AURA, vis-2, devices), wenn sie „Widget aus den Adapter-Einstellungen“ nutzt. Im Widget wählst du dann nur noch das Kind aus.",
-	"Requests of the child (bell with approve and deny)": "Anfragen des Kindes (Glocke mit Genehmigen und Ablehnen)"
+	"Requests of the child (bell with approve and deny)": "Anfragen des Kindes (Glocke mit Genehmigen und Ablehnen)",
+	"Device offline after (hours, 0 = off)": "Gerät offline nach (Stunden, 0 = aus)",
+	"offlineHoursHelp": "Schreibt das Ereignis events.deviceOffline, wenn ein Gerät so viele Stunden nicht benutzt wurde",
+	"Screen time of the last 7 days": "Bildschirmzeit der letzten 7 Tage"
 }

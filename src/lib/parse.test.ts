@@ -18,6 +18,7 @@ import {
 	parseWebsites,
 	parseNotifications,
 	parseRequests,
+	screenTimeHistory,
 } from './parse';
 import { WEB_FILTER_READ_NAMES } from './payloads';
 
@@ -101,6 +102,34 @@ describe('parse', () => {
 		assert.deepEqual(result.perDevice, { d1: 720, d2: 300.5 });
 		assert.deepEqual(result.perApp, { 'com.a': 900.5, 'com.b': 120 });
 		assert.deepEqual(result.perDeviceApp, { d1: { 'com.a': 600, 'com.b': 120 }, d2: { 'com.a': 300.5 } });
+	});
+
+	it('builds the screen time history of the last days, oldest first, with empty days', () => {
+		const session = (day: number, usage: string, device = 'd1', app = 'com.a'): Record<string, unknown> => ({
+			usage,
+			appId: { androidAppPackageName: app },
+			deviceMudId: device,
+			date: { year: 2026, month: 12, day },
+		});
+		const data = {
+			appUsageSessions: [
+				session(20, '600s'),
+				session(20, '60s', 'd2', 'com.b'),
+				session(18, '120s'),
+				session(10, '999s'),
+			],
+		};
+		const days = screenTimeHistory(data, new Date(2026, 11, 20, 9, 0), 3);
+		assert.deepEqual(
+			days.map(d => [d.date, d.total]),
+			[
+				['2026-12-18', 120],
+				['2026-12-19', 0],
+				['2026-12-20', 660],
+			],
+		);
+		assert.deepEqual(days[2].perDevice, { d1: 600, d2: 60 });
+		assert.deepEqual(days[2].perApp, { 'com.a': 600, 'com.b': 60 });
 	});
 
 	it('reads lock, used time, daily limit and bonus from the applied limits', () => {

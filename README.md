@@ -32,8 +32,12 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Battery, Android version, last sync, time zone and restrictions per device
 - Location of the children (coordinates, address, battery of the locating device), optionally sent to the [places](https://github.com/ioBroker/ioBroker.places) adapter, per child and device under an own name
 - Login with an invisible Chrome, including Google's confirmation on the phone (two-step verification)
+- Requests of the children (e.g. install an app): approve or deny them with states or in the widget
+- Screen time history of the last 7 and 30 days per day, device and app (JSON for own charts and statistics)
+- Events for scripts: new app on a device, daily limit reached, device offline
+- System health of admin: reports a missing account, a Google login that keeps failing and a missing places instance (`getHealth`)
 - Debug option that stores every raw answer of the API, to find more data
-- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
+- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
 ### Configuration
 
@@ -45,6 +49,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 | Read the location of the children | Reads the location shown in the Family Link app. |
 | Send the location to places | places instance that gets the location; the table decides per child and device whether it is sent and under which name (the device list shows the devices of the child chosen in the row). |
 | Lock keeps the always allowed apps | On (default, as in HAFamilyLink): a locked device still opens the always allowed apps. Off: a lock leaves only emergency calls. |
+| Device offline after | Hours without activity after which `events.deviceOffline` is written for a device (0 = off). |
 | Store the raw API answers (debug) | Stores every answer below `raw` and in the debug log. Contains personal data, only for analysis. |
 
 ### Web component "Family Link child"
@@ -97,6 +102,12 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.devices.<device>.battery` / `androidVersion` / `build` / `playServices` / `timezone` / `restrictions` | Device details |
 | `children.<child>.devices.<device>.apps` / `appCount` | Apps installed on this device with their settings and today's usage on this device (JSON) |
 | `children.<child>.location.*` | Latitude, longitude, accuracy, time, address, battery, saved place (`placeName`); `refresh` asks the device for a fresh location |
+| `children.<child>.requests.json` / `count` | Open requests of the child (e.g. an app to install), JSON and number |
+| `children.<child>.requests.approve` / `deny` | Write the id of a request to approve or deny it |
+| `children.<child>.requests.<n>.*` | One channel per open request, 1 = oldest: `name`, `detail`, `title`, `icon`, `time`, `expires`, `canAnswer` and the buttons `approve` / `deny`. Answered requests disappear and the following ones move up, so scripts should use the `id` |
+| `children.<child>.history.week` / `month` | Screen time of the last 7 / 30 days, today included, oldest first (JSON: `date`, `weekday`, `minutes`, `devices`, in `week` also `apps`); Google keeps about 30 days |
+| `children.<child>.history.yesterday` / `average7` | Screen time yesterday, average of the 7 days before today (min) |
+| `children.<child>.events.newApp` / `limitReached` / `deviceOffline` | Written once per event (JSON with `time`, `device`, `deviceName` and `app`/`name`, `limit` or `lastActivity`), for scripts. Apps show up when the device reports them to Google, which can take a while |
 | `notifications.json` / `latest` / `latestTime` / `latestId` / `latestType` | Notifications of the parent account (new apps, places reached or left), newest first |
 | `notifications.newNotification` | Written once per new notification (JSON), for scripts |
 
@@ -118,6 +129,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) Screen time history: history.week and history.month (JSON per day, device and app), history.yesterday and history.average7; the widget shows the last 7 days
+- (ipod86) Events for scripts: events.newApp, events.limitReached and events.deviceOffline (setting "Device offline after")
+- (ipod86) Widget: daily limit of today per device in the control block; the app list is sorted by name
+- (ipod86) Answers the messages getHealth (system health of admin) and help (common.supportedMessages)
 - (ipod86) Requests of the children (e.g. approve an app): requests.json, requests.count, requests.approve and requests.deny, and one channel requests.<n> per open request (1 = oldest) with approve and deny buttons; the widget shows them behind a bell
 - (ipod86) A granted or cancelled time bonus shows up right away, without waiting for the next poll
 - (ipod86) Widget: the bonus buttons turn green for a moment when the command was sent

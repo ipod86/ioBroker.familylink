@@ -44,5 +44,8 @@
 	"placesInfo": "Una fila por niño (y dispositivo si se desea): la ubicación se envía a los lugares con el nombre de pila. \"Cualquier dispositivo\" envía la ubicación cualquiera que sea el dispositivo del niño que la haya proporcionado; con un dispositivo seleccionado, solo se envían las ubicaciones de ese dispositivo. Los niños y los dispositivos aparecen en la lista una vez que el adaptador se está ejecutando y se ha iniciado sesión.",
 	"rawDataHelp": "Almacena todas las respuestas de la API de Family Link en los estados siguientes sin formato y las escribe en el registro de depuración. Sólo para análisis, las respuestas contienen datos personales como ubicaciones y nombres.",
 	"widgetInfo": "Configuración del componente web \"Family Link hijo\" (AURA, vis-2, dispositivos) cuando utiliza \"Widget de la configuración del adaptador\". En el widget solo eliges al niño.",
-	"Requests of the child (bell with approve and deny)": "Solicitudes del niño (campana con aprobar y rechazar)"
+	"Requests of the child (bell with approve and deny)": "Solicitudes del niño (campana con aprobar y rechazar)",
+	"Device offline after (hours, 0 = off)": "Dispositivo sin conexión después de (horas, 0 = desactivado)",
+	"offlineHoursHelp": "Escribe el evento events.deviceOffline cuando un dispositivo no se ha usado durante tantas horas",
+	"Screen time of the last 7 days": "Tiempo de pantalla de los últimos 7 días"
 }
