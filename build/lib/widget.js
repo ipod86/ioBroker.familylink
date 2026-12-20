@@ -25,6 +25,7 @@ __export(widget_exports, {
 module.exports = __toCommonJS(widget_exports);
 const WIDGET_DEFAULTS = {
   showHeader: true,
+  showRequests: true,
   showScreenTime: true,
   showDevices: true,
   showTopApps: true,

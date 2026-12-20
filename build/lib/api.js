@@ -264,6 +264,19 @@ class FamilyLinkApi {
     return this.request(method, path, { body, params, raw: { endpoint: "debug", childId: "" } });
   }
   /**
+   * Approve or deny a request of a child (e.g. an app it wants to install).
+   *
+   * @param elementId - id of the notification element of the request
+   * @param approvalId - id of the Play approval
+   * @param childId - child that asked
+   * @param approve - true to approve, false to deny
+   */
+  answerRequest(elementId, approvalId, childId, approve) {
+    return this.request("PUT", `people/me/notificationElements/${encodeURIComponent(elementId)}`, {
+      body: payloads.answerRequest(elementId, approvalId, childId, approve)
+    });
+  }
+  /**
    * Notifications of the parent account (e.g. new app installed).
    *
    * @param timeZone - IANA time zone for the timestamps

@@ -36,6 +36,7 @@ __export(parse_exports, {
   parseNotifications: () => parseNotifications,
   parsePlayCategories: () => parsePlayCategories,
   parsePlayCategory: () => parsePlayCategory,
+  parseRequests: () => parseRequests,
   parseScreenTime: () => parseScreenTime,
   parseSettingChoice: () => parseSettingChoice,
   parseWebsites: () => parseWebsites,
@@ -454,6 +455,51 @@ function parseNotifications(data) {
   }
   return result.sort((a, b) => b.time - a.time);
 }
+function plainText(html) {
+  const label = /aria-label="([^"]*)"/.exec(html)?.[1] ?? "";
+  const decode = (t) => t.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return { label: decode(label).trim(), text: decode(html.replace(/<[^>]*>/g, "")).trim() };
+}
+function parseRequests(data) {
+  const list = at(data, 0);
+  const result = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    const elementId = str(at(item, 0));
+    const seconds = numberFrom(at(item, 1, 0));
+    if (!elementId || seconds === void 0) {
+      continue;
+    }
+    let approvalId = "";
+    const actions = at(item, 8);
+    for (const action of Array.isArray(actions) ? actions : []) {
+      const id = str(at(action, 2, 1, 0, 0));
+      if (id) {
+        approvalId = id;
+        break;
+      }
+    }
+    const link = str(at(item, 7, 1, 0, 0));
+    if (!approvalId) {
+      approvalId = /\/approval\/([^/?#]+)/.exec(link)?.[1] ?? "";
+    }
+    const title = plainText(str(at(item, 2, 0)));
+    const detail = plainText(str(at(item, 3, 0)));
+    const expires = numberFrom(at(item, 10, 0));
+    result.push({
+      elementId,
+      approvalId: approvalId ? decodeURIComponent(approvalId) : "",
+      childId: str(at(item, 4)),
+      time: seconds * 1e3 + Math.floor((numberFrom(at(item, 1, 1)) ?? 0) / 1e6),
+      expires: expires === void 0 ? void 0 : expires * 1e3,
+      name: title.text,
+      detail: detail.text,
+      title: title.label || title.text,
+      icon: str(at(item, 9, 0, 0)),
+      link
+    });
+  }
+  return result.sort((a, b) => b.time - a.time);
+}
 const CAP = {
   onDemandLock: "capabilityOnDemandLockDevice",
   ring: "capabilityRing",
@@ -493,6 +539,7 @@ function deviceSupports(capabilities, ...needed) {
   parseNotifications,
   parsePlayCategories,
   parsePlayCategory,
+  parseRequests,
   parseScreenTime,
   parseSettingChoice,
   parseWebsites,

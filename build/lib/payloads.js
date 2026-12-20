@@ -19,8 +19,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var payloads_exports = {};
 __export(payloads_exports, {
   CHROMEOS_DEVICE_ID_MIN_LEN: () => CHROMEOS_DEVICE_ID_MIN_LEN,
+  REQUEST_STATE: () => REQUEST_STATE,
   WEB_FILTER_READ_NAMES: () => WEB_FILTER_READ_NAMES,
   WEB_FILTER_VALUES: () => WEB_FILTER_VALUES,
+  answerRequest: () => answerRequest,
   appBlockUpdate: () => appBlockUpdate,
   appLimitUpdate: () => appLimitUpdate,
   batchCreate: () => batchCreate,
@@ -143,11 +145,17 @@ function websiteUpdate(insert, remove) {
     removedWebsiteExceptions: remove.map(([pattern, exceptionType]) => ({ pattern, exceptionType }))
   };
 }
+const REQUEST_STATE = { approve: 3, deny: 4 };
+function answerRequest(elementId, approvalId, childId, approve) {
+  return ["me", elementId, [null, [[approvalId, childId], approve ? REQUEST_STATE.approve : REQUEST_STATE.deny]]];
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CHROMEOS_DEVICE_ID_MIN_LEN,
+  REQUEST_STATE,
   WEB_FILTER_READ_NAMES,
   WEB_FILTER_VALUES,
+  answerRequest,
   appBlockUpdate,
   appLimitUpdate,
   batchCreate,
