@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Couleur pour verrouillage et bloqué",
 	"orderHelp": "Séparés par des virgules : screenTime, week, devices, topApps, schedule, map, apps. Les blocs non cités suivent dans cet ordre.",
 	"hideDevicesHelp": "Noms ou clés d'objet des appareils, séparés par des virgules",
-	"bonusStepsHelp": "Jusqu'à 4 valeurs, séparées par des virgules, p. ex. 15, 30, 60"
+	"bonusStepsHelp": "Jusqu'à 4 valeurs, séparées par des virgules, p. ex. 15, 30, 60",
+	"App icons (loaded from Google)": "Icônes des applis (chargées depuis Google)"
 }

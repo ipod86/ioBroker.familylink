@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Цвет блокировки",
 	"orderHelp": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps. Неуказанные блоки следуют в этом порядке.",
 	"hideDevicesHelp": "Имена или ключи объектов устройств через запятую",
-	"bonusStepsHelp": "До 4 значений через запятую, напр. 15, 30, 60"
+	"bonusStepsHelp": "До 4 значений через запятую, напр. 15, 30, 60",
+	"App icons (loaded from Google)": "Значки приложений (загружаются с Google)"
 }

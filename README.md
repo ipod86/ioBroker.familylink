@@ -39,7 +39,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Events for scripts: new app on a device, daily limit reached, device offline
 - System health of admin: reports a missing account, missing Chrome for the login, a Google login that keeps failing and a missing places instance (`getHealth`)
 - Debug option that stores every raw answer of the API, to find more data
-- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). Order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
+- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). App icons in the app lists (optional), order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
 ### Requirements
 
@@ -64,7 +64,7 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 
 ### Web component "Family Link child"
 
-In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
+In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org, the app icons come from Google's servers (both can be switched off). In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
 The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
@@ -137,36 +137,15 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
-### 0.9.6 (2026-12-20)
-- (ipod86) Widget: a new widget is set up in the widget itself; taking the settings from the instance stays possible
+### 1.0.1 (2026-12-20)
+- (ipod86) Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md
 
-### 0.9.5 (2026-12-20)
-- (ipod86) Widget: app names and the name of the child are no longer squeezed in narrow tiles
-
-### 0.9.4 (2026-12-20)
-- (ipod86) Widget: names are no longer cut off, the bonus buttons sit in one row, shorter lines
-- (ipod86) Widget: compact view, order of the blocks, own bonus buttons, hidden devices, own colors for warnings and locks
-
-### 0.9.3 (2026-12-20)
-- (ipod86) Widget: the time of every day stands above its bar in the last 7 days
-- (ipod86) Own icon and German README
-
-### 0.9.2 (2026-12-20)
-- (ipod86) States with history or other custom settings are kept when Google no longer sends them; a warning says so
-- (ipod86) Names given in admin stay; roles and types of older installations are updated
-- (ipod86) Every command is confirmed, also failed ones and the login button
-- (ipod86) Widget, its settings and the system health messages in all 11 languages
-- (ipod86) Chrome is no longer downloaded while the adapter runs; README lists the requirements
-
-### 0.9.1 (2026-12-20)
-- (ipod86) Writable states show what applies now (bedtime and school time of today, daily limit of today, synced site list) or offer a choice (open requests, listed sites, paused apps) instead of staying empty
-- (ipod86) Widget: bigger bell; average and yesterday of the 7-day block are the same as in history.average7 and history.yesterday
-
-### 0.9.0 (2026-12-20)
-- (ipod86) First test version: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events
-- (ipod86) Web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
-- (ipod86) Login with Google's confirmation on the phone, system health and help messages
+### 1.0.0 (2026-12-20)
+- (ipod86) initial release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events
+- (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
 
 ## License
 MIT License

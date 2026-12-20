@@ -289,6 +289,7 @@ describe('parse', () => {
 			dailyLimit: null,
 			minutesToday: 2,
 			installed: 1797450282600,
+			icon: '',
 		});
 		assert.deepEqual(
 			grouped.get('phone')?.map(a => [a.app, a.minutesToday, a.dailyLimit]),

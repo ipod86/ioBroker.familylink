@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Колір блокування",
 	"orderHelp": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
 	"hideDevicesHelp": "Імена або ключі об'єктів пристроїв через кому",
-	"bonusStepsHelp": "До 4 значень через кому, напр. 15, 30, 60"
+	"bonusStepsHelp": "До 4 значень через кому, напр. 15, 30, 60",
+	"App icons (loaded from Google)": "Значки застосунків (завантажуються з Google)"
 }

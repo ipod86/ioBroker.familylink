@@ -719,6 +719,8 @@ export interface DeviceAppEntry {
 	minutesToday: number;
 	/** Install time (ms), null if unknown. */
 	installed: number | null;
+	/** Icon URL from Google, empty if none. */
+	icon: string;
 }
 
 /**
@@ -743,6 +745,7 @@ export function appsPerDevice(
 				dailyLimit: app.limitMinutes ?? null,
 				minutesToday: Math.round((perDeviceApp[deviceId]?.[app.packageName] ?? 0) / 60),
 				installed: app.installTime || null,
+				icon: app.iconUrl,
 			});
 			result.set(deviceId, list);
 		}

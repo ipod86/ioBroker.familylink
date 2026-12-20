@@ -30,6 +30,7 @@ const WIDGET_DEFAULTS = {
   showScreenTime: true,
   showDevices: true,
   showTopApps: true,
+  appIcons: true,
   topAppsCount: 5,
   showSchedule: true,
   showMap: false,

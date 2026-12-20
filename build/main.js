@@ -510,6 +510,7 @@ class Familylink extends utils.Adapter {
     const apps = (0, import_parse.parseApps)(usage);
     const screen = (0, import_parse.parseScreenTime)(usage, now);
     const appNames = Object.fromEntries(apps.map((a) => [a.packageName, a.title]));
+    const appIcons = Object.fromEntries(apps.map((a) => [a.packageName, a.iconUrl]));
     const limitsRaw = await this.api.getAppliedTimeLimits(child.id);
     const applied = (0, import_parse.parseAppliedLimits)(limitsRaw, now);
     const timeLimitRaw = await this.optional("timeLimit", () => this.api.getTimeLimit(child.id));
@@ -531,7 +532,12 @@ class Familylink extends utils.Adapter {
       { name: "Screen time today (h:mm)", type: "string", role: "text", ...RO },
       (0, import_parse.formatDuration)(total)
     );
-    const appsToday = Object.entries(screen.perApp).sort((a, b) => b[1] - a[1]).map(([pkg, seconds]) => ({ app: pkg, name: appNames[pkg] ?? pkg, minutes: Math.round(seconds / 60) }));
+    const appsToday = Object.entries(screen.perApp).sort((a, b) => b[1] - a[1]).map(([pkg, seconds]) => ({
+      app: pkg,
+      name: appNames[pkg] ?? pkg,
+      minutes: Math.round(seconds / 60),
+      icon: appIcons[pkg] ?? ""
+    }));
     await this.writeState(
       `${base}.appsToday`,
       { name: "Screen time per app today", type: "string", role: "json", ...RO },

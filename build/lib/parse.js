@@ -435,7 +435,8 @@ function appsPerDevice(apps, perDeviceApp) {
         alwaysAllowed: app.alwaysAllowed,
         dailyLimit: app.limitMinutes ?? null,
         minutesToday: Math.round((perDeviceApp[deviceId]?.[app.packageName] ?? 0) / 60),
-        installed: app.installTime || null
+        installed: app.installTime || null,
+        icon: app.iconUrl
       });
       result.set(deviceId, list);
     }

@@ -56,5 +56,6 @@
 	"Color for lock and blocked": "Color for lock and blocked",
 	"orderHelp": "Comma separated: screenTime, week, devices, topApps, schedule, map, apps. Blocks not named follow in this order.",
 	"hideDevicesHelp": "Names or object keys of the devices, comma separated",
-	"bonusStepsHelp": "Up to 4 values, comma separated, e.g. 15, 30, 60"
+	"bonusStepsHelp": "Up to 4 values, comma separated, e.g. 15, 30, 60",
+	"App icons (loaded from Google)": "App icons (loaded from Google)"
 }
