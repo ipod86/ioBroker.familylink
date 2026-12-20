@@ -62,7 +62,7 @@
 	"chromePathHelp": "Empty: the Chrome that comes with the adapter. Only needed on 32-bit ARM or special setups, e.g. /usr/bin/chromium.",
 	"Protection": "Protection",
 	"Display only (no controls)": "Display only (no controls)",
-	"widgetReadOnlyHelp": "Hides every button and selection, e.g. for a tablet on the wall. Can also be set in each widget.",
+	"widgetReadOnlyHelp": "Hides every button and selection in all widgets of this instance, e.g. for a tablet on the wall. A single widget can also be set to display only in its own settings.",
 	"PIN for changes in the widget": "PIN for changes in the widget",
 	"widgetPinHelp": "Empty: no PIN. Otherwise every widget asks for it before it locks, gives bonus time, changes limits or apps or answers requests. The adapter checks it; it is not stored in the visualization.",
 	"Stay unlocked for": "Stay unlocked for"

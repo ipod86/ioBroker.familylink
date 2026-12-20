@@ -62,7 +62,7 @@
 	"chromePathHelp": "留空：使用随适配器提供的 Chrome。仅在 32 位 ARM 或特殊安装中需要，例如 /usr/bin/chromium。",
 	"Protection": "保护",
 	"Display only (no controls)": "仅显示（无操作）",
-	"widgetReadOnlyHelp": "隐藏所有按钮和选择项，例如用于墙上的平板。也可以在每个小部件中单独设置。",
+	"widgetReadOnlyHelp": "在此实例的所有小部件中隐藏所有按钮和选择项，例如用于墙上的平板。单个小部件也可以在其自身设置中设为仅显示。",
 	"PIN for changes in the widget": "小部件中更改所需的 PIN",
 	"widgetPinHelp": "留空：不使用 PIN。否则每个小部件在锁定、给予奖励时间、更改限制或应用、回复请求之前都会询问。由适配器校验，不会保存在可视化中。",
 	"Stay unlocked for": "保持解锁时长"

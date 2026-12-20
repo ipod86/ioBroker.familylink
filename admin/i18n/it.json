@@ -62,7 +62,7 @@
 	"chromePathHelp": "Vuoto: il Chrome fornito con l'adattatore. Serve solo su ARM a 32 bit o installazioni particolari, ad es. /usr/bin/chromium.",
 	"Protection": "Protezione",
 	"Display only (no controls)": "Solo visualizzazione (nessun comando)",
-	"widgetReadOnlyHelp": "Nasconde tutti i pulsanti e le selezioni, ad es. per un tablet a parete. Impostabile anche in ogni widget.",
+	"widgetReadOnlyHelp": "Nasconde tutti i pulsanti e le selezioni in tutti i widget di questa istanza, ad es. per un tablet a parete. Un singolo widget può essere impostato su solo visualizzazione anche nelle sue impostazioni.",
 	"PIN for changes in the widget": "PIN per le modifiche nel widget",
 	"widgetPinHelp": "Vuoto: nessun PIN. Altrimenti ogni widget lo chiede prima di bloccare, dare tempo bonus, cambiare limiti o app o rispondere alle richieste. Lo controlla l'adattatore; non è salvato nella visualizzazione.",
 	"Stay unlocked for": "Resta sbloccato per"

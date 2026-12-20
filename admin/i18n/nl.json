@@ -62,7 +62,7 @@
 	"chromePathHelp": "Leeg: de Chrome die met de adapter meekomt. Alleen nodig op 32-bit ARM of speciale installaties, bijv. /usr/bin/chromium.",
 	"Protection": "Beveiliging",
 	"Display only (no controls)": "Alleen weergeven (geen bediening)",
-	"widgetReadOnlyHelp": "Verbergt alle knoppen en keuzelijsten, bijv. voor een tablet aan de muur. Kan ook per widget worden ingesteld.",
+	"widgetReadOnlyHelp": "Verbergt alle knoppen en keuzelijsten in alle widgets van deze instantie, bijv. voor een tablet aan de muur. Een afzonderlijke widget kan ook in zijn eigen instellingen op alleen weergeven worden gezet.",
 	"PIN for changes in the widget": "Pincode voor wijzigingen in de widget",
 	"widgetPinHelp": "Leeg: geen pincode. Anders vraagt elke widget erom voordat hij vergrendelt, bonustijd geeft, limieten of apps wijzigt of verzoeken beantwoordt. De adapter controleert hem; hij staat niet in de visualisatie.",
 	"Stay unlocked for": "Ontgrendeld blijven gedurende"

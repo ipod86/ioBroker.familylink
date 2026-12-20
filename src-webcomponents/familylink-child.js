@@ -1122,6 +1122,11 @@ class FamilyLinkChild extends IobWebComponent {
 			}
 		}
 		out.follow = s.follow !== false;
+		// "display only" of the instance applies to every widget, also to those with own settings
+		const inst = parse(this.val(`${this.inst}.widget.settings`), {});
+		if (inst && inst.readOnly === true) {
+			out.readOnly = true;
+		}
 		return out;
 	}
 

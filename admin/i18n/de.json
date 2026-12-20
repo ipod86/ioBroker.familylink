@@ -62,7 +62,7 @@
 	"chromePathHelp": "Leer: das Chrome, das mit dem Adapter kommt. Nur nötig auf 32-Bit-ARM oder bei besonderen Installationen, z. B. /usr/bin/chromium.",
 	"Protection": "Schutz",
 	"Display only (no controls)": "Nur anzeigen (keine Bedienung)",
-	"widgetReadOnlyHelp": "Blendet alle Knöpfe und Auswahlen aus, z. B. für ein Tablet an der Wand. Lässt sich auch in jedem Widget einzeln einstellen.",
+	"widgetReadOnlyHelp": "Blendet in allen Widgets dieser Instanz alle Knöpfe und Auswahlen aus, z. B. für ein Tablet an der Wand. Ein einzelnes Widget lässt sich auch in seinen eigenen Einstellungen auf „Nur anzeigen“ stellen.",
 	"PIN for changes in the widget": "PIN für Änderungen im Widget",
 	"widgetPinHelp": "Leer: keine PIN. Sonst fragt jedes Widget danach, bevor es sperrt, Bonuszeit gibt, Limits oder Apps ändert oder Anfragen beantwortet. Der Adapter prüft sie; sie steht nicht in der Visualisierung.",
 	"Stay unlocked for": "Entsperrt bleiben für"

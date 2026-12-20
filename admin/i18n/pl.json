@@ -62,7 +62,7 @@
 	"chromePathHelp": "Puste: Chrome dostarczany z adapterem. Potrzebne tylko na 32-bitowym ARM lub w nietypowych instalacjach, np. /usr/bin/chromium.",
 	"Protection": "Ochrona",
 	"Display only (no controls)": "Tylko podgląd (bez sterowania)",
-	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru, np. dla tabletu na ścianie. Można to też ustawić w każdym widżecie.",
+	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru we wszystkich widżetach tej instancji, np. dla tabletu na ścianie. Pojedynczy widżet można też ustawić na tylko podgląd w jego własnych ustawieniach.",
 	"PIN for changes in the widget": "PIN do zmian w widżecie",
 	"widgetPinHelp": "Puste: bez PIN-u. W przeciwnym razie każdy widżet pyta o niego przed blokadą, dodaniem czasu, zmianą limitów lub aplikacji albo odpowiedzią na prośby. Sprawdza go adapter; nie jest zapisany w wizualizacji.",
 	"Stay unlocked for": "Pozostaje odblokowany przez"
