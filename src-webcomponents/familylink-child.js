@@ -819,12 +819,17 @@ const STYLE = `
 .msg { padding: 1em; opacity: .7; text-align: center; }
 .sec { display: flex; flex-direction: column; gap: .45em; }
 .sec > .ttl { font-size: .78em; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
-.head { display: flex; align-items: center; gap: .75em; }
+.head { display: flex; align-items: center; gap: .75em; min-width: 0; }
 .avatar { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--fl-accent); color: var(--fl-on-accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1em; }
-.head .n { flex: 1; min-width: 0; }
+.head .n { flex: 0 1 auto; min-width: 4.5em; }
+.head .bell { margin-left: auto; }
 .head .name { font-size: 1.2em; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .sub { opacity: .7; font-size: .85em; }
-.bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+/* the device name in the battery gives way first, the percentage never */
+.head .bat { flex: 1 1 0; min-width: auto; justify-content: flex-end; }
+.bat .pct { flex: none; }
+.bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
+.bsrc { flex: 1 1 0; width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 /* only the own icons: Leaflet draws the marker into an svg of its own size */
 .ic { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; }
 .big { font-size: 2em; font-weight: 700; line-height: 1.1; }
@@ -903,13 +908,25 @@ button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color
 .compact .big { font-size: 1.6em; }
 .compact .dev { padding: .35em .5em; gap: .25em; }
 .compact .wb { height: 2.4em; }
+/* app management: the name gets its own line when the tile is too narrow for name and controls side by side */
+@container (max-width: 26em) {
+	.ai { grid-template-columns: minmax(0, 1fr); }
+	.ai .nm { white-space: normal; overflow-wrap: anywhere; }
+	.ai .ctl { justify-content: flex-end; }
+	.ai .ctl select { flex: 1; max-width: none; }
+	.ai .sub { grid-column: 1; }
+}
 /* narrow tiles */
 @container (max-width: 16em) {
 	.avatar { width: 2.1em; height: 2.1em; font-size: 1em; }
 	.head { gap: .5em; }
 	.bell { font-size: 1.35em; }
 	.bon .lbl { display: none; }
+	.bsrc { display: none; }
 	.wv { font-size: .8em; }
+}
+@container (max-width: 13.5em) {
+	.head .bat { display: none; }
 }
 .leaflet-container { font: inherit; }
 `;
@@ -1304,10 +1321,10 @@ class FamilyLinkChild extends IobWebComponent {
 		const bat = this.cfg.showDevices ? null : this.cv('location.battery');
 		const src = String(this.cv('location.sourceDevice') || '');
 		const batTitle = src ? ` title="${esc(src)}"` : '';
-		const batLabel = src ? `${esc(src)} · ` : '';
+		const batLabel = src ? `<span class="bsrc">${esc(src)} · </span>` : '';
 		return `<div class="head"><div class="avatar">${esc(initials)}</div><div class="n"><div class="name">${esc(name)}</div>${
 			subs.length ? `<div class="sub">${esc(subs.join(' · '))}</div>` : ''
-		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}${bat} %</span>` : ''}${bell}</div>`;
+		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}<span class="pct">${bat} %</span></span>` : ''}${bell}</div>`;
 	}
 
 	/** @returns {FlRequest[]} open requests of the child, without those just answered */
