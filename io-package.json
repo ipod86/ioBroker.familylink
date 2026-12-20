@@ -1,271 +1,263 @@
 {
-    "common": {
-        "name": "familylink",
-        "version": "0.9.2",
-        "news": {
-            "0.9.2": {
-                "en": "States with custom settings are kept, names given in admin stay, every command is confirmed, widget and health messages in all languages",
-                "de": "Datenpunkte mit eigenen Einstellungen bleiben erhalten, in Admin vergebene Namen bleiben, jeder Befehl wird bestätigt, Widget und Systemzustand in allen Sprachen",
-                "ru": "Состояния с пользовательскими настройками сохраняются, имена из admin остаются, каждая команда подтверждается, виджет и сообщения о состоянии на всех языках",
-                "pt": "Estados com definições próprias são mantidos, nomes dados no admin ficam, cada comando é confirmado, widget e mensagens de estado em todas as línguas",
-                "nl": "States met eigen instellingen blijven bewaard, namen uit admin blijven, elk commando wordt bevestigd, widget en systeemmeldingen in alle talen",
-                "fr": "Les états avec réglages personnalisés sont conservés, les noms donnés dans admin restent, chaque commande est confirmée, widget et messages d'état dans toutes les langues",
-                "it": "Gli stati con impostazioni personalizzate vengono mantenuti, i nomi dati in admin restano, ogni comando viene confermato, widget e messaggi di stato in tutte le lingue",
-                "es": "Los estados con ajustes propios se conservan, los nombres dados en admin se mantienen, cada comando se confirma, widget y mensajes de estado en todos los idiomas",
-                "pl": "Stany z własnymi ustawieniami są zachowywane, nazwy nadane w admin pozostają, każde polecenie jest potwierdzane, widżet i komunikaty stanu we wszystkich językach",
-                "uk": "Стани з власними налаштуваннями зберігаються, імена з admin залишаються, кожна команда підтверджується, віджет і повідомлення про стан усіма мовами",
-                "zh-cn": "保留带有自定义设置的状态，保留在 admin 中设置的名称，每条命令都会确认，小部件和健康消息支持所有语言"
-            },
-            "0.9.1": {
-                "en": "Writable states show what applies now or offer a choice instead of staying empty; bigger bell in the widget",
-                "de": "Schreibbare Datenpunkte zeigen, was gerade gilt, oder bieten eine Auswahl, statt leer zu bleiben; größere Glocke im Widget",
-                "ru": "Записываемые состояния показывают текущее значение или предлагают выбор вместо пустого значения; колокольчик в виджете крупнее",
-                "pt": "Os estados graváveis mostram o que se aplica agora ou oferecem uma escolha em vez de ficarem vazios; sino maior no widget",
-                "nl": "Schrijfbare states tonen wat nu geldt of bieden een keuze in plaats van leeg te blijven; grotere bel in de widget",
-                "fr": "Les états modifiables affichent ce qui s'applique ou proposent un choix au lieu de rester vides ; cloche plus grande dans le widget",
-                "it": "Gli stati scrivibili mostrano ciò che vale ora o offrono una scelta invece di restare vuoti; campanella più grande nel widget",
-                "es": "Los estados escribibles muestran lo que se aplica ahora u ofrecen una opción en lugar de quedar vacíos; campana más grande en el widget",
-                "pl": "Zapisywalne stany pokazują, co obowiązuje, lub oferują wybór zamiast pozostawać puste; większy dzwonek w widżecie",
-                "uk": "Записувані стани показують чинне значення або пропонують вибір замість порожнього; більший дзвіночок у віджеті",
-                "zh-cn": "可写状态显示当前生效的值或提供选项，而不再为空；小部件中的铃铛更大"
-            },
-            "0.9.0": {
-                "en": "First test version: screen time, limits, bonus and lock per device, apps, schedule, location, requests, history and the web component \"Family Link child\"",
-                "de": "Erste Testversion: Bildschirmzeit, Limits, Bonus und Sperre pro Gerät, Apps, Zeitplan, Standort, Anfragen, Verlauf und die Web-Komponente „Family Link child“",
-                "ru": "Первая тестовая версия: экранное время, лимиты, бонус и блокировка устройства, приложения, расписание, местоположение, запросы, история и веб-компонент «Family Link child»",
-                "pt": "Primeira versão de teste: tempo de tela, limites, bónus e bloqueio por dispositivo, apps, horário, localização, pedidos, histórico e o componente web \"Family Link child\"",
-                "nl": "Eerste testversie: schermtijd, limieten, bonus en vergrendeling per apparaat, apps, schema, locatie, verzoeken, geschiedenis en de webcomponent \"Family Link child\"",
-                "fr": "Première version de test : temps d'écran, limites, bonus et verrouillage par appareil, applications, planning, position, demandes, historique et le composant web « Family Link child »",
-                "it": "Prima versione di prova: tempo di utilizzo, limiti, bonus e blocco per dispositivo, app, programma, posizione, richieste, cronologia e il componente web \"Family Link child\"",
-                "es": "Primera versión de prueba: tiempo de pantalla, límites, bonificación y bloqueo por dispositivo, apps, horario, ubicación, solicitudes, historial y el componente web \"Family Link child\"",
-                "pl": "Pierwsza wersja testowa: czas ekranowy, limity, bonus i blokada urządzenia, aplikacje, harmonogram, lokalizacja, prośby, historia i komponent webowy „Family Link child”",
-                "uk": "Перша тестова версія: екранний час, ліміти, бонус і блокування пристрою, застосунки, розклад, місцезнаходження, запити, історія та вебкомпонент «Family Link child»",
-                "zh-cn": "首个测试版本：屏幕时间、每台设备的限制、奖励时间和锁定、应用、日程、位置、请求、历史记录以及 Web 组件“Family Link child”"
-            }
-        },
-        "titleLang": {
-            "en": "Google Family Link",
-            "de": "Google Family Link",
-            "ru": "Google Family Link",
-            "pt": "Google Family Link",
-            "nl": "Google Family Link",
-            "fr": "Google Family Link",
-            "it": "Google Family Link",
-            "es": "Google Family Link",
-            "pl": "Google Family Link",
-            "uk": "Google Family Link",
-            "zh-cn": "Google Family Link"
-        },
-        "desc": {
-            "en": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
-            "de": "Bildschirmzeit, Tageslimits, Gerätesperre, Zeitbonus und Standort der mit Google Family Link betreuten Kinder.",
-            "ru": "Время использования экрана, дневные ограничения, блокировка устройства, бонусное время и местоположение детей, контролируемых с помощью Google Family Link.",
-            "pt": "Tempo de uso, limites diários, bloqueio de aparelho, bônus de tempo e localização das crianças supervisionadas com Google Family Link.",
-            "nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
-            "fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
-            "it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
-            "es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados con Google Family Link.",
-            "pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
-            "uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
-            "zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
-        },
-        "authors": [
-            "ipod86 <david@graef.email>"
-        ],
-        "keywords": [
-            "family link",
-            "google",
-            "parental control",
-            "Kindersicherung",
-            "screen time",
-            "Bildschirmzeit",
-            "children",
-            "location",
-            "vis-2",
-            "aura",
-            "web component",
-            "dashboard",
-            "widget"
-        ],
-        "licenseInformation": {
-            "type": "free",
-            "license": "MIT"
-        },
-        "platform": "Javascript/Node.js",
-        "icon": "familylink.png",
-        "enabled": true,
-        "extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
-        "readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
-        "loglevel": "info",
-        "tier": 3,
-        "nogit": true,
-        "mode": "daemon",
-        "type": "misc-data",
-        "compact": true,
-        "connectionType": "cloud",
-        "dataSource": "poll",
-        "adminUI": {
-            "config": "json"
-        },
-        "dependencies": [
-            {
-                "js-controller": ">=6.0.11"
-            }
-        ],
-        "globalDependencies": [
-            {
-                "admin": ">=7.8.23"
-            }
-        ],
-        "messagebox": true,
-        "supportedMessages": {
-            "custom": true,
-            "help": true,
-            "health": true
-        },
-        "webComponents": [
-            "webcomponents/familylink-child.json"
-        ]
-    },
-    "native": {
-        "googleUsername": "",
-        "googlePassword": "",
-        "challengeTimeout": 120,
-        "pollInterval": 5,
-        "location": true,
-        "placesInstance": "",
-        "placesMapping": [],
-        "lockKeepsAllowedApps": true,
-        "offlineHours": 0,
-        "rawData": false,
-        "widgetShowHeader": true,
-        "widgetShowScreenTime": true,
-        "widgetShowDevices": true,
-        "widgetShowTopApps": true,
-        "widgetTopAppsCount": 5,
-        "widgetShowRequests": true,
-        "widgetShowWeek": true,
-        "widgetShowSchedule": true,
-        "widgetShowMap": false,
-        "widgetMapHeight": 180,
-        "widgetMapZoom": 15,
-        "widgetShowControl": false,
-        "widgetShowApps": false,
-        "widgetAppsHeight": 260,
-        "widgetFontScale": 100,
-        "widgetTheme": "dark",
-        "widgetBgColor": "#1e1e1e",
-        "widgetTextColor": "#ffffff",
-        "widgetAccentColor": "#4caf50",
-        "widgetBarColor": "#2196f3"
-    },
-    "objects": [],
-    "instanceObjects": [
-        {
-            "_id": "info",
-            "type": "channel",
-            "common": {
-                "name": "Information"
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.connection",
-            "type": "state",
-            "common": {
-                "role": "indicator.connected",
-                "name": "Logged in to Family Link",
-                "type": "boolean",
-                "read": true,
-                "write": false,
-                "def": false
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.lastUpdate",
-            "type": "state",
-            "common": {
-                "name": "Last successful update",
-                "type": "number",
-                "role": "value.time",
-                "read": true,
-                "write": false
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.login",
-            "type": "state",
-            "common": {
-                "name": "Log in to Google again",
-                "type": "boolean",
-                "role": "button",
-                "read": false,
-                "write": true
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.loginPageText",
-            "type": "state",
-            "common": {
-                "name": "Google login page (shows the number to confirm on the phone)",
-                "type": "string",
-                "role": "text",
-                "read": true,
-                "write": false,
-                "def": ""
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.loginScreenshot",
-            "type": "state",
-            "common": {
-                "name": "Screenshot of the Google login page",
-                "type": "string",
-                "role": "url",
-                "read": true,
-                "write": false,
-                "def": ""
-            },
-            "native": {}
-        },
-        {
-            "_id": "children",
-            "type": "folder",
-            "common": {
-                "name": "Supervised children"
-            },
-            "native": {}
-        },
-        {
-            "_id": "widget",
-            "type": "channel",
-            "common": {
-                "name": "Web component"
-            },
-            "native": {}
-        },
-        {
-            "_id": "widget.settings",
-            "type": "state",
-            "common": {
-                "role": "json",
-                "name": "Widget settings of the instance (used by the web component)",
-                "type": "string",
-                "read": true,
-                "write": false,
-                "def": "{}"
-            },
-            "native": {}
-        }
-    ],
-    "protectedNative": [
-        "googlePassword"
-    ],
-    "encryptedNative": [
-        "googlePassword"
-    ]
+	"common": {
+		"name": "familylink",
+		"version": "0.9.2",
+		"news": {
+			"0.9.2": {
+				"en": "States with custom settings are kept, names given in admin stay, every command is confirmed, widget and health messages in all languages",
+				"de": "Datenpunkte mit eigenen Einstellungen bleiben erhalten, in Admin vergebene Namen bleiben, jeder Befehl wird bestätigt, Widget und Systemzustand in allen Sprachen",
+				"ru": "Состояния с пользовательскими настройками сохраняются, имена из admin остаются, каждая команда подтверждается, виджет и сообщения о состоянии на всех языках",
+				"pt": "Estados com definições próprias são mantidos, nomes dados no admin ficam, cada comando é confirmado, widget e mensagens de estado em todas as línguas",
+				"nl": "States met eigen instellingen blijven bewaard, namen uit admin blijven, elk commando wordt bevestigd, widget en systeemmeldingen in alle talen",
+				"fr": "Les états avec réglages personnalisés sont conservés, les noms donnés dans admin restent, chaque commande est confirmée, widget et messages d'état dans toutes les langues",
+				"it": "Gli stati con impostazioni personalizzate vengono mantenuti, i nomi dati in admin restano, ogni comando viene confermato, widget e messaggi di stato in tutte le lingue",
+				"es": "Los estados con ajustes propios se conservan, los nombres dados en admin se mantienen, cada comando se confirma, widget y mensajes de estado en todos los idiomas",
+				"pl": "Stany z własnymi ustawieniami są zachowywane, nazwy nadane w admin pozostają, każde polecenie jest potwierdzane, widżet i komunikaty stanu we wszystkich językach",
+				"uk": "Стани з власними налаштуваннями зберігаються, імена з admin залишаються, кожна команда підтверджується, віджет і повідомлення про стан усіма мовами",
+				"zh-cn": "保留带有自定义设置的状态，保留在 admin 中设置的名称，每条命令都会确认，小部件和健康消息支持所有语言"
+			},
+			"0.9.1": {
+				"en": "Writable states show what applies now or offer a choice instead of staying empty; bigger bell in the widget",
+				"de": "Schreibbare Datenpunkte zeigen, was gerade gilt, oder bieten eine Auswahl, statt leer zu bleiben; größere Glocke im Widget",
+				"ru": "Записываемые состояния показывают текущее значение или предлагают выбор вместо пустого значения; колокольчик в виджете крупнее",
+				"pt": "Os estados graváveis mostram o que se aplica agora ou oferecem uma escolha em vez de ficarem vazios; sino maior no widget",
+				"nl": "Schrijfbare states tonen wat nu geldt of bieden een keuze in plaats van leeg te blijven; grotere bel in de widget",
+				"fr": "Les états modifiables affichent ce qui s'applique ou proposent un choix au lieu de rester vides ; cloche plus grande dans le widget",
+				"it": "Gli stati scrivibili mostrano ciò che vale ora o offrono una scelta invece di restare vuoti; campanella più grande nel widget",
+				"es": "Los estados escribibles muestran lo que se aplica ahora u ofrecen una opción en lugar de quedar vacíos; campana más grande en el widget",
+				"pl": "Zapisywalne stany pokazują, co obowiązuje, lub oferują wybór zamiast pozostawać puste; większy dzwonek w widżecie",
+				"uk": "Записувані стани показують чинне значення або пропонують вибір замість порожнього; більший дзвіночок у віджеті",
+				"zh-cn": "可写状态显示当前生效的值或提供选项，而不再为空；小部件中的铃铛更大"
+			},
+			"0.9.0": {
+				"en": "First test version: screen time, limits, bonus and lock per device, apps, schedule, location, requests, history and the web component \"Family Link child\"",
+				"de": "Erste Testversion: Bildschirmzeit, Limits, Bonus und Sperre pro Gerät, Apps, Zeitplan, Standort, Anfragen, Verlauf und die Web-Komponente „Family Link child“",
+				"ru": "Первая тестовая версия: экранное время, лимиты, бонус и блокировка устройства, приложения, расписание, местоположение, запросы, история и веб-компонент «Family Link child»",
+				"pt": "Primeira versão de teste: tempo de tela, limites, bónus e bloqueio por dispositivo, apps, horário, localização, pedidos, histórico e o componente web \"Family Link child\"",
+				"nl": "Eerste testversie: schermtijd, limieten, bonus en vergrendeling per apparaat, apps, schema, locatie, verzoeken, geschiedenis en de webcomponent \"Family Link child\"",
+				"fr": "Première version de test : temps d'écran, limites, bonus et verrouillage par appareil, applications, planning, position, demandes, historique et le composant web « Family Link child »",
+				"it": "Prima versione di prova: tempo di utilizzo, limiti, bonus e blocco per dispositivo, app, programma, posizione, richieste, cronologia e il componente web \"Family Link child\"",
+				"es": "Primera versión de prueba: tiempo de pantalla, límites, bonificación y bloqueo por dispositivo, apps, horario, ubicación, solicitudes, historial y el componente web \"Family Link child\"",
+				"pl": "Pierwsza wersja testowa: czas ekranowy, limity, bonus i blokada urządzenia, aplikacje, harmonogram, lokalizacja, prośby, historia i komponent webowy „Family Link child”",
+				"uk": "Перша тестова версія: екранний час, ліміти, бонус і блокування пристрою, застосунки, розклад, місцезнаходження, запити, історія та вебкомпонент «Family Link child»",
+				"zh-cn": "首个测试版本：屏幕时间、每台设备的限制、奖励时间和锁定、应用、日程、位置、请求、历史记录以及 Web 组件“Family Link child”"
+			}
+		},
+		"titleLang": {
+			"en": "Google Family Link",
+			"de": "Google Family Link",
+			"ru": "Google Family Link",
+			"pt": "Google Family Link",
+			"nl": "Google Family Link",
+			"fr": "Google Family Link",
+			"it": "Google Family Link",
+			"es": "Google Family Link",
+			"pl": "Google Family Link",
+			"uk": "Google Family Link",
+			"zh-cn": "Google Family Link"
+		},
+		"desc": {
+			"en": "Screen time, daily limits, device lock, time bonus and location of the children supervised with Google Family Link.",
+			"de": "Bildschirmzeit, Tageslimits, Gerätesperre, Zeitbonus und Standort der mit Google Family Link betreuten Kinder.",
+			"ru": "Время использования экрана, дневные ограничения, блокировка устройства, бонусное время и местоположение детей, контролируемых с помощью Google Family Link.",
+			"pt": "Tempo de uso, limites diários, bloqueio de aparelho, bônus de tempo e localização das crianças supervisionadas com Google Family Link.",
+			"nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
+			"fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
+			"it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
+			"es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados con Google Family Link.",
+			"pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
+			"uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
+			"zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
+		},
+		"authors": ["ipod86 <david@graef.email>"],
+		"keywords": [
+			"family link",
+			"google",
+			"parental control",
+			"Kindersicherung",
+			"screen time",
+			"Bildschirmzeit",
+			"children",
+			"location",
+			"vis-2",
+			"aura",
+			"web component",
+			"dashboard",
+			"widget"
+		],
+		"licenseInformation": {
+			"type": "free",
+			"license": "MIT"
+		},
+		"platform": "Javascript/Node.js",
+		"icon": "familylink.png",
+		"enabled": true,
+		"extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
+		"readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
+		"loglevel": "info",
+		"tier": 3,
+		"nogit": true,
+		"mode": "daemon",
+		"type": "misc-data",
+		"compact": true,
+		"connectionType": "cloud",
+		"dataSource": "poll",
+		"adminUI": {
+			"config": "json"
+		},
+		"dependencies": [
+			{
+				"js-controller": ">=6.0.11"
+			}
+		],
+		"globalDependencies": [
+			{
+				"admin": ">=7.8.23"
+			}
+		],
+		"messagebox": true,
+		"supportedMessages": {
+			"custom": true,
+			"help": true,
+			"health": true
+		},
+		"webComponents": ["webcomponents/familylink-child.json"]
+	},
+	"native": {
+		"googleUsername": "",
+		"googlePassword": "",
+		"challengeTimeout": 120,
+		"pollInterval": 5,
+		"location": true,
+		"placesInstance": "",
+		"placesMapping": [],
+		"lockKeepsAllowedApps": true,
+		"offlineHours": 0,
+		"rawData": false,
+		"widgetShowHeader": true,
+		"widgetShowScreenTime": true,
+		"widgetShowDevices": true,
+		"widgetShowTopApps": true,
+		"widgetTopAppsCount": 5,
+		"widgetShowRequests": true,
+		"widgetShowWeek": true,
+		"widgetShowSchedule": true,
+		"widgetShowMap": false,
+		"widgetMapHeight": 180,
+		"widgetMapZoom": 15,
+		"widgetShowControl": false,
+		"widgetShowApps": false,
+		"widgetAppsHeight": 260,
+		"widgetFontScale": 100,
+		"widgetTheme": "dark",
+		"widgetBgColor": "#1e1e1e",
+		"widgetTextColor": "#ffffff",
+		"widgetAccentColor": "#4caf50",
+		"widgetBarColor": "#2196f3"
+	},
+	"objects": [],
+	"instanceObjects": [
+		{
+			"_id": "info",
+			"type": "channel",
+			"common": {
+				"name": "Information"
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.connection",
+			"type": "state",
+			"common": {
+				"role": "indicator.connected",
+				"name": "Logged in to Family Link",
+				"type": "boolean",
+				"read": true,
+				"write": false,
+				"def": false
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.lastUpdate",
+			"type": "state",
+			"common": {
+				"name": "Last successful update",
+				"type": "number",
+				"role": "value.time",
+				"read": true,
+				"write": false
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.login",
+			"type": "state",
+			"common": {
+				"name": "Log in to Google again",
+				"type": "boolean",
+				"role": "button",
+				"read": false,
+				"write": true
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.loginPageText",
+			"type": "state",
+			"common": {
+				"name": "Google login page (shows the number to confirm on the phone)",
+				"type": "string",
+				"role": "text",
+				"read": true,
+				"write": false,
+				"def": ""
+			},
+			"native": {}
+		},
+		{
+			"_id": "info.loginScreenshot",
+			"type": "state",
+			"common": {
+				"name": "Screenshot of the Google login page",
+				"type": "string",
+				"role": "url",
+				"read": true,
+				"write": false,
+				"def": ""
+			},
+			"native": {}
+		},
+		{
+			"_id": "children",
+			"type": "folder",
+			"common": {
+				"name": "Supervised children"
+			},
+			"native": {}
+		},
+		{
+			"_id": "widget",
+			"type": "channel",
+			"common": {
+				"name": "Web component"
+			},
+			"native": {}
+		},
+		{
+			"_id": "widget.settings",
+			"type": "state",
+			"common": {
+				"role": "json",
+				"name": "Widget settings of the instance (used by the web component)",
+				"type": "string",
+				"read": true,
+				"write": false,
+				"def": "{}"
+			},
+			"native": {}
+		}
+	],
+	"protectedNative": ["googlePassword"],
+	"encryptedNative": ["googlePassword"]
 }
