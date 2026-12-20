@@ -130,6 +130,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 
 ### **WORK IN PROGRESS**
 - (ipod86) Writable states show what applies now (bedtime and school time of today, daily limit of today, synced site list) or offer a choice (open requests, listed sites, paused apps) instead of staying empty
+- (ipod86) Widget: bigger bell
 - (ipod86) Widget: average and yesterday of the 7-day block are the same as in history.average7 and history.yesterday
 - (ipod86) Screen time history: history.week and history.month (JSON per day, device and app), history.yesterday and history.average7; the widget shows the last 7 days
 - (ipod86) Events for scripts: events.newApp, events.limitReached and events.deviceOffline (setting "Device offline after")

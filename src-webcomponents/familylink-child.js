@@ -325,9 +325,9 @@ select option { color: #000; }
 .tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
-.bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.15em; line-height: 0; opacity: .55; }
+.bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.6em; line-height: 0; opacity: .55; }
 .bell.has { opacity: 1; color: var(--fl-accent); }
-.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .55em; font-weight: 700; line-height: 1.35em; text-align: center; }
+.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .5em; font-weight: 700; line-height: 1.35em; text-align: center; }
 .bellrow { display: flex; justify-content: flex-end; }
 .req { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em .6em; align-items: center; }
 .req img, .req .noimg { width: 2.4em; height: 2.4em; border-radius: .5em; object-fit: cover; background: var(--fl-track); }
