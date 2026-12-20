@@ -139,6 +139,15 @@
 						"default": 5,
 						"hidden": "data.mode !== 'custom' || !data.showTopApps"
 					},
+					"showRequests": {
+						"type": "checkbox",
+						"label": {
+							"en": "Requests of the child (bell with approve and deny)",
+							"de": "Anfragen des Kindes (Glocke mit Genehmigen und Ablehnen)"
+						},
+						"default": true,
+						"hidden": "data.mode !== 'custom'"
+					},
 					"showSchedule": {
 						"type": "checkbox",
 						"label": {

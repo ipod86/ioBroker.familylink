@@ -95,4 +95,8 @@ describe('payloads (copied from HAFamilyLink)', () => {
 			removedWebsiteExceptions: [{ pattern: 'a.com', exceptionType: 'BLOCK' }],
 		});
 	});
+	it('answerRequest builds the UpdateNotificationElementRequest of the web app', () => {
+		assert.deepEqual(p.answerRequest('e1', 'a1', '100', true), ['me', 'e1', [null, [['a1', '100'], 3]]]);
+		assert.deepEqual(p.answerRequest('e1', 'a1', '100', false), ['me', 'e1', [null, [['a1', '100'], 4]]]);
+	});
 });

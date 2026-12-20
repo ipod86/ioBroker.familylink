@@ -28,6 +28,8 @@ import {
 	parseDevices,
 	parseLocation,
 	parseNotifications,
+	parseRequests,
+	type PendingRequest,
 	parsePlayCategory,
 	parseScreenTime,
 	parseSettingChoice,
@@ -137,6 +139,8 @@ class Familylink extends utils.Adapter {
 	private loggedIn = false;
 	private legacyCleaned = false;
 	private notificationsReadAt = 0;
+	/** Open requests of the children (approve an app, ...), by child id. */
+	private requests = new Map<string, PendingRequest[]>();
 	private systemLanguage = 'en';
 	private stored: StoredData = { paused: {}, siteSync: {} };
 	/** unsupported commands already logged */
@@ -1679,15 +1683,14 @@ class Familylink extends utils.Adapter {
 	}
 
 	private async updateNotifications(): Promise<void> {
-		if (Date.now() - this.notificationsReadAt < SETTINGS_REFRESH_MS) {
-			return;
-		}
+		// every poll: requests of the children (approve an app) wait for an answer
 		this.notificationsReadAt = Date.now();
 		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 		const data = await this.optional('notificationElements', () => this.api.getNotifications(timeZone));
 		if (data === undefined) {
 			return;
 		}
+		await this.updateRequests(parseRequests(data));
 		const notifications = parseNotifications(data).map(n => ({
 			...n,
 			child: this.children.find(c => c.id === n.childId)?.name ?? '',
@@ -1731,6 +1734,61 @@ class Familylink extends utils.Adapter {
 			{ name: 'Time of the latest notification', type: 'number', role: 'value.time', ...RO },
 			latest?.time ?? null,
 		);
+	}
+
+	/**
+	 * Write the open requests of every child (requests.json, requests.count) and keep them for the commands.
+	 *
+	 * @param requests - open requests of all children
+	 */
+	private async updateRequests(requests: PendingRequest[]): Promise<void> {
+		this.requests.clear();
+		for (const request of requests) {
+			const list = this.requests.get(request.childId) ?? [];
+			list.push(request);
+			this.requests.set(request.childId, list);
+		}
+		for (const child of this.children) {
+			await this.writeRequests(child);
+		}
+	}
+
+	private async writeRequests(child: Child): Promise<void> {
+		const base = `${this.childBase(child)}.requests`;
+		const list = this.requests.get(child.id) ?? [];
+		await this.ensureObject(base, 'channel', 'Requests of the child (e.g. approve an app)');
+		await this.writeState(
+			`${base}.json`,
+			{ name: 'Open requests (newest first)', type: 'string', role: 'json', ...RO },
+			JSON.stringify(
+				list.map(r => ({
+					id: r.elementId,
+					approvalId: r.approvalId,
+					canAnswer: !!r.approvalId,
+					name: r.name,
+					detail: r.detail,
+					title: r.title,
+					icon: r.icon,
+					time: r.time,
+					expires: r.expires ?? null,
+				})),
+			),
+		);
+		await this.writeState(
+			`${base}.count`,
+			{ name: 'Number of open requests', type: 'number', role: 'value', ...RO },
+			list.length,
+		);
+		for (const [cmd, label] of [
+			['approve', 'Approve a request (write its id from requests.json)'],
+			['deny', 'Deny a request (write its id from requests.json)'],
+		] as const) {
+			await this.writeState(
+				`${base}.${cmd}`,
+				{ name: label, type: 'string', role: 'text', read: true, write: true, def: '' },
+				undefined,
+			);
+		}
 	}
 
 	private async updateLocation(child: Child, refresh: boolean): Promise<void> {
@@ -2033,6 +2091,25 @@ class Familylink extends utils.Adapter {
 		const val = state.val;
 		const bool = val === true || val === 'true' || val === 1 || val === '1';
 		const text = typeof val === 'string' ? val : String(val ?? '');
+
+		if (section === 'requests' && parts.length === 4 && (last === 'approve' || last === 'deny')) {
+			const id = text.trim();
+			const request = (this.requests.get(childId) ?? []).find(r => r.elementId === id || r.approvalId === id);
+			if (!request) {
+				throw new ActionError(`no open request "${id}" of ${name}, see requests.json`);
+			}
+			if (!request.approvalId) {
+				throw new ActionError(`the request "${request.name}" of ${name} cannot be answered here`);
+			}
+			await this.api.answerRequest(request.elementId, request.approvalId, childId, last === 'approve');
+			this.log.info(`Request of ${name} for "${request.name}" ${last === 'approve' ? 'approved' : 'denied'}.`);
+			this.requests.set(
+				childId,
+				(this.requests.get(childId) ?? []).filter(r => r !== request),
+			);
+			await this.writeRequests(cache.child);
+			return id;
+		}
 
 		if (section === 'location' && last === 'refresh') {
 			const child = cache.child;

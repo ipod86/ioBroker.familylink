@@ -43,5 +43,6 @@
 	"loginInfo": "L'adattatore accede con un Chrome invisibile, come il sito Web Family Link. Utilizza l'account di un genitore in Family Link. Se Google chiede conferma, confermala sul tuo telefono; il numero da scegliere è mostrato nello stato info.loginPageText. La password viene archiviata crittografata, i cookie di sessione vengono archiviati crittografati nella directory dei dati dell'istanza.",
 	"placesInfo": "Una riga per bambino (e dispositivo se lo si desidera): la posizione viene inviata ai luoghi con il nome indicato. \"Qualsiasi dispositivo\" invia la posizione qualunque sia il dispositivo del bambino che l'ha fornita; con un dispositivo selezionato, vengono inviate solo le posizioni di quel dispositivo. I bambini e i dispositivi vengono elencati una volta che l'adattatore è in esecuzione e ha effettuato l'accesso.",
 	"rawDataHelp": "Memorizza ogni risposta dell'API Family Link negli stati seguenti non elaborati e la scrive nel registro di debug. Solo a scopo di analisi, le risposte contengono dati personali come posizioni e nomi.",
-	"widgetInfo": "Impostazioni del componente web \"Family Link bambino\" (AURA, vis-2, dispositivi) quando utilizza \"Widget dalle impostazioni dell'adattatore\". Nel widget scegli solo il bambino."
+	"widgetInfo": "Impostazioni del componente web \"Family Link bambino\" (AURA, vis-2, dispositivi) quando utilizza \"Widget dalle impostazioni dell'adattatore\". Nel widget scegli solo il bambino.",
+	"Requests of the child (bell with approve and deny)": "Richieste del bambino (campanella con approva e rifiuta)"
 }

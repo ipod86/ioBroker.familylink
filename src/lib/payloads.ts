@@ -322,3 +322,19 @@ export function websiteUpdate(insert: [string, string][], remove: [string, strin
 		removedWebsiteExceptions: remove.map(([pattern, exceptionType]) => ({ pattern, exceptionType })),
 	};
 }
+
+/** Answer to a Play approval request. */
+export const REQUEST_STATE = { approve: 3, deny: 4 } as const;
+
+/**
+ * Body of `PUT people/me/notificationElements/{id}` that answers a Play approval request
+ * (UpdateNotificationElementRequest: personId, notificationElementId, updateData.playApprovalData).
+ *
+ * @param elementId - id of the notification element
+ * @param approvalId - id of the Play approval
+ * @param childId - child that asked
+ * @param approve - true to approve, false to deny
+ */
+export function answerRequest(elementId: string, approvalId: string, childId: string, approve: boolean): unknown[] {
+	return ['me', elementId, [null, [[approvalId, childId], approve ? REQUEST_STATE.approve : REQUEST_STATE.deny]]];
+}
