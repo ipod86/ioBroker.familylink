@@ -422,6 +422,37 @@
 						"default": false,
 						"hidden": "data.mode !== 'custom'"
 					},
+					"bonusSteps": {
+						"type": "text",
+						"label": {
+							"en": "Bonus buttons (minutes)",
+							"de": "Bonus-Knöpfe (Minuten)",
+							"ru": "Кнопки бонуса (минуты)",
+							"pt": "Botões de bónus (minutos)",
+							"nl": "Bonusknoppen (minuten)",
+							"fr": "Boutons de bonus (minutes)",
+							"it": "Pulsanti bonus (minuti)",
+							"es": "Botones de bonificación (minutos)",
+							"pl": "Przyciski bonusu (minuty)",
+							"uk": "Кнопки бонусу (хвилини)",
+							"zh-cn": "奖励按钮（分钟）"
+						},
+						"help": {
+							"en": "Up to 4 values, comma separated, e.g. 15, 30, 60",
+							"de": "Bis zu 4 Werte, durch Komma getrennt, z. B. 15, 30, 60",
+							"ru": "До 4 значений через запятую, напр. 15, 30, 60",
+							"pt": "Até 4 valores, separados por vírgula, p. ex. 15, 30, 60",
+							"nl": "Tot 4 waarden, gescheiden door komma's, bijv. 15, 30, 60",
+							"fr": "Jusqu'à 4 valeurs, séparées par des virgules, p. ex. 15, 30, 60",
+							"it": "Fino a 4 valori, separati da virgola, ad es. 15, 30, 60",
+							"es": "Hasta 4 valores, separados por comas, p. ej. 15, 30, 60",
+							"pl": "Do 4 wartości, oddzielone przecinkami, np. 15, 30, 60",
+							"uk": "До 4 значень через кому, напр. 15, 30, 60",
+							"zh-cn": "最多 4 个值，用逗号分隔，例如 15, 30, 60"
+						},
+						"default": "15,30,60",
+						"hidden": "data.mode !== 'custom' || !data.showControl"
+					},
 					"showApps": {
 						"type": "checkbox",
 						"label": {
@@ -459,6 +490,86 @@
 						"max": 800,
 						"default": 260,
 						"hidden": "data.mode !== 'custom' || !data.showApps"
+					},
+					"compact": {
+						"type": "checkbox",
+						"label": {
+							"en": "Compact view (less space, no block titles)",
+							"de": "Kompaktansicht (weniger Abstand, ohne Bereichstitel)",
+							"ru": "Компактный вид (меньше отступов, без заголовков блоков)",
+							"pt": "Vista compacta (menos espaço, sem títulos dos blocos)",
+							"nl": "Compacte weergave (minder ruimte, zonder bloktitels)",
+							"fr": "Vue compacte (moins d'espace, sans titres de blocs)",
+							"it": "Vista compatta (meno spazio, senza titoli dei blocchi)",
+							"es": "Vista compacta (menos espacio, sin títulos de bloques)",
+							"pl": "Widok kompaktowy (mniej odstępów, bez tytułów bloków)",
+							"uk": "Компактний вигляд (менше відступів, без заголовків блоків)",
+							"zh-cn": "紧凑视图（间距更小，不显示区块标题）"
+						},
+						"default": false,
+						"hidden": "data.mode !== 'custom'"
+					},
+					"order": {
+						"type": "text",
+						"label": {
+							"en": "Order of the blocks",
+							"de": "Reihenfolge der Bereiche",
+							"ru": "Порядок блоков",
+							"pt": "Ordem dos blocos",
+							"nl": "Volgorde van de blokken",
+							"fr": "Ordre des blocs",
+							"it": "Ordine dei blocchi",
+							"es": "Orden de los bloques",
+							"pl": "Kolejność bloków",
+							"uk": "Порядок блоків",
+							"zh-cn": "区块顺序"
+						},
+						"help": {
+							"en": "Comma separated: screenTime, week, devices, topApps, schedule, map, apps. Blocks not named follow in this order.",
+							"de": "Durch Komma getrennt: screenTime, week, devices, topApps, schedule, map, apps. Nicht genannte Bereiche folgen in dieser Reihenfolge.",
+							"ru": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps. Неуказанные блоки следуют в этом порядке.",
+							"pt": "Separados por vírgula: screenTime, week, devices, topApps, schedule, map, apps. Os blocos não indicados seguem nesta ordem.",
+							"nl": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps. Niet genoemde blokken volgen in deze volgorde.",
+							"fr": "Séparés par des virgules : screenTime, week, devices, topApps, schedule, map, apps. Les blocs non cités suivent dans cet ordre.",
+							"it": "Separati da virgola: screenTime, week, devices, topApps, schedule, map, apps. I blocchi non indicati seguono in questo ordine.",
+							"es": "Separados por comas: screenTime, week, devices, topApps, schedule, map, apps. Los bloques no indicados siguen en este orden.",
+							"pl": "Oddzielone przecinkami: screenTime, week, devices, topApps, schedule, map, apps. Pozostałe bloki następują w tej kolejności.",
+							"uk": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
+							"zh-cn": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。"
+						},
+						"default": "screenTime,week,devices,topApps,schedule,map,apps",
+						"hidden": "data.mode !== 'custom'"
+					},
+					"hideDevices": {
+						"type": "text",
+						"label": {
+							"en": "Hide devices",
+							"de": "Geräte ausblenden",
+							"ru": "Скрыть устройства",
+							"pt": "Ocultar dispositivos",
+							"nl": "Apparaten verbergen",
+							"fr": "Masquer des appareils",
+							"it": "Nascondi dispositivi",
+							"es": "Ocultar dispositivos",
+							"pl": "Ukryj urządzenia",
+							"uk": "Приховати пристрої",
+							"zh-cn": "隐藏设备"
+						},
+						"help": {
+							"en": "Names or object keys of the devices, comma separated",
+							"de": "Namen oder Objekt-Schlüssel der Geräte, durch Komma getrennt",
+							"ru": "Имена или ключи объектов устройств через запятую",
+							"pt": "Nomes ou chaves de objeto dos dispositivos, separados por vírgula",
+							"nl": "Namen of objectsleutels van de apparaten, gescheiden door komma's",
+							"fr": "Noms ou clés d'objet des appareils, séparés par des virgules",
+							"it": "Nomi o chiavi oggetto dei dispositivi, separati da virgola",
+							"es": "Nombres o claves de objeto de los dispositivos, separados por comas",
+							"pl": "Nazwy lub klucze obiektów urządzeń, oddzielone przecinkami",
+							"uk": "Імена або ключі об'єктів пристроїв через кому",
+							"zh-cn": "设备名称或对象键，用逗号分隔"
+						},
+						"default": "",
+						"hidden": "data.mode !== 'custom'"
 					}
 				}
 			},
@@ -637,6 +748,42 @@
 							"zh-cn": "条形颜色"
 						},
 						"default": "#2196f3",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					},
+					"warnColor": {
+						"type": "color",
+						"label": {
+							"en": "Warning color (limit reached)",
+							"de": "Warnfarbe (Limit erreicht)",
+							"ru": "Цвет предупреждения (лимит достигнут)",
+							"pt": "Cor de aviso (limite atingido)",
+							"nl": "Waarschuwingskleur (limiet bereikt)",
+							"fr": "Couleur d'avertissement (limite atteinte)",
+							"it": "Colore di avviso (limite raggiunto)",
+							"es": "Color de aviso (límite alcanzado)",
+							"pl": "Kolor ostrzeżenia (limit osiągnięty)",
+							"uk": "Колір попередження (ліміт досягнуто)",
+							"zh-cn": "警告颜色（已达限制）"
+						},
+						"default": "#fb8c00",
+						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
+					},
+					"errColor": {
+						"type": "color",
+						"label": {
+							"en": "Color for lock and blocked",
+							"de": "Farbe für Sperre und gesperrt",
+							"ru": "Цвет блокировки",
+							"pt": "Cor para bloqueio e bloqueado",
+							"nl": "Kleur voor vergrendelen en geblokkeerd",
+							"fr": "Couleur pour verrouillage et bloqué",
+							"it": "Colore per blocco e bloccato",
+							"es": "Color para bloqueo y bloqueado",
+							"pl": "Kolor blokady i zablokowanych",
+							"uk": "Колір блокування",
+							"zh-cn": "锁定和屏蔽的颜色"
+						},
+						"default": "#e53935",
 						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
 					}
 				}

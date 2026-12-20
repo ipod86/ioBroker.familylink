@@ -23,6 +23,12 @@ export const WIDGET_DEFAULTS = {
 	textColor: '#ffffff',
 	accentColor: '#4caf50',
 	barColor: '#2196f3',
+	compact: false,
+	order: 'screenTime,week,devices,topApps,schedule,map,apps',
+	bonusSteps: '15,30,60',
+	hideDevices: '',
+	warnColor: '#fb8c00',
+	errColor: '#e53935',
 };
 
 /** Keys of the widget settings */

@@ -31,7 +31,16 @@ export const DEFAULTS = {
 	textColor: '#ffffff',
 	accentColor: '#4caf50',
 	barColor: '#2196f3',
+	compact: false,
+	order: 'screenTime,week,devices,topApps,schedule,map,apps',
+	bonusSteps: '15,30,60',
+	hideDevices: '',
+	warnColor: '#fb8c00',
+	errColor: '#e53935',
 };
+
+/** Blocks below the header, in the default order */
+const BLOCKS = ['screenTime', 'week', 'devices', 'topApps', 'schedule', 'map', 'apps'];
 
 const CHILD_STATES = [
 	'name',
@@ -705,6 +714,40 @@ const TXT = {
 const LIMITS = [15, 30, 45, 60, 90, 120, 180];
 const BONUS = [15, 30, 60];
 
+/**
+ * @param {unknown} text comma, semicolon or space separated list
+ * @returns {string[]} the entries
+ */
+const splitList = text =>
+	String(text || '')
+		.split(/[,;\s]+/)
+		.map(x => x.trim())
+		.filter(Boolean);
+
+/**
+ * @param {unknown} text bonus steps from the settings, e.g. "10, 30, 60"
+ * @returns {number[]} 1 to 4 steps of 1 to 240 minutes, the default ones if none is valid
+ */
+const bonusSteps = text => {
+	const steps = [
+		...new Set(
+			splitList(text)
+				.map(Number)
+				.filter(n => Number.isInteger(n) && n >= 1 && n <= 240),
+		),
+	].slice(0, 4);
+	return steps.length ? steps : BONUS;
+};
+
+/**
+ * @param {unknown} text order of the blocks from the settings, e.g. "devices, screenTime"
+ * @returns {string[]} every block once: the named ones first, the others in the default order behind them
+ */
+const blockOrder = text => {
+	const named = splitList(text).filter(k => BLOCKS.includes(k));
+	return [...new Set([...named, ...BLOCKS])];
+};
+
 const esc = s =>
 	String(s == null ? '' : s).replace(
 		/[&<>"']/g,
@@ -771,7 +814,7 @@ const STYLE = `
 :host { display: block; width: 100%; height: 100%; overflow: hidden; }
 :host([auto-height]) { height: auto; }
 * { box-sizing: border-box; }
-.wrap { width: 100%; padding: .75em; display: flex; flex-direction: column; gap: .75em; color: var(--fl-text); background: var(--fl-bg); border-radius: var(--iob-border-radius, 4px); font-family: var(--iob-font-family, inherit); font-size: calc(var(--fl-scale, 1) * 14px); line-height: 1.3; }
+.wrap { container-type: inline-size; width: 100%; padding: .75em; display: flex; flex-direction: column; gap: .75em; color: var(--fl-text); background: var(--fl-bg); border-radius: var(--iob-border-radius, 4px); font-family: var(--iob-font-family, inherit); font-size: calc(var(--fl-scale, 1) * 14px); line-height: 1.3; }
 .wrap.edit { pointer-events: none; }
 .msg { padding: 1em; opacity: .7; text-align: center; }
 .sec { display: flex; flex-direction: column; gap: .45em; }
@@ -779,7 +822,7 @@ const STYLE = `
 .head { display: flex; align-items: center; gap: .75em; }
 .avatar { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--fl-accent); color: var(--fl-on-accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1em; }
 .head .n { flex: 1; min-width: 0; }
-.head .name { font-size: 1.2em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head .name { font-size: 1.2em; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .sub { opacity: .7; font-size: .85em; }
 .bat { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
 /* only the own icons: Leaflet draws the marker into an svg of its own size */
@@ -788,13 +831,22 @@ const STYLE = `
 .big small { font-size: .45em; font-weight: 400; opacity: .7; margin-left: .25em; }
 .bar { height: .5em; border-radius: .25em; background: var(--fl-track); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: .25em; background: var(--fl-bar); }
-.bar.over > i { background: var(--iob-error, #e53935); }
+.bar.over > i { background: var(--fl-err); }
 .row { display: flex; align-items: center; gap: .5em; min-width: 0; }
 .row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dev .row { flex-wrap: wrap; row-gap: .25em; }
+.dev .row .grow { white-space: normal; overflow-wrap: anywhere; min-width: 5em; }
+.lr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .6em; }
+.ctl1 { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+.ctl1 > button { flex: 1 1 auto; }
+.bon { display: flex; gap: .3em; align-items: center; }
+.bon .lbl { font-size: .8em; opacity: .7; margin-right: .1em; }
+.bon button { flex: 1; min-width: 0; padding: .3em .2em; font-variant-numeric: tabular-nums; }
+button.lockb { background: transparent; color: var(--fl-err); border-color: var(--fl-err); }
 .dev { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: flex; flex-direction: column; gap: .35em; }
 .chip { font-size: .75em; padding: .1em .55em; border-radius: 1em; background: var(--fl-track); white-space: nowrap; }
-.chip.warn { background: var(--iob-warning, #fb8c00); color: #1f1400; }
-.chip.err { background: var(--iob-error, #e53935); color: #fff; }
+.chip.warn { background: var(--fl-warn); color: var(--fl-on-warn); }
+.chip.err { background: var(--fl-err); color: var(--fl-on-err); }
 .chip.ok { background: var(--fl-accent); color: var(--fl-on-accent); }
 .app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1em .5em; align-items: center; font-size: .92em; }
 .app .bar { grid-column: 1 / 3; height: .35em; }
@@ -814,7 +866,7 @@ a { color: var(--fl-accent); }
 button, select, input { font: inherit; font-size: .9em; color: inherit; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: var(--iob-border-radius, 4px); padding: .3em .6em; }
 button { cursor: pointer; }
 button.pri { background: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
-button.err { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
+button.err { background: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
 button:disabled { opacity: .5; cursor: default; }
 select option { color: #000; }
 .tools { display: flex; gap: .35em; }
@@ -827,12 +879,12 @@ select option { color: #000; }
 .ai .sub { grid-column: 1 / 3; }
 .tg { padding: .2em .6em; border-radius: 1em; white-space: nowrap; }
 .tg.on { background: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
-.tg.blk { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
+.tg.blk { background: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
 .toast { font-size: .85em; opacity: .85; text-align: center; }
 .bell { position: relative; flex: none; background: transparent; border: none; padding: .25em; font-size: 1.6em; line-height: 0; opacity: .55; }
 .bell.has { opacity: 1; color: var(--fl-accent); }
-.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--iob-error, #e53935); color: #fff; font-size: .5em; font-weight: 700; line-height: 1.35em; text-align: center; }
+.bell .cnt { position: absolute; top: -.1em; right: -.15em; min-width: 1.35em; height: 1.35em; padding: 0 .3em; border-radius: .7em; background: var(--fl-err); color: var(--fl-on-err); font-size: .5em; font-weight: 700; line-height: 1.35em; text-align: center; }
 .bellrow { display: flex; justify-content: flex-end; }
 .req { padding: .5em .6em; border-radius: calc(var(--iob-border-radius, 4px) * 1.5); background: var(--fl-card); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35em .6em; align-items: center; }
 .req img, .req .noimg { width: 2.4em; height: 2.4em; border-radius: .5em; object-fit: cover; background: var(--fl-track); }
@@ -842,7 +894,23 @@ select option { color: #000; }
 button:not(:disabled):active { transform: scale(.94); }
 button.fx-busy { opacity: .6; }
 button.fx-ok { background: var(--iob-success, #43a047); color: #fff; border-color: transparent; }
-button.fx-err { background: var(--iob-error, #e53935); color: #fff; border-color: transparent; }
+button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
+/* compact view: less space, no block titles */
+.wrap.compact { padding: .5em; gap: .5em; }
+.compact .sec { gap: .3em; }
+.compact .sec > .ttl { display: none; }
+.compact .avatar { width: 2.1em; height: 2.1em; font-size: 1em; }
+.compact .big { font-size: 1.6em; }
+.compact .dev { padding: .35em .5em; gap: .25em; }
+.compact .wb { height: 2.4em; }
+/* narrow tiles */
+@container (max-width: 16em) {
+	.avatar { width: 2.1em; height: 2.1em; font-size: 1em; }
+	.head { gap: .5em; }
+	.bell { font-size: 1.35em; }
+	.bon .lbl { display: none; }
+	.wv { font-size: .8em; }
+}
 .leaflet-container { font: inherit; }
 `;
 
@@ -1117,15 +1185,37 @@ class FamilyLinkChild extends IobWebComponent {
 			parts.push(`<div class="bellrow">${this._bell(requests)}</div>`);
 		}
 		cfg.showRequests && this._reqOpen && parts.push(this._requestPanel(requests));
-		cfg.showScreenTime && parts.push(this._screenTime());
-		cfg.showWeek && parts.push(this._week());
-		cfg.showDevices && this._devices.length && parts.push(this._deviceList(cfg));
-		cfg.showTopApps && parts.push(this._topApps(cfg));
-		cfg.showSchedule && parts.push(this._schedule());
-		cfg.showMap && parts.push(this._mapBlock(cfg));
-		cfg.showApps && parts.push(this._apps(cfg));
+		const blocks = {
+			screenTime: () => cfg.showScreenTime && this._screenTime(),
+			week: () => cfg.showWeek && this._week(),
+			devices: () => cfg.showDevices && this._shownDevices(cfg).length && this._deviceList(cfg),
+			topApps: () => cfg.showTopApps && this._topApps(cfg),
+			schedule: () => cfg.showSchedule && this._schedule(),
+			map: () => cfg.showMap && this._mapBlock(cfg),
+			apps: () => cfg.showApps && this._apps(cfg),
+		};
+		for (const key of blockOrder(cfg.order)) {
+			const html = blocks[key]();
+			html && parts.push(html);
+		}
 		this._toast && parts.push(`<div class="toast">${esc(this._toast)}</div>`);
 		this._paint(parts.join(''), cfg);
+	}
+
+	/**
+	 * Devices of the child without the ones hidden in the settings (by object key or name)
+	 *
+	 * @param {typeof DEFAULTS} cfg settings
+	 * @returns {string[]} device keys
+	 */
+	_shownDevices(cfg) {
+		const hide = splitList(cfg.hideDevices).map(x => x.toLowerCase());
+		if (!hide.length) {
+			return this._devices;
+		}
+		return this._devices.filter(
+			d => !hide.includes(d.toLowerCase()) && !hide.includes(String(this.dv(d, 'name') || '').toLowerCase()),
+		);
 	}
 
 	/** @param {typeof DEFAULTS & {follow: boolean}} cfg settings */
@@ -1134,13 +1224,22 @@ class FamilyLinkChild extends IobWebComponent {
 		let text;
 		let accent;
 		let bar;
+		let warn = DEFAULTS.warnColor;
+		let err = DEFAULTS.errColor;
 		if (cfg.follow) {
 			bg = 'transparent';
 			text = 'var(--iob-text, currentColor)';
 			accent = 'var(--iob-primary, #1976d2)';
 			bar = 'var(--iob-primary, #1976d2)';
 		} else if (cfg.theme === 'custom') {
-			({ bgColor: bg, textColor: text, accentColor: accent, barColor: bar } = cfg);
+			({
+				bgColor: bg,
+				textColor: text,
+				accentColor: accent,
+				barColor: bar,
+				warnColor: warn,
+				errColor: err,
+			} = cfg);
 		} else if (cfg.theme === 'light') {
 			bg = '#ffffff';
 			text = '#1b1b1b';
@@ -1157,6 +1256,11 @@ class FamilyLinkChild extends IobWebComponent {
 		this.style.setProperty('--fl-text', text);
 		this.style.setProperty('--fl-accent', accent);
 		this.style.setProperty('--fl-bar', bar);
+		// warning (limit reached) and error (lock, blocked): the colors of the visualization or the own ones
+		this.style.setProperty('--fl-warn', cfg.follow ? `var(--iob-warning, ${warn})` : warn);
+		this.style.setProperty('--fl-err', cfg.follow ? `var(--iob-error, ${err})` : err);
+		this.style.setProperty('--fl-on-warn', cfg.follow || !isDark(warn) ? '#1f1400' : '#fff');
+		this.style.setProperty('--fl-on-err', cfg.follow || isDark(err) ? '#fff' : '#111');
 		this.style.setProperty('--fl-on-accent', isDark(accentHex) ? '#fff' : '#111');
 		this.style.setProperty('--fl-track', `color-mix(in srgb, ${text} 14%, transparent)`);
 		this.style.setProperty('--fl-card', `color-mix(in srgb, ${text} 7%, transparent)`);
@@ -1289,7 +1393,7 @@ class FamilyLinkChild extends IobWebComponent {
 		let limit = 0;
 		let left = null;
 		let pctMax = 0;
-		for (const d of this._devices) {
+		for (const d of this._shownDevices(this.cfg)) {
 			const dl = Number(this.dv(d, 'dailyLimit')) || 0;
 			if (this.dv(d, 'dailyLimitEnabled') === true && dl > 0) {
 				limit = Math.max(limit, dl);
@@ -1304,7 +1408,7 @@ class FamilyLinkChild extends IobWebComponent {
 		if (limit) {
 			const pct = Math.min(100, pctMax * 100);
 			html += `<div class="bar${pctMax >= 1 || left === 0 ? ' over' : ''}"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub">${esc(t.limit)} ${hm(limit)} ${esc(t.h)} ${esc(t.perDevice)}${
-				left !== null ? ` · ${hm(left)} ${esc(t.h)} ${esc(t.left)}` : ''
+				left !== null ? ` · ${hm(left)} ${esc(t.left)}` : ''
 			}</div>`;
 		} else {
 			html += `<div class="sub">${esc(t.noLimit)}</div>`;
@@ -1333,7 +1437,7 @@ class FamilyLinkChild extends IobWebComponent {
 		// the same numbers as the states: average of the 7 days before today, yesterday
 		const avg = Number(this.cv('history.average7')) || 0;
 		const yesterday = Number(this.cv('history.yesterday')) || 0;
-		return `<div class="sec"><div class="ttl">${esc(t.week)}</div><div class="week">${cols.join('')}</div><div class="sub">${esc(t.avg)} ${hm(avg)} ${esc(t.h)} · ${esc(t.yesterday)} ${hm(yesterday)} ${esc(t.h)}</div></div>`;
+		return `<div class="sec"><div class="ttl">${esc(t.week)}</div><div class="week">${cols.join('')}</div><div class="sub">${esc(t.avg)} ${hm(avg)} · ${esc(t.yesterday)} ${hm(yesterday)} ${esc(t.h)}</div></div>`;
 	}
 
 	/**
@@ -1356,7 +1460,8 @@ class FamilyLinkChild extends IobWebComponent {
 	/** @param {typeof DEFAULTS} cfg settings */
 	_deviceList(cfg) {
 		const t = this.t;
-		const rows = this._devices.map(d => {
+		const steps = bonusSteps(cfg.bonusSteps);
+		const rows = this._shownDevices(cfg).map(d => {
 			const name = String(this.dv(d, 'name') || d.replace(/_/g, ' '));
 			const icon = /tab|pad/i.test(name) ? ICON.tablet : ICON.phone;
 			const used = Number(this.dv(d, 'screenTimeToday')) || 0;
@@ -1372,37 +1477,41 @@ class FamilyLinkChild extends IobWebComponent {
 			locked && chips.push(`<span class="chip err">${ICON.lock} ${esc(t.locked)}</span>`);
 			this.dv(d, 'dailyLimitReached') === true && chips.push(`<span class="chip warn">${esc(t.reached)}</span>`);
 			bonus > 0 && chips.push(`<span class="chip ok">${esc(t.bonus)} ${hm(bonus)}</span>`);
-			let html = `<div class="dev"><div class="row">${icon}<span class="grow">${esc(name)}</span>${chips.join('')}${
+			const start = Number(this.dv(d, 'usageDayStart'));
+			// Google's usage day (e.g. 6:00 to 6:00) as a tooltip: it explains why the limit counter differs
+			const from =
+				start > 0
+					? ` title="${esc(t.limitDay)} ${esc(new Date(start).toLocaleTimeString(this.systemLang || undefined, { hour: '2-digit', minute: '2-digit' }))}"`
+					: '';
+			let html = `<div class="dev"${from}><div class="row">${icon}<span class="grow">${esc(name)}</span>${chips.join('')}${
 				typeof bat === 'number' ? `<span class="bat sub">${ICON.battery}${bat} %</span>` : ''
 			}</div>`;
 			if (limitOn && limit > 0) {
 				const r = this.dv(d, 'remaining');
 				const counted = this._limitUsed(d, limit);
 				const over = counted >= limit || r === 0;
-				const start = Number(this.dv(d, 'usageDayStart'));
-				const from =
-					start > 0
-						? ` · ${esc(t.limitDay)} ${new Date(start).toLocaleTimeString(this.systemLang || undefined, { hour: '2-digit', minute: '2-digit' })}`
-						: '';
-				html += `<div class="bar${over ? ' over' : ''}"><i style="width:${over ? 100 : Math.min(100, (counted / limit) * 100).toFixed(1)}%"></i></div><div class="sub">${hm(counted)} / ${hm(limit)} ${esc(t.h)}${
-					typeof r === 'number' ? ` · ${hm(r)} ${esc(t.h)} ${esc(t.left)}` : ''
-				}${from}</div>`;
+				html += `<div class="bar${over ? ' over' : ''}"><i style="width:${over ? 100 : Math.min(100, (counted / limit) * 100).toFixed(1)}%"></i></div><div class="sub lr"><span>${hm(counted)} / ${hm(limit)} ${esc(t.h)}</span>${
+					typeof r === 'number' ? `<span>${hm(r)} ${esc(t.left)}</span>` : ''
+				}</div>`;
 			} else {
 				html += `<div class="sub">${hm(used)} ${esc(t.h)} · ${esc(t.noLimit)}</div>`;
 			}
 			if (cfg.showControl) {
-				html += `<div class="btns">${
+				// row 1: lock and today's limit, row 2: the bonus steps side by side
+				html += `<div class="ctl1">${
 					locked
 						? `<button class="pri" data-cmd="lock" data-dev="${esc(d)}" data-val="0">${esc(t.unlock)}</button>`
-						: `<button class="err" data-cmd="lock" data-dev="${esc(d)}" data-val="1">${ICON.lock} ${esc(t.lock)}</button>`
-				}${BONUS.map(b => {
-					const fx = this._fx(`bonus|${d}|${b}`, `+${b} ${esc(t.min)}`);
-					return `<button class="${fx.cls}" data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}">${fx.label}</button>`;
-				}).join('')}${limitOn ? this._dayLimit(d, limit) : ''}${
+						: `<button class="lockb" data-cmd="lock" data-dev="${esc(d)}" data-val="1">${ICON.lock} ${esc(t.lock)}</button>`
+				}${limitOn ? this._dayLimit(d, limit) : ''}${
 					bonus > 0 || this._flash.key === `endBonus|${d}`
 						? this._fxButton(`endBonus|${d}`, esc(t.endBonus), `data-cmd="endBonus" data-dev="${esc(d)}"`)
 						: ''
-				}</div>`;
+				}</div><div class="bon"><span class="lbl">${esc(t.bonus)}</span>${steps
+					.map(b => {
+						const fx = this._fx(`bonus|${d}|${b}`, `+${b}`);
+						return `<button class="${fx.cls}" data-cmd="bonus" data-dev="${esc(d)}" data-val="${b}" title="+${b} ${esc(t.min)}">${fx.label}</button>`;
+					})
+					.join('')}</div>`;
 			}
 			return `${html}</div>`;
 		});
@@ -1502,7 +1611,7 @@ class FamilyLinkChild extends IobWebComponent {
 	/** @param {typeof DEFAULTS} cfg settings */
 	_apps(cfg) {
 		const t = this.t;
-		const devs = this._devices;
+		const devs = this._shownDevices(cfg);
 		if (this._appDevice && !devs.includes(this._appDevice)) {
 			this._appDevice = '';
 		}
@@ -1604,7 +1713,7 @@ class FamilyLinkChild extends IobWebComponent {
 			style.textContent = `${leafletCss}\n${STYLE}`;
 			root.appendChild(style);
 		}
-		const html = `<div class="wrap${this.editMode ? ' edit' : ''}">${body}</div>`;
+		const html = `<div class="wrap${this.editMode ? ' edit' : ''}${cfg.compact ? ' compact' : ''}">${body}</div>`;
 		if (html === this._lastHtml) {
 			return;
 		}

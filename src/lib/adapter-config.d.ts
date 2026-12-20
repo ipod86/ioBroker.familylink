@@ -76,6 +76,18 @@ declare global {
 			widgetAccentColor: string;
 			/** Web component: barColor. */
 			widgetBarColor: string;
+			/** Web component: compact. */
+			widgetCompact: boolean;
+			/** Web component: order. */
+			widgetOrder: string;
+			/** Web component: bonusSteps. */
+			widgetBonusSteps: string;
+			/** Web component: hideDevices. */
+			widgetHideDevices: string;
+			/** Web component: warnColor. */
+			widgetWarnColor: string;
+			/** Web component: errColor. */
+			widgetErrColor: string;
 		}
 	}
 }

@@ -47,5 +47,14 @@
 	"Requests of the child (bell with approve and deny)": "Запросы ребёнка (колокольчик с одобрением и отклонением)",
 	"Device offline after (hours, 0 = off)": "Устройство офлайн через (часов, 0 = выкл.)",
 	"offlineHoursHelp": "Записывает событие events.deviceOffline, если устройство не использовалось столько часов",
-	"Screen time of the last 7 days": "Экранное время за последние 7 дней"
+	"Screen time of the last 7 days": "Экранное время за последние 7 дней",
+	"Compact view (less space, no block titles)": "Компактный вид (меньше отступов, без заголовков блоков)",
+	"Order of the blocks": "Порядок блоков",
+	"Hide devices": "Скрыть устройства",
+	"Bonus buttons (minutes)": "Кнопки бонуса (минуты)",
+	"Warning color (limit reached)": "Цвет предупреждения (лимит достигнут)",
+	"Color for lock and blocked": "Цвет блокировки",
+	"orderHelp": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps. Неуказанные блоки следуют в этом порядке.",
+	"hideDevicesHelp": "Имена или ключи объектов устройств через запятую",
+	"bonusStepsHelp": "До 4 значений через запятую, напр. 15, 30, 60"
 }

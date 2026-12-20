@@ -43,9 +43,7 @@
 			"uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
 			"zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
 		},
-		"authors": [
-			"ipod86 <david@graef.email>"
-		],
+		"authors": ["ipod86 <david@graef.email>"],
 		"keywords": [
 			"family link",
 			"google",
@@ -97,9 +95,7 @@
 			"help": true,
 			"health": true
 		},
-		"webComponents": [
-			"webcomponents/familylink-child.json"
-		]
+		"webComponents": ["webcomponents/familylink-child.json"]
 	},
 	"native": {
 		"googleUsername": "",
@@ -131,7 +127,13 @@
 		"widgetBgColor": "#1e1e1e",
 		"widgetTextColor": "#ffffff",
 		"widgetAccentColor": "#4caf50",
-		"widgetBarColor": "#2196f3"
+		"widgetBarColor": "#2196f3",
+		"widgetCompact": false,
+		"widgetOrder": "screenTime,week,devices,topApps,schedule,map,apps",
+		"widgetBonusSteps": "15,30,60",
+		"widgetHideDevices": "",
+		"widgetWarnColor": "#fb8c00",
+		"widgetErrColor": "#e53935"
 	},
 	"objects": [],
 	"instanceObjects": [
@@ -236,10 +238,6 @@
 			"native": {}
 		}
 	],
-	"protectedNative": [
-		"googlePassword"
-	],
-	"encryptedNative": [
-		"googlePassword"
-	]
+	"protectedNative": ["googlePassword"],
+	"encryptedNative": ["googlePassword"]
 }
