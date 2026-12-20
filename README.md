@@ -64,7 +64,7 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 
 ### Web component "Family Link child"
 
-In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
+In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
 The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
