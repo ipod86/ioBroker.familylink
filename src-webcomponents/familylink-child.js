@@ -891,7 +891,11 @@ select option { color: #000; }
 .ai .sub { grid-column: 1 / 3; }
 .tg { padding: .2em .6em; border-radius: 1em; white-space: nowrap; }
 /* allowed/blocked is a choice: a small arrow like the select next to it */
-select.tg { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 1.6em; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right .85em top 55%, right .55em top 55%; background-size: .3em .3em; background-repeat: no-repeat; }
+select.tg { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 1.7em; }
+.tgw { position: relative; display: inline-flex; }
+.tgw::after { content: ''; position: absolute; right: .75em; top: 50%; width: .32em; height: .32em; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.tgw.on::after { color: var(--fl-on-accent); }
+.tgw.blk::after { color: var(--fl-on-err); }
 .tg.on { background-color: var(--fl-accent); color: var(--fl-on-accent); border-color: transparent; }
 .tg.blk { background-color: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
 .note { font-size: .8em; opacity: .7; }
@@ -1723,7 +1727,7 @@ class FamilyLinkChild extends IobWebComponent {
 			const sub = [];
 			a.minutesToday && sub.push(`${hm(a.minutesToday)} ${t.h}`);
 			devs.length > 1 && sub.push(a.on.map(devName).join(', '));
-			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><select class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}"${dis}><option value="0"${blocked ? '' : ' selected'}>${esc(t.allowed)}</option><option value="1"${blocked ? ' selected' : ''}>${esc(t.blocked)}</option></select><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
+			return `<div class="ai"><span class="an" title="${esc(a.app)}">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="ctl"><span class="tgw ${blocked ? 'blk' : 'on'}"><select class="tg ${blocked ? 'blk' : 'on'}" data-cmd="block" data-app="${esc(a.app)}"${dis}><option value="0"${blocked ? '' : ' selected'}>${esc(t.allowed)}</option><option value="1"${blocked ? ' selected' : ''}>${esc(t.blocked)}</option></select></span><select data-cmd="limit" data-app="${esc(a.app)}"${dis || (blocked ? ' disabled' : '')}>${opts}</select></span>${
 				sub.length ? `<span class="sub">${esc(sub.join(' · '))}</span>` : ''
 			}</div>`;
 		});
