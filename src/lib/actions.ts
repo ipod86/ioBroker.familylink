@@ -193,13 +193,13 @@ export class FamilyLinkActions {
 	 *
 	 * @param api - API client
 	 * @param now - clock (tests)
-	 * @param sleep - wait (tests pass a no-op)
+	 * @param sleep - wait; the adapter passes its own timer (cleared on unload), the default does not wait (tests)
 	 * @param options - options
 	 */
 	constructor(
 		private readonly api: ActionApi,
 		private readonly now: () => Date = () => new Date(),
-		private readonly sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
+		private readonly sleep: (ms: number) => Promise<void> = () => Promise.resolve(),
 		options: ActionOptions = {},
 	) {
 		this.lockKeepsAllowedApps = options.lockKeepsAllowedApps ?? true;

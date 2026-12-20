@@ -9,12 +9,8 @@
 import puppeteer from 'puppeteer';
 import type { Browser, Page } from 'puppeteer';
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import * as path from 'node:path';
 import type { SessionCookie } from './api';
-
-const execFileAsync = promisify(execFile);
 
 /** File name of the login screenshot inside the instance file storage. */
 export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
@@ -37,7 +33,7 @@ export interface SessionHost {
 	/** Write a file to the ioBroker file storage. */
 	writeFileAsync(adapter: string, file: string, data: Buffer | string): Promise<void>;
 	/** Timer that is cleared on unload. */
-	setTimeout(cb: () => void, ms: number): ioBroker.Timeout | undefined;
+	setTimeout: (cb: () => void, ms: number) => ioBroker.Timeout | undefined;
 	/** Encrypt with the system secret. */
 	encrypt(value: string): string;
 	/** Decrypt with the system secret. */
@@ -81,7 +77,8 @@ export function isNetworkError(e: unknown): boolean {
 export class GoogleSession {
 	cookies: SessionCookie[] = [];
 	private browser: Browser | null = null;
-	private browserInstallTried = false;
+	/** Chrome for the login could not be found (for the system health). */
+	browserMissing = false;
 	private stopped = false;
 
 	/**
@@ -159,6 +156,7 @@ export class GoogleSession {
 				ignoreDefaultArgs: ['--enable-automation'],
 				userDataDir: this.browserDir(),
 			});
+			this.browserMissing = false;
 			const page = await this.browser.newPage();
 			await page.evaluateOnNewDocument(() => {
 				Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -175,30 +173,13 @@ export class GoogleSession {
 			const message = (e as Error).message;
 			this.log.error(`Could not start the browser for the Google login: ${message}`);
 			await this.cleanUp();
-			if (/Could not find Chrome/i.test(message) && !this.browserInstallTried) {
-				this.browserInstallTried = true;
-				if (await this.installBrowser()) {
-					return this.startBrowser();
-				}
+			this.browserMissing = /Could not find Chrome/i.test(message);
+			if (this.browserMissing) {
+				this.log.error(
+					'Chrome for the Google login is missing. It is installed together with the adapter; install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.',
+				);
 			}
 			return undefined;
-		}
-	}
-
-	/** Download the Chrome build the installed puppeteer expects (self-heal after a puppeteer update). */
-	private async installBrowser(): Promise<boolean> {
-		try {
-			this.log.info('Chrome is missing, downloading the matching version. This can take a while...');
-			const pkgPath = require.resolve('puppeteer/package.json');
-			const bin = (JSON.parse(await readFile(pkgPath, 'utf8')) as { bin: string | Record<string, string> }).bin;
-			const binRel = typeof bin === 'string' ? bin : bin.puppeteer;
-			const cliPath = path.join(path.dirname(pkgPath), binRel);
-			const { stdout } = await execFileAsync(process.execPath, [cliPath, 'browsers', 'install', 'chrome']);
-			this.log.info(`Chrome download finished: ${stdout.trim()}`);
-			return true;
-		} catch (e) {
-			this.log.error(`Could not download Chrome: ${(e as Error).message}`);
-			return false;
 		}
 	}
 
@@ -389,7 +370,7 @@ export class GoogleSession {
 
 				if (isLoginPage(page.url())) {
 					step = 'confirmation';
-					const timeout = this.host.config.challengeTimeout ?? 120;
+					const timeout = Math.min(Math.max(Number(this.host.config.challengeTimeout ?? 120) || 0, 0), 900);
 					let confirmed = false;
 					if (timeout > 0) {
 						confirmed = await this.waitForLoginChallenge(page, timeout);

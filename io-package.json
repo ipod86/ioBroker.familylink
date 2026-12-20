@@ -38,7 +38,7 @@
 			"nl": "Schermtijd, dagelijkse limieten, apparaatvergrendeling, tijdbonus en locatie van de kinderen onder toezicht met Google Family Link.",
 			"fr": "Temps d'écran, limites quotidiennes, verrouillage de l'appareil, bonus de temps et localisation des enfants supervisés avec Google Family Link.",
 			"it": "Tempo di utilizzo, limiti giornalieri, blocco del dispositivo, bonus tempo e posizione dei bambini supervisionati con Google Family Link.",
-			"es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados ​​con Google Family Link.",
+			"es": "Tiempo de pantalla, límites diarios, bloqueo del dispositivo, bonificación de tiempo y ubicación de los niños supervisados con Google Family Link.",
 			"pl": "Czas korzystania z ekranu, limity dzienne, blokada urządzenia, premia czasowa i lokalizacja dzieci nadzorowanych za pomocą Google Family Link.",
 			"uk": "Час використання екрана, денні ліміти, блокування пристрою, бонусний час і місцезнаходження дітей, які контролюються за допомогою Google Family Link.",
 			"zh-cn": "通过 Google Family Link 监管的孩子的屏幕时间、每日限制、设备锁定、时间奖励和位置。"
@@ -88,7 +88,7 @@
 		],
 		"globalDependencies": [
 			{
-				"admin": ">=7.6.20"
+				"admin": ">=7.8.23"
 			}
 		],
 		"messagebox": true,

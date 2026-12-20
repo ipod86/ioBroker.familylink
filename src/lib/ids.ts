@@ -43,6 +43,7 @@ export function firstName(displayName: string): string {
 /** Hands out the object id part per Google id, within one parent (the children, or the devices of one child). */
 export class IdAllocator {
 	private readonly byGoogleId = new Map<string, string>();
+	/** Taken id parts, lower case: ids that differ only by case would collide in some databases. */
 	private readonly used = new Set<string>();
 
 	/**
@@ -54,10 +55,10 @@ export class IdAllocator {
 	constructor(existing: Iterable<[string, string]> = [], reserved: Iterable<string> = []) {
 		for (const [googleId, key] of existing) {
 			this.byGoogleId.set(googleId, key);
-			this.used.add(key);
+			this.used.add(key.toLowerCase());
 		}
 		for (const key of reserved) {
-			this.used.add(key);
+			this.used.add(key.toLowerCase());
 		}
 	}
 
@@ -75,11 +76,11 @@ export class IdAllocator {
 		}
 		const base = sanitizeName(name, forbidden);
 		let candidate = base;
-		for (let n = 2; this.used.has(candidate); n++) {
+		for (let n = 2; this.used.has(candidate.toLowerCase()); n++) {
 			candidate = `${base}_${n}`;
 		}
 		this.byGoogleId.set(googleId, candidate);
-		this.used.add(candidate);
+		this.used.add(candidate.toLowerCase());
 		return candidate;
 	}
 
@@ -106,7 +107,7 @@ export class IdAllocator {
 		const key = this.byGoogleId.get(googleId);
 		if (key !== undefined) {
 			this.byGoogleId.delete(googleId);
-			this.used.delete(key);
+			this.used.delete(key.toLowerCase());
 		}
 	}
 

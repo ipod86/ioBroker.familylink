@@ -8,6 +8,8 @@ export interface HealthInput {
 	loggedIn: boolean;
 	/** At least one poll was done since the login. */
 	polled: boolean;
+	/** Chrome for the login is missing. */
+	browserMissing: boolean;
 	/** Number of supervised children found. */
 	children: number;
 	/** The places instance of the settings, empty = none. */
@@ -36,6 +38,167 @@ export interface HealthFinding {
 	link?: string;
 }
 
+/** Texts of the findings in all languages of ioBroker; {n} and {instance} are filled in */
+const TEXTS: Record<string, { title: Record<string, string>; message: Record<string, string> }> = {
+	accountMissing: {
+		title: {
+			en: 'Family Link: no Google account',
+			de: 'Family Link: kein Google-Konto',
+			ru: 'Family Link: нет аккаунта Google',
+			pt: 'Family Link: sem conta Google',
+			nl: 'Family Link: geen Google-account',
+			fr: 'Family Link : aucun compte Google',
+			it: 'Family Link: nessun account Google',
+			es: 'Family Link: sin cuenta de Google',
+			pl: 'Family Link: brak konta Google',
+			uk: 'Family Link: немає облікового запису Google',
+			'zh-cn': 'Family Link：没有 Google 账号',
+		},
+		message: {
+			en: 'Enter the Google account and the password of a parent in the settings of the instance.',
+			de: 'Google-Konto und Passwort eines Elternteils in den Einstellungen der Instanz eintragen.',
+			ru: 'Укажите аккаунт Google и пароль одного из родителей в настройках экземпляра.',
+			pt: 'Introduza a conta Google e a palavra-passe de um dos pais nas definições da instância.',
+			nl: 'Vul het Google-account en het wachtwoord van een ouder in bij de instellingen van de instantie.',
+			fr: "Saisissez le compte Google et le mot de passe d'un parent dans les réglages de l'instance.",
+			it: "Inserisci l'account Google e la password di un genitore nelle impostazioni dell'istanza.",
+			es: 'Introduzca la cuenta de Google y la contraseña de un padre o madre en los ajustes de la instancia.',
+			pl: 'Wpisz konto Google i hasło rodzica w ustawieniach instancji.',
+			uk: 'Укажіть обліковий запис Google і пароль одного з батьків у налаштуваннях екземпляра.',
+			'zh-cn': '请在实例设置中输入家长的 Google 账号和密码。',
+		},
+	},
+	browserMissing: {
+		title: {
+			en: 'Family Link: Chrome for the login is missing',
+			de: 'Family Link: Chrome für die Anmeldung fehlt',
+			ru: 'Family Link: нет Chrome для входа',
+			pt: 'Family Link: falta o Chrome para o início de sessão',
+			nl: 'Family Link: Chrome voor het aanmelden ontbreekt',
+			fr: 'Family Link : Chrome pour la connexion est absent',
+			it: "Family Link: manca Chrome per l'accesso",
+			es: 'Family Link: falta Chrome para iniciar sesión',
+			pl: 'Family Link: brak Chrome do logowania',
+			uk: 'Family Link: немає Chrome для входу',
+			'zh-cn': 'Family Link：缺少用于登录的 Chrome',
+		},
+		message: {
+			en: 'The adapter needs Chrome (from puppeteer) to log in to Google. Install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.',
+			de: 'Der Adapter braucht Chrome (von puppeteer) für die Google-Anmeldung. Den Adapter neu installieren oder im ioBroker-Verzeichnis als ioBroker-Benutzer "npx puppeteer browsers install chrome" ausführen.',
+			ru: 'Для входа в Google адаптеру нужен Chrome (из puppeteer). Переустановите адаптер или выполните "npx puppeteer browsers install chrome" в каталоге ioBroker от имени пользователя ioBroker.',
+			pt: 'O adaptador precisa do Chrome (do puppeteer) para iniciar sessão no Google. Reinstale o adaptador ou execute "npx puppeteer browsers install chrome" no diretório do ioBroker como utilizador ioBroker.',
+			nl: 'De adapter heeft Chrome (van puppeteer) nodig om bij Google aan te melden. Installeer de adapter opnieuw of voer "npx puppeteer browsers install chrome" uit in de ioBroker-map als de ioBroker-gebruiker.',
+			fr: "L'adaptateur a besoin de Chrome (de puppeteer) pour se connecter à Google. Réinstallez l'adaptateur ou exécutez « npx puppeteer browsers install chrome » dans le dossier ioBroker en tant qu'utilisateur ioBroker.",
+			it: 'L\'adattatore ha bisogno di Chrome (da puppeteer) per accedere a Google. Reinstalla l\'adattatore oppure esegui "npx puppeteer browsers install chrome" nella cartella di ioBroker come utente ioBroker.',
+			es: 'El adaptador necesita Chrome (de puppeteer) para iniciar sesión en Google. Reinstale el adaptador o ejecute "npx puppeteer browsers install chrome" en el directorio de ioBroker como usuario de ioBroker.',
+			pl: 'Adapter potrzebuje Chrome (z puppeteer) do logowania w Google. Zainstaluj adapter ponownie lub uruchom "npx puppeteer browsers install chrome" w katalogu ioBroker jako użytkownik ioBroker.',
+			uk: 'Адаптеру потрібен Chrome (з puppeteer) для входу в Google. Перевстановіть адаптер або виконайте "npx puppeteer browsers install chrome" у каталозі ioBroker від імені користувача ioBroker.',
+			'zh-cn':
+				'适配器需要 Chrome（来自 puppeteer）才能登录 Google。请重新安装适配器，或以 ioBroker 用户身份在 ioBroker 目录中运行 "npx puppeteer browsers install chrome"。',
+		},
+	},
+	loginRejected: {
+		title: {
+			en: 'Family Link: Google login fails',
+			de: 'Family Link: Google-Anmeldung scheitert',
+			ru: 'Family Link: вход в Google не удаётся',
+			pt: 'Family Link: o início de sessão no Google falha',
+			nl: 'Family Link: aanmelden bij Google mislukt',
+			fr: 'Family Link : la connexion à Google échoue',
+			it: "Family Link: l'accesso a Google non riesce",
+			es: 'Family Link: falla el inicio de sesión en Google',
+			pl: 'Family Link: logowanie do Google się nie udaje',
+			uk: 'Family Link: вхід у Google не вдається',
+			'zh-cn': 'Family Link：Google 登录失败',
+		},
+		message: {
+			en: 'The login failed {n} times in a row. Check the password, confirm the login on the phone when Google asks (state info.loginPageText) or start the login again with info.login.',
+			de: 'Die Anmeldung ist {n}-mal hintereinander gescheitert. Passwort prüfen, die Anmeldung auf dem Handy bestätigen, wenn Google fragt (Datenpunkt info.loginPageText), oder die Anmeldung mit info.login neu starten.',
+			ru: 'Вход не удался {n} раз подряд. Проверьте пароль, подтвердите вход на телефоне, когда Google спросит (состояние info.loginPageText), или начните вход заново через info.login.',
+			pt: 'O início de sessão falhou {n} vezes seguidas. Verifique a palavra-passe, confirme o início de sessão no telemóvel quando o Google pedir (estado info.loginPageText) ou reinicie-o com info.login.',
+			nl: 'Het aanmelden is {n} keer achter elkaar mislukt. Controleer het wachtwoord, bevestig het aanmelden op de telefoon als Google erom vraagt (state info.loginPageText) of start het aanmelden opnieuw met info.login.',
+			fr: 'La connexion a échoué {n} fois de suite. Vérifiez le mot de passe, confirmez la connexion sur le téléphone quand Google le demande (état info.loginPageText) ou relancez la connexion avec info.login.',
+			it: "L'accesso non è riuscito {n} volte di seguito. Controlla la password, conferma l'accesso sul telefono quando Google lo chiede (stato info.loginPageText) oppure riavvia l'accesso con info.login.",
+			es: 'El inicio de sesión ha fallado {n} veces seguidas. Compruebe la contraseña, confirme el inicio de sesión en el teléfono cuando Google lo pida (estado info.loginPageText) o reinícielo con info.login.',
+			pl: 'Logowanie nie powiodło się {n} razy z rzędu. Sprawdź hasło, potwierdź logowanie na telefonie, gdy Google o to poprosi (stan info.loginPageText), lub uruchom logowanie ponownie przez info.login.',
+			uk: 'Вхід не вдався {n} разів поспіль. Перевірте пароль, підтвердьте вхід на телефоні, коли Google попросить (стан info.loginPageText), або почніть вхід знову через info.login.',
+			'zh-cn':
+				'登录已连续失败 {n} 次。请检查密码，在 Google 要求时在手机上确认登录（状态 info.loginPageText），或通过 info.login 重新登录。',
+		},
+	},
+	noChildren: {
+		title: {
+			en: 'Family Link: no supervised child',
+			de: 'Family Link: kein betreutes Kind',
+			ru: 'Family Link: нет детей под контролем',
+			pt: 'Family Link: nenhuma criança supervisionada',
+			nl: 'Family Link: geen kind onder toezicht',
+			fr: 'Family Link : aucun enfant supervisé',
+			it: 'Family Link: nessun bambino supervisionato',
+			es: 'Family Link: ningún niño supervisado',
+			pl: 'Family Link: brak nadzorowanego dziecka',
+			uk: 'Family Link: немає дитини під наглядом',
+			'zh-cn': 'Family Link：没有受监管的孩子',
+		},
+		message: {
+			en: 'Family Link lists no supervised child for this Google account. Use the account of a parent of the family group.',
+			de: 'Family Link meldet für dieses Google-Konto kein betreutes Kind. Das Konto eines Elternteils der Familiengruppe verwenden.',
+			ru: 'Family Link не показывает детей под контролем для этого аккаунта Google. Используйте аккаунт одного из родителей семейной группы.',
+			pt: 'O Family Link não indica nenhuma criança supervisionada para esta conta Google. Use a conta de um dos pais do grupo familiar.',
+			nl: 'Family Link toont voor dit Google-account geen kind onder toezicht. Gebruik het account van een ouder uit de gezinsgroep.',
+			fr: "Family Link n'indique aucun enfant supervisé pour ce compte Google. Utilisez le compte d'un parent du groupe familial.",
+			it: "Family Link non indica alcun bambino supervisionato per questo account Google. Usa l'account di un genitore del gruppo famiglia.",
+			es: 'Family Link no muestra ningún niño supervisado para esta cuenta de Google. Use la cuenta de un padre o madre del grupo familiar.',
+			pl: 'Family Link nie pokazuje żadnego nadzorowanego dziecka dla tego konta Google. Użyj konta rodzica z grupy rodzinnej.',
+			uk: 'Family Link не показує дітей під наглядом для цього облікового запису Google. Використайте обліковий запис одного з батьків сімейної групи.',
+			'zh-cn': 'Family Link 未列出此 Google 账号下受监管的孩子。请使用家庭群组中家长的账号。',
+		},
+	},
+	placesMissing: {
+		title: {
+			en: 'Family Link: places instance missing',
+			de: 'Family Link: places-Instanz fehlt',
+			ru: 'Family Link: нет экземпляра places',
+			pt: 'Family Link: falta a instância places',
+			nl: 'Family Link: places-instantie ontbreekt',
+			fr: "Family Link : l'instance places est absente",
+			it: "Family Link: manca l'istanza places",
+			es: 'Family Link: falta la instancia de places',
+			pl: 'Family Link: brak instancji places',
+			uk: 'Family Link: немає екземпляра places',
+			'zh-cn': 'Family Link：缺少 places 实例',
+		},
+		message: {
+			en: 'The locations go to {instance}, but this instance does not exist. Choose another instance in the settings or install places.',
+			de: 'Die Standorte gehen an {instance}, diese Instanz gibt es aber nicht. In den Einstellungen eine andere Instanz wählen oder places installieren.',
+			ru: 'Местоположения передаются в {instance}, но такого экземпляра нет. Выберите другой экземпляр в настройках или установите places.',
+			pt: 'As localizações vão para {instance}, mas esta instância não existe. Escolha outra instância nas definições ou instale o places.',
+			nl: 'De locaties gaan naar {instance}, maar deze instantie bestaat niet. Kies een andere instantie in de instellingen of installeer places.',
+			fr: "Les positions vont vers {instance}, mais cette instance n'existe pas. Choisissez une autre instance dans les réglages ou installez places.",
+			it: "Le posizioni vanno a {instance}, ma questa istanza non esiste. Scegli un'altra istanza nelle impostazioni o installa places.",
+			es: 'Las ubicaciones van a {instance}, pero esta instancia no existe. Elija otra instancia en los ajustes o instale places.',
+			pl: 'Lokalizacje trafiają do {instance}, ale ta instancja nie istnieje. Wybierz inną instancję w ustawieniach lub zainstaluj places.',
+			uk: 'Місцезнаходження надходять до {instance}, але такого екземпляра немає. Виберіть інший екземпляр у налаштуваннях або встановіть places.',
+			'zh-cn': '位置会发送到 {instance}，但该实例不存在。请在设置中选择其他实例或安装 places。',
+		},
+	},
+};
+
+/**
+ * Title and message of a finding in all languages.
+ *
+ * @param check - kind of finding
+ * @param values - placeholders
+ */
+function texts(check: string, values: Record<string, string> = {}): Pick<HealthFinding, 'title' | 'message'> {
+	const fill = (text: string): string => text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
+	const t = TEXTS[check];
+	return {
+		title: { ...t.title },
+		message: Object.fromEntries(Object.entries(t.message).map(([lang, text]) => [lang, fill(text)])),
+	};
+}
+
 /**
  * Lasting problems only the adapter knows (admin sees info.connection itself).
  *
@@ -49,24 +212,24 @@ export function healthFindings(s: HealthInput): HealthFinding[] {
 			check: 'accountMissing',
 			severity: 'error',
 			lens: 'config',
-			title: { en: 'Family Link: no Google account', de: 'Family Link: kein Google-Konto' },
-			message: {
-				en: 'Enter the Google account and the password of a parent in the settings of the instance.',
-				de: 'Google-Konto und Passwort eines Elternteils in den Einstellungen der Instanz eintragen.',
-			},
+			...texts('accountMissing'),
 		});
 		return findings;
+	}
+	if (s.browserMissing) {
+		findings.push({
+			check: 'browserMissing',
+			severity: 'error',
+			lens: 'running',
+			...texts('browserMissing'),
+		});
 	}
 	if (!s.loggedIn && s.failedLogins >= 2) {
 		findings.push({
 			check: 'loginRejected',
 			severity: 'error',
 			lens: 'running',
-			title: { en: 'Family Link: Google login fails', de: 'Family Link: Google-Anmeldung scheitert' },
-			message: {
-				en: `The login failed ${s.failedLogins} times in a row. Check the password, confirm the login on the phone when Google asks (state info.loginPageText) or start the login again with info.login.`,
-				de: `Die Anmeldung ist ${s.failedLogins}-mal hintereinander gescheitert. Passwort prüfen, die Anmeldung auf dem Handy bestätigen, wenn Google fragt (Datenpunkt info.loginPageText), oder die Anmeldung mit info.login neu starten.`,
-			},
+			...texts('loginRejected', { n: String(s.failedLogins) }),
 		});
 	}
 	if (s.loggedIn && s.polled && s.children === 0) {
@@ -74,11 +237,7 @@ export function healthFindings(s: HealthInput): HealthFinding[] {
 			check: 'noChildren',
 			severity: 'warning',
 			lens: 'config',
-			title: { en: 'Family Link: no supervised child', de: 'Family Link: kein betreutes Kind' },
-			message: {
-				en: 'Family Link lists no supervised child for this Google account. Use the account of a parent of the family group.',
-				de: 'Family Link meldet für dieses Google-Konto kein betreutes Kind. Das Konto eines Elternteils der Familiengruppe verwenden.',
-			},
+			...texts('noChildren'),
 		});
 	}
 	if (s.placesInstance && s.placesRows > 0 && !s.placesExists) {
@@ -87,11 +246,7 @@ export function healthFindings(s: HealthInput): HealthFinding[] {
 			severity: 'warning',
 			lens: 'config',
 			subject: `system.adapter.${s.placesInstance}`,
-			title: { en: 'Family Link: places instance missing', de: 'Family Link: places-Instanz fehlt' },
-			message: {
-				en: `The locations go to ${s.placesInstance}, but this instance does not exist. Choose another instance in the settings or install places.`,
-				de: `Die Standorte gehen an ${s.placesInstance}, diese Instanz gibt es aber nicht. In den Einstellungen eine andere Instanz wählen oder places installieren.`,
-			},
+			...texts('placesMissing', { instance: s.placesInstance }),
 		});
 	}
 	return findings;

@@ -25,7 +25,7 @@
     "url": "https://github.com/ipod86/ioBroker.familylink.git"
   },
   "engines": {
-    "node": ">= 22"
+    "node": ">= 22.12"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.5.0",
@@ -52,7 +52,6 @@
     "admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).{json,json5}",
     "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
     "build/",
-    "www/",
     "io-package.json",
     "LICENSE"
   ],

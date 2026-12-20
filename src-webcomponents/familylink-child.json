@@ -4,11 +4,29 @@
 	"tag": "iob-familylink-child",
 	"name": {
 		"en": "Family Link child",
-		"de": "Family Link Kind"
+		"de": "Family Link Kind",
+		"ru": "Ребёнок Family Link",
+		"pt": "Criança Family Link",
+		"nl": "Family Link-kind",
+		"fr": "Enfant Family Link",
+		"it": "Bambino Family Link",
+		"es": "Niño de Family Link",
+		"pl": "Dziecko Family Link",
+		"uk": "Дитина Family Link",
+		"zh-cn": "Family Link 孩子"
 	},
 	"description": {
 		"en": "Screen time, devices, apps, bedtime/school time, location and control of a child in Google Family Link",
-		"de": "Bildschirmzeit, Geräte, Apps, Schlafens-/Schulzeit, Standort und Steuerung eines Kindes in Google Family Link"
+		"de": "Bildschirmzeit, Geräte, Apps, Schlafens-/Schulzeit, Standort und Steuerung eines Kindes in Google Family Link",
+		"ru": "Экранное время, устройства, приложения, время сна/школьное время, местоположение и управление ребёнком в Google Family Link",
+		"pt": "Tempo de ecrã, dispositivos, apps, hora de dormir/horário escolar, localização e controlo de uma criança no Google Family Link",
+		"nl": "Schermtijd, apparaten, apps, bedtijd/schooltijd, locatie en bediening van een kind in Google Family Link",
+		"fr": "Temps d'écran, appareils, applis, coucher/temps scolaire, position et contrôle d'un enfant dans Google Family Link",
+		"it": "Tempo di utilizzo, dispositivi, app, ora di dormire/orario scolastico, posizione e controllo di un bambino in Google Family Link",
+		"es": "Tiempo de pantalla, dispositivos, apps, hora de dormir/horario escolar, ubicación y control de un niño en Google Family Link",
+		"pl": "Czas ekranowy, urządzenia, aplikacje, pora snu/czas szkolny, lokalizacja i sterowanie dzieckiem w Google Family Link",
+		"uk": "Екранний час, пристрої, застосунки, час сну/шкільний час, місцезнаходження та керування дитиною в Google Family Link",
+		"zh-cn": "Google Family Link 中孩子的屏幕使用时间、设备、应用、就寝/上学时间、位置和控制"
 	},
 	"icon": "../familylink.png",
 	"module": "familylink-child.js",
@@ -24,14 +42,32 @@
 				"type": "panel",
 				"label": {
 					"en": "General",
-					"de": "Allgemein"
+					"de": "Allgemein",
+					"ru": "Общие",
+					"pt": "Geral",
+					"nl": "Algemeen",
+					"fr": "Général",
+					"it": "Generale",
+					"es": "General",
+					"pl": "Ogólne",
+					"uk": "Загальні",
+					"zh-cn": "常规"
 				},
 				"items": {
 					"mode": {
 						"type": "select",
 						"label": {
 							"en": "Source",
-							"de": "Quelle"
+							"de": "Quelle",
+							"ru": "Источник",
+							"pt": "Origem",
+							"nl": "Bron",
+							"fr": "Source",
+							"it": "Origine",
+							"es": "Origen",
+							"pl": "Źródło",
+							"uk": "Джерело",
+							"zh-cn": "来源"
 						},
 						"default": "adapter",
 						"options": [
@@ -39,14 +75,32 @@
 								"value": "adapter",
 								"label": {
 									"en": "Widget from the adapter settings",
-									"de": "Widget aus den Adapter-Einstellungen"
+									"de": "Widget aus den Adapter-Einstellungen",
+									"ru": "Виджет из настроек адаптера",
+									"pt": "Widget das definições do adaptador",
+									"nl": "Widget uit de adapterinstellingen",
+									"fr": "Widget selon les réglages de l'adaptateur",
+									"it": "Widget dalle impostazioni dell'adattatore",
+									"es": "Widget según los ajustes del adaptador",
+									"pl": "Widżet z ustawień adaptera",
+									"uk": "Віджет із налаштувань адаптера",
+									"zh-cn": "使用适配器设置中的小部件"
 								}
 							},
 							{
 								"value": "custom",
 								"label": {
 									"en": "Own settings here",
-									"de": "Eigene Einstellungen hier"
+									"de": "Eigene Einstellungen hier",
+									"ru": "Собственные настройки здесь",
+									"pt": "Definições próprias aqui",
+									"nl": "Eigen instellingen hier",
+									"fr": "Réglages propres ici",
+									"it": "Impostazioni proprie qui",
+									"es": "Ajustes propios aquí",
+									"pl": "Własne ustawienia tutaj",
+									"uk": "Власні налаштування тут",
+									"zh-cn": "在此自定义设置"
 								}
 							}
 						]
@@ -56,30 +110,75 @@
 						"command": "getChildFolders",
 						"label": {
 							"en": "Child",
-							"de": "Kind"
+							"de": "Kind",
+							"ru": "Ребёнок",
+							"pt": "Criança",
+							"nl": "Kind",
+							"fr": "Enfant",
+							"it": "Bambino",
+							"es": "Niño",
+							"pl": "Dziecko",
+							"uk": "Дитина",
+							"zh-cn": "孩子"
 						},
 						"help": {
 							"en": "The child shown, e.g. familylink.0.children.Name",
-							"de": "Angezeigtes Kind, z. B. familylink.0.children.Name"
+							"de": "Angezeigtes Kind, z. B. familylink.0.children.Name",
+							"ru": "Показываемый ребёнок, напр. familylink.0.children.Name",
+							"pt": "A criança mostrada, p. ex. familylink.0.children.Name",
+							"nl": "Het getoonde kind, bijv. familylink.0.children.Name",
+							"fr": "L'enfant affiché, p. ex. familylink.0.children.Name",
+							"it": "Il bambino mostrato, ad es. familylink.0.children.Name",
+							"es": "El niño mostrado, p. ej. familylink.0.children.Name",
+							"pl": "Wyświetlane dziecko, np. familylink.0.children.Name",
+							"uk": "Дитина, що показується, напр. familylink.0.children.Name",
+							"zh-cn": "显示的孩子，例如 familylink.0.children.Name"
 						}
 					},
 					"follow": {
 						"type": "checkbox",
 						"label": {
 							"en": "Use the colors of the visualization",
-							"de": "Farben der Visualisierung übernehmen"
+							"de": "Farben der Visualisierung übernehmen",
+							"ru": "Использовать цвета визуализации",
+							"pt": "Usar as cores da visualização",
+							"nl": "Kleuren van de visualisatie gebruiken",
+							"fr": "Utiliser les couleurs de la visualisation",
+							"it": "Usa i colori della visualizzazione",
+							"es": "Usar los colores de la visualización",
+							"pl": "Użyj kolorów wizualizacji",
+							"uk": "Використовувати кольори візуалізації",
+							"zh-cn": "使用可视化的颜色"
 						},
 						"default": true,
 						"help": {
 							"en": "Text and accent color from the theme, transparent background",
-							"de": "Text- und Akzentfarbe aus dem Theme, Hintergrund durchsichtig"
+							"de": "Text- und Akzentfarbe aus dem Theme, Hintergrund durchsichtig",
+							"ru": "Цвет текста и акцента из темы, прозрачный фон",
+							"pt": "Cor do texto e de destaque do tema, fundo transparente",
+							"nl": "Tekst- en accentkleur uit het thema, transparante achtergrond",
+							"fr": "Couleur du texte et d'accent du thème, fond transparent",
+							"it": "Colore del testo e d'accento dal tema, sfondo trasparente",
+							"es": "Color de texto y de acento del tema, fondo transparente",
+							"pl": "Kolor tekstu i akcentu z motywu, przezroczyste tło",
+							"uk": "Колір тексту й акценту з теми, прозорий фон",
+							"zh-cn": "文字和强调色取自主题，背景透明"
 						}
 					},
 					"adapterInfo": {
 						"type": "staticText",
 						"text": {
 							"en": "Content and colors come from the tab \"Widget\" in the settings of the adapter instance.",
-							"de": "Inhalt und Farben kommen aus dem Reiter „Widget“ in den Einstellungen der Adapter-Instanz."
+							"de": "Inhalt und Farben kommen aus dem Reiter „Widget“ in den Einstellungen der Adapter-Instanz.",
+							"ru": "Содержимое и цвета берутся со вкладки «Widget» в настройках экземпляра адаптера.",
+							"pt": "O conteúdo e as cores vêm do separador \"Widget\" nas definições da instância do adaptador.",
+							"nl": "Inhoud en kleuren komen uit het tabblad \"Widget\" in de instellingen van de adapterinstantie.",
+							"fr": "Le contenu et les couleurs proviennent de l'onglet « Widget » des réglages de l'instance de l'adaptateur.",
+							"it": "Contenuto e colori provengono dalla scheda «Widget» nelle impostazioni dell'istanza dell'adattatore.",
+							"es": "El contenido y los colores vienen de la pestaña «Widget» en los ajustes de la instancia del adaptador.",
+							"pl": "Treść i kolory pochodzą z karty „Widget” w ustawieniach instancji adaptera.",
+							"uk": "Вміст і кольори беруться з вкладки «Widget» у налаштуваннях екземпляра адаптера.",
+							"zh-cn": "内容和颜色来自适配器实例设置中的“Widget”选项卡。"
 						},
 						"hidden": "data.mode === 'custom'"
 					}
@@ -89,14 +188,32 @@
 				"type": "panel",
 				"label": {
 					"en": "Content",
-					"de": "Inhalt"
+					"de": "Inhalt",
+					"ru": "Содержимое",
+					"pt": "Conteúdo",
+					"nl": "Inhoud",
+					"fr": "Contenu",
+					"it": "Contenuto",
+					"es": "Contenido",
+					"pl": "Zawartość",
+					"uk": "Вміст",
+					"zh-cn": "内容"
 				},
 				"items": {
 					"showHeader": {
 						"type": "checkbox",
 						"label": {
 							"en": "Header with name and battery",
-							"de": "Kopf mit Name und Akku"
+							"de": "Kopf mit Name und Akku",
+							"ru": "Заголовок с именем и батареей",
+							"pt": "Cabeçalho com nome e bateria",
+							"nl": "Kop met naam en batterij",
+							"fr": "En-tête avec nom et batterie",
+							"it": "Intestazione con nome e batteria",
+							"es": "Cabecera con nombre y batería",
+							"pl": "Nagłówek z imieniem i baterią",
+							"uk": "Заголовок з ім'ям і батареєю",
+							"zh-cn": "带姓名和电量的标题"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -105,7 +222,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Screen time today",
-							"de": "Bildschirmzeit heute"
+							"de": "Bildschirmzeit heute",
+							"ru": "Экранное время сегодня",
+							"pt": "Tempo de ecrã hoje",
+							"nl": "Schermtijd vandaag",
+							"fr": "Temps d'écran aujourd'hui",
+							"it": "Tempo di utilizzo oggi",
+							"es": "Tiempo de pantalla hoy",
+							"pl": "Czas ekranowy dzisiaj",
+							"uk": "Екранний час сьогодні",
+							"zh-cn": "今日屏幕使用时间"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -114,7 +240,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Devices with screen time, limit and battery",
-							"de": "Geräte mit Bildschirmzeit, Limit und Akku"
+							"de": "Geräte mit Bildschirmzeit, Limit und Akku",
+							"ru": "Устройства с экранным временем, лимитом и батареей",
+							"pt": "Dispositivos com tempo de ecrã, limite e bateria",
+							"nl": "Apparaten met schermtijd, limiet en batterij",
+							"fr": "Appareils avec temps d'écran, limite et batterie",
+							"it": "Dispositivi con tempo di utilizzo, limite e batteria",
+							"es": "Dispositivos con tiempo de pantalla, límite y batería",
+							"pl": "Urządzenia z czasem ekranowym, limitem i baterią",
+							"uk": "Пристрої з екранним часом, лімітом і батареєю",
+							"zh-cn": "设备的屏幕时间、限制和电量"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -123,7 +258,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Most used apps today",
-							"de": "Meistgenutzte Apps heute"
+							"de": "Meistgenutzte Apps heute",
+							"ru": "Самые используемые приложения сегодня",
+							"pt": "Apps mais usadas hoje",
+							"nl": "Meest gebruikte apps vandaag",
+							"fr": "Applis les plus utilisées aujourd'hui",
+							"it": "App più usate oggi",
+							"es": "Apps más usadas hoy",
+							"pl": "Najczęściej używane aplikacje dzisiaj",
+							"uk": "Найуживаніші застосунки сьогодні",
+							"zh-cn": "今日最常用的应用"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -132,7 +276,16 @@
 						"type": "number",
 						"label": {
 							"en": "Number of apps",
-							"de": "Anzahl Apps"
+							"de": "Anzahl Apps",
+							"ru": "Количество приложений",
+							"pt": "Número de apps",
+							"nl": "Aantal apps",
+							"fr": "Nombre d'applis",
+							"it": "Numero di app",
+							"es": "Número de apps",
+							"pl": "Liczba aplikacji",
+							"uk": "Кількість застосунків",
+							"zh-cn": "应用数量"
 						},
 						"min": 1,
 						"max": 20,
@@ -143,7 +296,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Screen time of the last 7 days",
-							"de": "Bildschirmzeit der letzten 7 Tage"
+							"de": "Bildschirmzeit der letzten 7 Tage",
+							"ru": "Экранное время за последние 7 дней",
+							"pt": "Tempo de ecrã dos últimos 7 dias",
+							"nl": "Schermtijd van de afgelopen 7 dagen",
+							"fr": "Temps d'écran des 7 derniers jours",
+							"it": "Tempo di utilizzo degli ultimi 7 giorni",
+							"es": "Tiempo de pantalla de los últimos 7 días",
+							"pl": "Czas ekranowy z ostatnich 7 dni",
+							"uk": "Екранний час за останні 7 днів",
+							"zh-cn": "最近 7 天的屏幕使用时间"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -152,7 +314,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Requests of the child (bell with approve and deny)",
-							"de": "Anfragen des Kindes (Glocke mit Genehmigen und Ablehnen)"
+							"de": "Anfragen des Kindes (Glocke mit Genehmigen und Ablehnen)",
+							"ru": "Запросы ребёнка (колокольчик с одобрением и отклонением)",
+							"pt": "Pedidos da criança (sino com aprovar e recusar)",
+							"nl": "Verzoeken van het kind (bel met goedkeuren en weigeren)",
+							"fr": "Demandes de l'enfant (cloche avec approuver et refuser)",
+							"it": "Richieste del bambino (campanella con approva e rifiuta)",
+							"es": "Solicitudes del niño (campana con aprobar y rechazar)",
+							"pl": "Prośby dziecka (dzwonek z zatwierdzaniem i odrzucaniem)",
+							"uk": "Запити дитини (дзвіночок зі схваленням і відхиленням)",
+							"zh-cn": "孩子的请求（铃铛，可批准或拒绝）"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -161,7 +332,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Bedtime and school time today",
-							"de": "Schlafens- und Schulzeit heute"
+							"de": "Schlafens- und Schulzeit heute",
+							"ru": "Время сна и школьное время сегодня",
+							"pt": "Hora de dormir e horário escolar hoje",
+							"nl": "Bedtijd en schooltijd vandaag",
+							"fr": "Coucher et temps scolaire aujourd'hui",
+							"it": "Ora di dormire e orario scolastico oggi",
+							"es": "Hora de dormir y horario escolar hoy",
+							"pl": "Pora snu i czas szkolny dzisiaj",
+							"uk": "Час сну та шкільний час сьогодні",
+							"zh-cn": "今日就寝和上学时间"
 						},
 						"default": true,
 						"hidden": "data.mode !== 'custom'"
@@ -170,7 +350,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Map with the location",
-							"de": "Karte mit dem Standort"
+							"de": "Karte mit dem Standort",
+							"ru": "Карта с местоположением",
+							"pt": "Mapa com a localização",
+							"nl": "Kaart met de locatie",
+							"fr": "Carte avec la position",
+							"it": "Mappa con la posizione",
+							"es": "Mapa con la ubicación",
+							"pl": "Mapa z lokalizacją",
+							"uk": "Карта з місцезнаходженням",
+							"zh-cn": "显示位置的地图"
 						},
 						"default": false,
 						"hidden": "data.mode !== 'custom'"
@@ -179,7 +368,16 @@
 						"type": "number",
 						"label": {
 							"en": "Height of the map (px)",
-							"de": "Höhe der Karte (px)"
+							"de": "Höhe der Karte (px)",
+							"ru": "Высота карты (px)",
+							"pt": "Altura do mapa (px)",
+							"nl": "Hoogte van de kaart (px)",
+							"fr": "Hauteur de la carte (px)",
+							"it": "Altezza della mappa (px)",
+							"es": "Altura del mapa (px)",
+							"pl": "Wysokość mapy (px)",
+							"uk": "Висота карти (px)",
+							"zh-cn": "地图高度 (px)"
 						},
 						"min": 80,
 						"max": 600,
@@ -190,7 +388,16 @@
 						"type": "number",
 						"label": {
 							"en": "Zoom of the map",
-							"de": "Zoomstufe der Karte"
+							"de": "Zoomstufe der Karte",
+							"ru": "Масштаб карты",
+							"pt": "Zoom do mapa",
+							"nl": "Zoom van de kaart",
+							"fr": "Zoom de la carte",
+							"it": "Zoom della mappa",
+							"es": "Zoom del mapa",
+							"pl": "Powiększenie mapy",
+							"uk": "Масштаб карти",
+							"zh-cn": "地图缩放"
 						},
 						"min": 5,
 						"max": 19,
@@ -201,7 +408,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "Control: lock and bonus time",
-							"de": "Steuerung: Sperren und Bonuszeit"
+							"de": "Steuerung: Sperren und Bonuszeit",
+							"ru": "Управление: блокировка и бонусное время",
+							"pt": "Controlo: bloqueio e tempo bónus",
+							"nl": "Bediening: vergrendelen en bonustijd",
+							"fr": "Contrôle : verrouillage et temps bonus",
+							"it": "Controllo: blocco e tempo bonus",
+							"es": "Control: bloqueo y tiempo extra",
+							"pl": "Sterowanie: blokada i czas dodatkowy",
+							"uk": "Керування: блокування та бонусний час",
+							"zh-cn": "控制：锁定和奖励时间"
 						},
 						"default": false,
 						"hidden": "data.mode !== 'custom'"
@@ -210,7 +426,16 @@
 						"type": "checkbox",
 						"label": {
 							"en": "App management: allow, block, limit",
-							"de": "App-Verwaltung: erlauben, sperren, Limit"
+							"de": "App-Verwaltung: erlauben, sperren, Limit",
+							"ru": "Управление приложениями: разрешить, заблокировать, лимит",
+							"pt": "Gestão de apps: permitir, bloquear, limitar",
+							"nl": "Appbeheer: toestaan, blokkeren, limiet",
+							"fr": "Gestion des applis : autoriser, bloquer, limiter",
+							"it": "Gestione app: consenti, blocca, limita",
+							"es": "Gestión de apps: permitir, bloquear, limitar",
+							"pl": "Zarządzanie aplikacjami: zezwól, zablokuj, limit",
+							"uk": "Керування застосунками: дозволити, заблокувати, ліміт",
+							"zh-cn": "应用管理：允许、屏蔽、限制"
 						},
 						"default": false,
 						"hidden": "data.mode !== 'custom'"
@@ -219,7 +444,16 @@
 						"type": "number",
 						"label": {
 							"en": "Height of the app list (px)",
-							"de": "Höhe der App-Liste (px)"
+							"de": "Höhe der App-Liste (px)",
+							"ru": "Высота списка приложений (px)",
+							"pt": "Altura da lista de apps (px)",
+							"nl": "Hoogte van de applijst (px)",
+							"fr": "Hauteur de la liste d'applis (px)",
+							"it": "Altezza dell'elenco app (px)",
+							"es": "Altura de la lista de apps (px)",
+							"pl": "Wysokość listy aplikacji (px)",
+							"uk": "Висота списку застосунків (px)",
+							"zh-cn": "应用列表高度 (px)"
 						},
 						"min": 120,
 						"max": 800,
@@ -232,14 +466,32 @@
 				"type": "panel",
 				"label": {
 					"en": "Appearance",
-					"de": "Darstellung"
+					"de": "Darstellung",
+					"ru": "Внешний вид",
+					"pt": "Aparência",
+					"nl": "Weergave",
+					"fr": "Apparence",
+					"it": "Aspetto",
+					"es": "Apariencia",
+					"pl": "Wygląd",
+					"uk": "Вигляд",
+					"zh-cn": "外观"
 				},
 				"items": {
 					"fontScale": {
 						"type": "slider",
 						"label": {
 							"en": "Font size (%)",
-							"de": "Schriftgröße (%)"
+							"de": "Schriftgröße (%)",
+							"ru": "Размер шрифта (%)",
+							"pt": "Tamanho da letra (%)",
+							"nl": "Lettergrootte (%)",
+							"fr": "Taille de police (%)",
+							"it": "Dimensione carattere (%)",
+							"es": "Tamaño de letra (%)",
+							"pl": "Rozmiar czcionki (%)",
+							"uk": "Розмір шрифту (%)",
+							"zh-cn": "字体大小 (%)"
 						},
 						"min": 70,
 						"max": 150,
@@ -251,7 +503,16 @@
 						"type": "select",
 						"label": {
 							"en": "Colors",
-							"de": "Farben"
+							"de": "Farben",
+							"ru": "Цвета",
+							"pt": "Cores",
+							"nl": "Kleuren",
+							"fr": "Couleurs",
+							"it": "Colori",
+							"es": "Colores",
+							"pl": "Kolory",
+							"uk": "Кольори",
+							"zh-cn": "颜色"
 						},
 						"default": "dark",
 						"hidden": "data.mode !== 'custom' || data.follow",
@@ -260,21 +521,48 @@
 								"value": "dark",
 								"label": {
 									"en": "Light text on dark background",
-									"de": "Helle Schrift auf dunklem Hintergrund"
+									"de": "Helle Schrift auf dunklem Hintergrund",
+									"ru": "Светлый текст на тёмном фоне",
+									"pt": "Texto claro em fundo escuro",
+									"nl": "Lichte tekst op donkere achtergrond",
+									"fr": "Texte clair sur fond sombre",
+									"it": "Testo chiaro su sfondo scuro",
+									"es": "Texto claro sobre fondo oscuro",
+									"pl": "Jasny tekst na ciemnym tle",
+									"uk": "Світлий текст на темному тлі",
+									"zh-cn": "深色背景浅色文字"
 								}
 							},
 							{
 								"value": "light",
 								"label": {
 									"en": "Dark text on light background",
-									"de": "Dunkle Schrift auf hellem Hintergrund"
+									"de": "Dunkle Schrift auf hellem Hintergrund",
+									"ru": "Тёмный текст на светлом фоне",
+									"pt": "Texto escuro em fundo claro",
+									"nl": "Donkere tekst op lichte achtergrond",
+									"fr": "Texte sombre sur fond clair",
+									"it": "Testo scuro su sfondo chiaro",
+									"es": "Texto oscuro sobre fondo claro",
+									"pl": "Ciemny tekst na jasnym tle",
+									"uk": "Темний текст на світлому тлі",
+									"zh-cn": "浅色背景深色文字"
 								}
 							},
 							{
 								"value": "custom",
 								"label": {
 									"en": "Own colors",
-									"de": "Eigene Farben"
+									"de": "Eigene Farben",
+									"ru": "Свои цвета",
+									"pt": "Cores próprias",
+									"nl": "Eigen kleuren",
+									"fr": "Couleurs propres",
+									"it": "Colori propri",
+									"es": "Colores propios",
+									"pl": "Własne kolory",
+									"uk": "Власні кольори",
+									"zh-cn": "自定义颜色"
 								}
 							}
 						]
@@ -283,7 +571,16 @@
 						"type": "color",
 						"label": {
 							"en": "Background color",
-							"de": "Hintergrundfarbe"
+							"de": "Hintergrundfarbe",
+							"ru": "Цвет фона",
+							"pt": "Cor de fundo",
+							"nl": "Achtergrondkleur",
+							"fr": "Couleur de fond",
+							"it": "Colore di sfondo",
+							"es": "Color de fondo",
+							"pl": "Kolor tła",
+							"uk": "Колір тла",
+							"zh-cn": "背景颜色"
 						},
 						"default": "#1e1e1e",
 						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
@@ -292,7 +589,16 @@
 						"type": "color",
 						"label": {
 							"en": "Text color",
-							"de": "Textfarbe"
+							"de": "Textfarbe",
+							"ru": "Цвет текста",
+							"pt": "Cor do texto",
+							"nl": "Tekstkleur",
+							"fr": "Couleur du texte",
+							"it": "Colore del testo",
+							"es": "Color del texto",
+							"pl": "Kolor tekstu",
+							"uk": "Колір тексту",
+							"zh-cn": "文字颜色"
 						},
 						"default": "#ffffff",
 						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
@@ -301,7 +607,16 @@
 						"type": "color",
 						"label": {
 							"en": "Accent color",
-							"de": "Akzentfarbe"
+							"de": "Akzentfarbe",
+							"ru": "Цвет акцента",
+							"pt": "Cor de destaque",
+							"nl": "Accentkleur",
+							"fr": "Couleur d'accent",
+							"it": "Colore d'accento",
+							"es": "Color de acento",
+							"pl": "Kolor akcentu",
+							"uk": "Колір акценту",
+							"zh-cn": "强调色"
 						},
 						"default": "#4caf50",
 						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"
@@ -310,7 +625,16 @@
 						"type": "color",
 						"label": {
 							"en": "Bar color",
-							"de": "Balkenfarbe"
+							"de": "Balkenfarbe",
+							"ru": "Цвет полос",
+							"pt": "Cor das barras",
+							"nl": "Balkkleur",
+							"fr": "Couleur des barres",
+							"it": "Colore delle barre",
+							"es": "Color de las barras",
+							"pl": "Kolor pasków",
+							"uk": "Колір смуг",
+							"zh-cn": "条形颜色"
 						},
 						"default": "#2196f3",
 						"hidden": "data.mode !== 'custom' || data.follow || data.theme !== 'custom'"

@@ -39,6 +39,14 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Debug option that stores every raw answer of the API, to find more data
 - Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
+### Requirements
+
+- Node.js 22.12 or newer, js-controller 6.0.11 or newer, admin 7.8.23 or newer
+- A Google account of a **parent** in the Family Link family group
+- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). Linux needs the usual system libraries of Chrome. Google offers no Chrome build for Linux on ARM (e.g. Raspberry Pi); there the login needs a Chrome or Chromium of the system, set with the environment variable `PUPPETEER_EXECUTABLE_PATH`.
+
+The login uses an invisible Chrome that behaves like a normal browser (Google refuses browsers that report themselves as automated). Family Link has no official API: the adapter uses the same interface as the Family Link web app, which Google may change at any time.
+
 ### Configuration
 
 | Option | Description |
@@ -56,7 +64,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
-The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is downloaded on the first start if it is missing.
+The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
 ### States
 
@@ -129,24 +137,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
-- (ipod86) Writable states show what applies now (bedtime and school time of today, daily limit of today, synced site list) or offer a choice (open requests, listed sites, paused apps) instead of staying empty
-- (ipod86) Widget: bigger bell
-- (ipod86) Widget: average and yesterday of the 7-day block are the same as in history.average7 and history.yesterday
-- (ipod86) Screen time history: history.week and history.month (JSON per day, device and app), history.yesterday and history.average7; the widget shows the last 7 days
-- (ipod86) Events for scripts: events.newApp, events.limitReached and events.deviceOffline (setting "Device offline after")
-- (ipod86) Widget: daily limit of today per device in the control block; the app list is sorted by name
-- (ipod86) Answers the messages getHealth (system health of admin) and help (common.supportedMessages)
-- (ipod86) Requests of the children (e.g. approve an app): requests.json, requests.count, requests.approve and requests.deny, and one channel requests.<n> per open request (1 = oldest) with approve and deny buttons; the widget shows them behind a bell
-- (ipod86) A granted or cancelled time bonus shows up right away, without waiting for the next poll
-- (ipod86) Widget: the bonus buttons turn green for a moment when the command was sent
-- (ipod86) Widget: the device filter of the app list still names all devices an app is installed on
-- (ipod86) Retry after 30 s, 60 s and 120 s when Google is not reachable, then at the normal interval
-- (ipod86) Widget: app time can be set to "Unlimited" (always allowed) as in the Family Link app
-- (ipod86) Widget: the limit bars count like Google (usage day, without always allowed apps)
-- (ipod86) Widget: the battery in the header is only shown without the device list, with the name of the locating device
-- (ipod86) The widget shows the first name of the child only
-* (ipod86) initial release
-* (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
+- (ipod86) initial release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events
+- (ipod86) web component "Family Link child" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+
 
 ## License
 MIT License
