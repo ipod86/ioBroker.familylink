@@ -43,7 +43,13 @@ const WIDGET_DEFAULTS = {
   bgColor: "#1e1e1e",
   textColor: "#ffffff",
   accentColor: "#4caf50",
-  barColor: "#2196f3"
+  barColor: "#2196f3",
+  compact: false,
+  order: "screenTime,week,devices,topApps,schedule,map,apps",
+  bonusSteps: "15,30,60",
+  hideDevices: "",
+  warnColor: "#fb8c00",
+  errColor: "#e53935"
 };
 function nativeKey(key) {
   return `widget${key.charAt(0).toUpperCase()}${key.slice(1)}`;

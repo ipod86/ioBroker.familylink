@@ -138,6 +138,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	### **WORK IN PROGRESS**
 -->
 
+### 0.9.4 (2026-12-20)
+- (ipod86) Widget: names are no longer cut off, the bonus buttons sit in one row, shorter lines
+- (ipod86) Widget: compact view, order of the blocks, own bonus buttons, hidden devices, own colors for warnings and locks
+
 ### 0.9.3 (2026-12-20)
 - (ipod86) Widget: the time of every day stands above its bar in the last 7 days
 - (ipod86) Own icon and German README

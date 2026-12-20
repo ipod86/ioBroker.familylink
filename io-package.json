@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.9.3",
+		"version": "0.9.4",
 		"news": {
+			"0.9.4": {
+				"en": "Widget: names no longer cut off, bonus buttons in one row, compact view, order of the blocks, own bonus buttons, hidden devices, colors for warnings and locks",
+				"de": "Widget: Namen werden nicht mehr abgeschnitten, Bonus-Knöpfe in einer Zeile, Kompaktansicht, Reihenfolge der Bereiche, eigene Bonus-Knöpfe, Geräte ausblenden, Farben für Warnung und Sperre",
+				"ru": "Виджет: имена больше не обрезаются, кнопки бонуса в одну строку, компактный вид, порядок блоков, свои кнопки бонуса, скрытие устройств, цвета предупреждения и блокировки",
+				"pt": "Widget: nomes deixam de ser cortados, botões de bónus numa linha, vista compacta, ordem dos blocos, botões de bónus próprios, ocultar dispositivos, cores de aviso e bloqueio",
+				"nl": "Widget: namen worden niet meer afgekapt, bonusknoppen op één regel, compacte weergave, volgorde van de blokken, eigen bonusknoppen, apparaten verbergen, kleuren voor waarschuwing en vergrendeling",
+				"fr": "Widget : les noms ne sont plus coupés, boutons de bonus sur une ligne, vue compacte, ordre des blocs, boutons de bonus propres, appareils masqués, couleurs d'avertissement et de verrouillage",
+				"it": "Widget: i nomi non vengono più tagliati, pulsanti bonus su una riga, vista compatta, ordine dei blocchi, pulsanti bonus propri, dispositivi nascosti, colori per avviso e blocco",
+				"es": "Widget: los nombres ya no se cortan, botones de bonificación en una fila, vista compacta, orden de los bloques, botones de bonificación propios, ocultar dispositivos, colores de aviso y bloqueo",
+				"pl": "Widżet: nazwy nie są już obcinane, przyciski bonusu w jednym wierszu, widok kompaktowy, kolejność bloków, własne przyciski bonusu, ukrywanie urządzeń, kolory ostrzeżenia i blokady",
+				"uk": "Віджет: імена більше не обрізаються, кнопки бонусу в один рядок, компактний вигляд, порядок блоків, власні кнопки бонусу, приховування пристроїв, кольори попередження й блокування",
+				"zh-cn": "小部件：名称不再被截断，奖励按钮排成一行，紧凑视图，区块顺序，自定义奖励按钮，隐藏设备，警告和锁定颜色"
+			},
 			"0.9.3": {
 				"en": "Widget shows the time above every bar of the last 7 days; own icon and German README",
 				"de": "Widget zeigt die Zeit über jedem Balken der letzten 7 Tage; eigenes Icon und deutsche README",
