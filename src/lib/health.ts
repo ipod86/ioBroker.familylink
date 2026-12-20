@@ -10,6 +10,8 @@ export interface HealthInput {
 	polled: boolean;
 	/** Chrome for the login is missing. */
 	browserMissing: boolean;
+	/** Library of the system that Chrome cannot load (e.g. in Docker), empty = none. */
+	browserLibrary: string;
 	/** Number of supervised children found. */
 	children: number;
 	/** The places instance of the settings, empty = none. */
@@ -66,6 +68,35 @@ const TEXTS: Record<string, { title: Record<string, string>; message: Record<str
 			pl: 'Wpisz konto Google i hasło rodzica w ustawieniach instancji.',
 			uk: 'Укажіть обліковий запис Google і пароль одного з батьків у налаштуваннях екземпляра.',
 			'zh-cn': '请在实例设置中输入家长的 Google 账号和密码。',
+		},
+	},
+	browserLibrary: {
+		title: {
+			en: 'Family Link: Chrome cannot start, a system library is missing',
+			de: 'Family Link: Chrome startet nicht, eine Systembibliothek fehlt',
+			ru: 'Family Link: Chrome не запускается, нет системной библиотеки',
+			pt: 'Family Link: o Chrome não inicia, falta uma biblioteca do sistema',
+			nl: 'Family Link: Chrome start niet, er ontbreekt een systeembibliotheek',
+			fr: 'Family Link : Chrome ne démarre pas, une bibliothèque système manque',
+			it: 'Family Link: Chrome non si avvia, manca una libreria di sistema',
+			es: 'Family Link: Chrome no arranca, falta una biblioteca del sistema',
+			pl: 'Family Link: Chrome się nie uruchamia, brakuje biblioteki systemowej',
+			uk: 'Family Link: Chrome не запускається, бракує системної бібліотеки',
+			'zh-cn': 'Family Link：Chrome 无法启动，缺少系统库',
+		},
+		message: {
+			en: 'Chrome for the Google login cannot load the library {lib} of the system. This is typical for Docker containers and minimal systems: install the libraries Chrome needs with the package manager of the system (see the section Docker in the README), or enter the path of a Chrome or Chromium of the system in the instance settings.',
+			de: 'Chrome für die Google-Anmeldung kann die Systembibliothek {lib} nicht laden. Das ist typisch für Docker-Container und schlanke Systeme: die Bibliotheken, die Chrome braucht, über die Paketverwaltung des Systems installieren (siehe Abschnitt Docker in der README) oder in den Instanz-Einstellungen den Pfad zu einem Chrome oder Chromium des Systems eintragen.',
+			ru: 'Chrome для входа в Google не может загрузить системную библиотеку {lib}. Это типично для контейнеров Docker и минимальных систем: установите нужные Chrome библиотеки через менеджер пакетов системы (см. раздел Docker в README) или укажите в настройках экземпляра путь к системному Chrome или Chromium.',
+			pt: 'O Chrome para o início de sessão no Google não consegue carregar a biblioteca do sistema {lib}. Isto é típico de contentores Docker e sistemas mínimos: instale as bibliotecas de que o Chrome precisa com o gestor de pacotes do sistema (ver a secção Docker no README) ou indique nas definições da instância o caminho de um Chrome ou Chromium do sistema.',
+			nl: 'Chrome voor het aanmelden bij Google kan de systeembibliotheek {lib} niet laden. Dat is typisch voor Docker-containers en minimale systemen: installeer de bibliotheken die Chrome nodig heeft met het pakketbeheer van het systeem (zie de sectie Docker in de README) of vul in de instantie-instellingen het pad naar een Chrome of Chromium van het systeem in.',
+			fr: "Chrome pour la connexion à Google ne peut pas charger la bibliothèque système {lib}. C'est typique des conteneurs Docker et des systèmes minimaux : installez les bibliothèques dont Chrome a besoin avec le gestionnaire de paquets du système (voir la section Docker du README) ou indiquez dans les réglages de l'instance le chemin d'un Chrome ou Chromium du système.",
+			it: "Chrome per l'accesso a Google non riesce a caricare la libreria di sistema {lib}. È tipico dei container Docker e dei sistemi minimi: installa le librerie di cui Chrome ha bisogno con il gestore pacchetti del sistema (vedi la sezione Docker nel README) oppure inserisci nelle impostazioni dell'istanza il percorso di un Chrome o Chromium di sistema.",
+			es: 'Chrome para iniciar sesión en Google no puede cargar la biblioteca del sistema {lib}. Es típico de contenedores Docker y sistemas mínimos: instale las bibliotecas que necesita Chrome con el gestor de paquetes del sistema (ver la sección Docker del README) o indique en los ajustes de la instancia la ruta de un Chrome o Chromium del sistema.',
+			pl: 'Chrome do logowania w Google nie może załadować biblioteki systemowej {lib}. To typowe dla kontenerów Docker i minimalnych systemów: zainstaluj biblioteki potrzebne Chrome menedżerem pakietów systemu (zob. sekcję Docker w README) lub wpisz w ustawieniach instancji ścieżkę do systemowego Chrome lub Chromium.',
+			uk: 'Chrome для входу в Google не може завантажити системну бібліотеку {lib}. Це типово для контейнерів Docker і мінімальних систем: встановіть потрібні Chrome бібліотеки менеджером пакетів системи (див. розділ Docker у README) або вкажіть у налаштуваннях екземпляра шлях до системного Chrome або Chromium.',
+			'zh-cn':
+				'用于 Google 登录的 Chrome 无法加载系统库 {lib}。这在 Docker 容器和精简系统中很常见：请使用系统的包管理器安装 Chrome 所需的库（参见 README 中的 Docker 部分），或在实例设置中填写系统中 Chrome 或 Chromium 的路径。',
 		},
 	},
 	browserMissing: {
@@ -216,7 +247,14 @@ export function healthFindings(s: HealthInput): HealthFinding[] {
 		});
 		return findings;
 	}
-	if (s.browserMissing) {
+	if (s.browserLibrary) {
+		findings.push({
+			check: 'browserLibrary',
+			severity: 'error',
+			lens: 'running',
+			...texts('browserLibrary', { lib: s.browserLibrary }),
+		});
+	} else if (s.browserMissing) {
 		findings.push({
 			check: 'browserMissing',
 			severity: 'error',

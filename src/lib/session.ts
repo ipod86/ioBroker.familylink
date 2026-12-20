@@ -82,6 +82,8 @@ export class GoogleSession {
 	private browser: Browser | null = null;
 	/** Chrome for the login could not be found (for the system health). */
 	browserMissing = false;
+	/** Library of the system that Chrome could not load, empty = none (for the system health). */
+	browserLibrary = '';
 	private stopped = false;
 
 	/**
@@ -192,6 +194,7 @@ export class GoogleSession {
 				userDataDir: this.browserDir(),
 			});
 			this.browserMissing = false;
+			this.browserLibrary = '';
 			const page = await this.browser.newPage();
 			await page.evaluateOnNewDocument(() => {
 				Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -212,7 +215,13 @@ export class GoogleSession {
 				message,
 			);
 			this.browserMissing = missing;
-			if (missing) {
+			// Chrome is there but cannot start: a library of the system is missing (typical for Docker)
+			this.browserLibrary = /error while loading shared libraries: ([^\s:]+)/.exec(message)?.[1] ?? '';
+			if (this.browserLibrary) {
+				this.log.error(
+					`Chrome cannot start because the library ${this.browserLibrary} of the system is missing (typical for Docker containers and minimal systems). Install the libraries Chrome needs with the package manager of the system, see the section Docker in the README.`,
+				);
+			} else if (missing) {
 				this.log.error(
 					executablePath
 						? `The configured Chrome "${executablePath}" could not be started. Check the path in the instance settings.`

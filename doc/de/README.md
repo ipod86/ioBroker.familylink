@@ -40,6 +40,10 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 
 Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser verhält (Google lehnt Browser ab, die sich als automatisiert melden). Family Link hat keine offizielle API: Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Web-App, die Google jederzeit ändern kann.
 
+### Docker und schlanke Systeme
+
+Chrome braucht einige Bibliotheken des Systems (z. B. `libnss3`, `libgbm1`, `libasound2`), die in Docker-Images und schlanken Installationen oft fehlen. Dann scheitert die Anmeldung, und Log und Systemzustand nennen die fehlende Bibliothek. Die Bibliotheken über die Paketverwaltung des Systems installieren; die Liste für Debian/Ubuntu steht in der [Fehlerhilfe von puppeteer](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). Beim offiziellen ioBroker-Docker-Image die Pakete in die Umgebungsvariable `PACKAGES` des Containers eintragen, dann werden sie auch nach dem Neuerstellen des Containers wieder installiert. Alternativ den Pfad zu einem Chrome oder Chromium des Systems in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
+
 ### Konfiguration
 
 | Option | Beschreibung |

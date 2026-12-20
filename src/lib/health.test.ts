@@ -7,6 +7,7 @@ const ok: HealthInput = {
 	loggedIn: true,
 	polled: true,
 	browserMissing: false,
+	browserLibrary: '',
 	children: 2,
 	placesInstance: '',
 	placesRows: 0,
@@ -33,6 +34,15 @@ describe('health', () => {
 
 	it('reports a missing browser', () => {
 		assert.equal(healthFindings({ ...ok, browserMissing: true })[0].check, 'browserMissing');
+	});
+
+	it('names a missing system library of Chrome instead of a missing browser', () => {
+		const findings = healthFindings({ ...ok, browserMissing: true, browserLibrary: 'libnss3.so' });
+		assert.deepEqual(
+			findings.map(f => f.check),
+			['browserLibrary'],
+		);
+		assert.match(findings[0].message.en, /libnss3\.so/);
 	});
 
 	it('reports no children and a missing places instance', () => {

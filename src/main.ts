@@ -2934,6 +2934,7 @@ class Familylink extends utils.Adapter {
 								loggedIn: this.loggedIn,
 								polled: this.polledOnce,
 								browserMissing: this.session.browserMissing,
+								browserLibrary: this.session.browserLibrary,
 								children: this.children.length,
 								placesInstance: places,
 								placesRows: this.config.location ? rows : 0,

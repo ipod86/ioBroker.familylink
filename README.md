@@ -47,6 +47,10 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 The login uses an invisible Chrome that behaves like a normal browser (Google refuses browsers that report themselves as automated). Family Link has no official API: the adapter uses the same interface as the Family Link web app, which Google may change at any time.
 
+### Docker and minimal systems
+
+Chrome needs some libraries of the system (e.g. `libnss3`, `libgbm1`, `libasound2`) that Docker images and minimal installations often do not have. Then the login fails and the log and the system health name the missing library. Install the libraries with the package manager of the system; the list for Debian/Ubuntu is in the [puppeteer troubleshooting](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). With the official ioBroker Docker image add them to the environment variable `PACKAGES` of the container, so they are installed again when the container is recreated. Alternatively enter the path of a Chrome or Chromium of the system in the setting "Path to Chrome or Chromium".
+
 ### Configuration
 
 | Option | Description |
@@ -143,6 +147,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 ### **WORK IN PROGRESS**
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
 - (ipod86) A configured path to Chrome is checked before it is used
+- (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
 
 ### 1.0.4 (2026-12-20)
 - (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
