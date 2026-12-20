@@ -127,24 +127,6 @@ export class IdAllocator {
 }
 
 /**
- * true for a child id part of the old development versions (the raw Google user id).
- *
- * @param key - object id part below children
- */
-export function isLegacyChildKey(key: string): boolean {
-	return /^\d{10,}$/.test(key);
-}
-
-/**
- * true for a device id part of the old development versions (the raw Google device id).
- *
- * @param key - object id part below devices
- */
-export function isLegacyDeviceKey(key: string): boolean {
-	return key.startsWith('aannn') && key.length > 30;
-}
-
-/**
  * Decides when something that disappeared from Google may be deleted: only from successful, non-empty answers,
  * and only after it was missing in two of them in a row (one odd answer must not delete a child's states).
  */

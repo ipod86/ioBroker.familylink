@@ -12,8 +12,6 @@
 
 ## Google Family Link adapter for ioBroker
 
-**Deutsche Anleitung: [README.de.md](README.de.md)**
-
 Screen time, daily limits, device lock, time bonus and location of the children supervised with [Google Family Link](https://families.google.com/familylink/).
 
 ### Disclaimer
@@ -66,7 +64,7 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 
 In AURA, vis-2 or devices add the widget "Family Link child" and choose the child; content and colors are set in the widget itself. Several widgets can share one setting instead: with the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`). The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org, the app icons come from Google's servers (both can be switched off). In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
-The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
+The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The Chrome profile of the login (also in the data directory of the instance) holds the signed-in Google session, so it can be renewed without the password; protect the ioBroker host and its backups like the Google account itself. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
 ### States
 
@@ -132,11 +130,20 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - The Family Link endpoints and payloads follow [HAFamilyLink](https://github.com/noiwid/HAFamilyLink) (MIT) for Home Assistant.
 - The Google login is based on [ioBroker.google-sharedlocations2](https://github.com/Garfonso/ioBroker.google-sharedlocations2) (MIT) by Garfonso.
 
+## Documentation
+
+- [Benutzerhandbuch (Deutsch)](doc/de/README.md)
+
 ## Changelog
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
+- (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
+- (ipod86) The raw debug states are only deleted when they have no history or other custom settings
+
 ### 1.0.2 (2026-12-20)
 - (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 

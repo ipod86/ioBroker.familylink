@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { firstName, IdAllocator, isLegacyChildKey, isLegacyDeviceKey, MissingTracker, sanitizeName } from './ids';
+import { firstName, IdAllocator, MissingTracker, sanitizeName } from './ids';
 
 // same as utils.FORBIDDEN_CHARS of adapter-core
 const FORBIDDEN = /[^._\-/ :!#$%&()+=@^{}|~\p{Ll}\p{Lu}\p{Nd}]+/gu;
@@ -43,15 +43,6 @@ describe('ids', () => {
 			ids.entries().map(([g]) => g),
 			['dev-a', 'dev-c', 'dev-d', 'dev-e'],
 		);
-	});
-
-	it('recognises the ids of the old versions', () => {
-		assert.equal(isLegacyChildKey('100000000000000000042'), true);
-		assert.equal(isLegacyChildKey('Max-Moritz'), false);
-		assert.equal(isLegacyChildKey('2024'), false);
-		assert.equal(isLegacyDeviceKey('aannnppaexampleexampleexampleexampleexample'), true);
-		assert.equal(isLegacyDeviceKey('aannn_Tablet'), false);
-		assert.equal(isLegacyDeviceKey('Tab_Max-Moritz'), false);
 	});
 
 	it('deletes only after two successful answers without the key', () => {

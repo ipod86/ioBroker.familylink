@@ -74,9 +74,7 @@
 			"family link",
 			"google",
 			"parental control",
-			"Kindersicherung",
 			"screen time",
-			"Bildschirmzeit",
 			"children",
 			"location",
 			"vis-2",
@@ -94,6 +92,10 @@
 		"enabled": true,
 		"extIcon": "https://raw.githubusercontent.com/ipod86/ioBroker.familylink/main/admin/familylink.png",
 		"readme": "https://github.com/ipod86/ioBroker.familylink/blob/main/README.md",
+		"docs": {
+			"en": "README.md",
+			"de": "doc/de/README.md"
+		},
 		"loglevel": "info",
 		"tier": 3,
 		"nogit": true,

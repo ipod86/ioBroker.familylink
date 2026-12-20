@@ -176,7 +176,7 @@ export class GoogleSession {
 			this.browserMissing = /Could not find Chrome/i.test(message);
 			if (this.browserMissing) {
 				this.log.error(
-					'Chrome for the Google login is missing. It is installed together with the adapter; install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.',
+					'Chrome for the Google login is missing. It is installed together with the adapter: install the adapter again. On ARM (e.g. Raspberry Pi) a Chrome or Chromium of the system is needed, see the README.',
 				);
 			}
 			return undefined;
