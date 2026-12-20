@@ -1,15 +1,15 @@
 /* global ResizeObserver, document, Element, HTMLSelectElement, HTMLInputElement */
 /*
  * Web component <iob-familylink-child>: one child of Google Family Link in AURA, vis-2, devices and admin.
- * Choose the child, done. Everything else (blocks, colors) comes either from the tab "Widget" of the
- * adapter instance (state <instance>.widget.settings) or from the settings of the widget itself.
+ * Choose the child, done. Blocks and colors come from the settings of the widget itself; the instance
+ * only gives the protection for all widgets (state <instance>.widget.settings: PIN, display only).
  * The component only reads and writes states of the adapter; it never sees the Google login.
  */
 import { IobWebComponent, defineWebComponent } from '@iobroker/web-components/element';
 import Leaflet from 'leaflet';
 import leafletCss from 'leaflet/dist/leaflet.css';
 
-/** Defaults, the same as in native of io-package.json (widget<Key>) and in the manifest */
+/** Defaults, the same as in the manifest */
 export const DEFAULTS = {
 	showHeader: true,
 	showRequests: true,
@@ -1122,8 +1122,8 @@ class FamilyLinkChild extends IobWebComponent {
 	/** @returns {typeof DEFAULTS & {follow: boolean}} effective settings: own ones or those of the instance */
 	get cfg() {
 		const s = this.settings || {};
-		// own settings unless the widget explicitly takes them from the instance
-		const src = s.mode !== 'adapter' ? s : parse(this.val(`${this.inst}.widget.settings`), {});
+		// own settings; an older widget with the source "adapter" simply gets the defaults
+		const src = s;
 		const out = { ...DEFAULTS };
 		for (const k of Object.keys(DEFAULTS)) {
 			const v = src[k];

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { nativeKey, WIDGET_DEFAULTS, widgetSettings, type WidgetKey } from './widget';
+import { widgetProtection } from './widget';
 
 const root = join(__dirname, '..', '..');
 /** A node of a JSON file */
@@ -29,57 +29,55 @@ function collectItems(tree: Node, out: Record<string, Node> = {}): Record<string
 	return out;
 }
 
+/** @returns the DEFAULTS of the component */
+function componentDefaults(): Node {
+	const source = readFileSync(join(root, 'src-webcomponents', 'familylink-child.js'), 'utf8');
+	const block = /export const DEFAULTS = (\{[\s\S]*?\n\});/.exec(source)?.[1] ?? '';
+	return JSON.parse(
+		block
+			.replace(/(\w+):/g, '"$1":')
+			.replace(/'/g, '"')
+			.replace(/,(\s*\})/, '$1'),
+	) as Node;
+}
+
 describe('widget settings', () => {
-	const keys = Object.keys(WIDGET_DEFAULTS) as WidgetKey[];
-
-	it('native of io-package.json has every widget setting with the same default', () => {
-		const native = node(readJson('io-package.json').native);
-		for (const key of keys) {
-			assert.deepEqual(native[nativeKey(key)], WIDGET_DEFAULTS[key], nativeKey(key));
-		}
-	});
-
-	it('the manifest offers every setting in its own mode, with the same default', () => {
+	it('the manifest offers every setting of the component with the same default', () => {
 		const items = collectItems(node(readJson('src-webcomponents/familylink-child.json').settings));
-		for (const key of keys) {
+		for (const [key, def] of Object.entries(componentDefaults())) {
 			assert.ok(items[key], `manifest misses ${key}`);
-			assert.deepEqual(items[key].default, WIDGET_DEFAULTS[key], key);
-			assert.match(String(items[key].hidden), /data\.mode === 'adapter'/, key);
+			assert.deepEqual(items[key].default, def, key);
 		}
 		assert.equal(items.child.command, 'getChildFolders');
 		assert.equal(items.follow.type, 'checkbox');
+		assert.equal(items.mode, undefined);
 	});
 
-	it('the instance settings page has a field for every setting', () => {
+	it('the instance only has the protection settings', () => {
+		const native = node(readJson('io-package.json').native);
+		assert.deepEqual(
+			Object.keys(native).filter(k => k.startsWith('widget')),
+			['widgetReadOnly', 'widgetPin', 'widgetPinMinutes'],
+		);
 		const items = collectItems(readJson('admin/jsonConfig.json'));
-		for (const key of keys) {
-			assert.ok(items[nativeKey(key)], `jsonConfig misses ${nativeKey(key)}`);
+		for (const key of ['widgetReadOnly', 'widgetPin', 'widgetPinMinutes']) {
+			assert.ok(items[key], `jsonConfig misses ${key}`);
 		}
 	});
 
-	it('the component uses the same defaults', () => {
-		const source = readFileSync(join(root, 'src-webcomponents', 'familylink-child.js'), 'utf8');
-		const block = /export const DEFAULTS = (\{[\s\S]*?\n\});/.exec(source)?.[1] ?? '';
-		const parsed = JSON.parse(
-			block
-				.replace(/(\w+):/g, '"$1":')
-				.replace(/'/g, '"')
-				.replace(/,(\s*\})/, '$1'),
-		);
-		assert.deepEqual(parsed, WIDGET_DEFAULTS);
+	it('gives the widgets only whether a PIN is set, never the PIN', () => {
+		const p = widgetProtection({ widgetReadOnly: true, widgetPin: ' 1234 ', widgetPinMinutes: 5 });
+		assert.deepEqual(p, { readOnly: true, pin: true, pinMinutes: 5 });
+		assert.ok(!JSON.stringify(p).includes('1234'));
 	});
 
 	it('fills missing or wrong values with the defaults', () => {
-		const s = widgetSettings({
-			widgetShowMap: true,
-			widgetTopAppsCount: '7',
-			widgetTheme: '',
-			widgetMapHeight: 'x',
+		assert.deepEqual(widgetProtection({}), { readOnly: false, pin: false, pinMinutes: 2 });
+		assert.deepEqual(widgetProtection({ widgetPin: '  ', widgetPinMinutes: 'x' }), {
+			readOnly: false,
+			pin: false,
+			pinMinutes: 2,
 		});
-		assert.equal(s.showMap, true);
-		assert.equal(s.topAppsCount, 7);
-		assert.equal(s.theme, 'dark');
-		assert.equal(s.mapHeight, WIDGET_DEFAULTS.mapHeight);
-		assert.equal(s.showHeader, true);
+		assert.equal(widgetProtection({ widgetPinMinutes: 500 }).pinMinutes, 60);
 	});
 });

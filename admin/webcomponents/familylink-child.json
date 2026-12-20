@@ -54,57 +54,6 @@
 					"zh-cn": "常规"
 				},
 				"items": {
-					"mode": {
-						"type": "select",
-						"label": {
-							"en": "Source",
-							"de": "Quelle",
-							"ru": "Источник",
-							"pt": "Origem",
-							"nl": "Bron",
-							"fr": "Source",
-							"it": "Origine",
-							"es": "Origen",
-							"pl": "Źródło",
-							"uk": "Джерело",
-							"zh-cn": "来源"
-						},
-						"default": "custom",
-						"options": [
-							{
-								"value": "custom",
-								"label": {
-									"en": "Own settings here",
-									"de": "Eigene Einstellungen hier",
-									"ru": "Собственные настройки здесь",
-									"pt": "Definições próprias aqui",
-									"nl": "Eigen instellingen hier",
-									"fr": "Réglages propres ici",
-									"it": "Impostazioni proprie qui",
-									"es": "Ajustes propios aquí",
-									"pl": "Własne ustawienia tutaj",
-									"uk": "Власні налаштування тут",
-									"zh-cn": "在此自定义设置"
-								}
-							},
-							{
-								"value": "adapter",
-								"label": {
-									"en": "Widget from the adapter settings",
-									"de": "Widget aus den Adapter-Einstellungen",
-									"ru": "Виджет из настроек адаптера",
-									"pt": "Widget das definições do adaptador",
-									"nl": "Widget uit de adapterinstellingen",
-									"fr": "Widget selon les réglages de l'adaptateur",
-									"it": "Widget dalle impostazioni dell'adattatore",
-									"es": "Widget según los ajustes del adaptador",
-									"pl": "Widżet z ustawień adaptera",
-									"uk": "Віджет із налаштувань адаптера",
-									"zh-cn": "使用适配器设置中的小部件"
-								}
-							}
-						]
-					},
 					"child": {
 						"type": "selectSendTo",
 						"command": "getChildFolders",
@@ -164,23 +113,6 @@
 							"uk": "Колір тексту й акценту з теми, прозорий фон",
 							"zh-cn": "文字和强调色取自主题，背景透明"
 						}
-					},
-					"adapterInfo": {
-						"type": "staticText",
-						"text": {
-							"en": "Content and colors come from the tab \"Widget\" in the settings of the adapter instance.",
-							"de": "Inhalt und Farben kommen aus dem Reiter „Widget“ in den Einstellungen der Adapter-Instanz.",
-							"ru": "Содержимое и цвета берутся со вкладки «Widget» в настройках экземпляра адаптера.",
-							"pt": "O conteúdo e as cores vêm do separador \"Widget\" nas definições da instância do adaptador.",
-							"nl": "Inhoud en kleuren komen uit het tabblad \"Widget\" in de instellingen van de adapterinstantie.",
-							"fr": "Le contenu et les couleurs proviennent de l'onglet « Widget » des réglages de l'instance de l'adaptateur.",
-							"it": "Contenuto e colori provengono dalla scheda «Widget» nelle impostazioni dell'istanza dell'adattatore.",
-							"es": "El contenido y los colores vienen de la pestaña «Widget» en los ajustes de la instancia del adaptador.",
-							"pl": "Treść i kolory pochodzą z karty „Widget” w ustawieniach instancji adaptera.",
-							"uk": "Вміст і кольори беруться з вкладки «Widget» у налаштуваннях екземпляра адаптера.",
-							"zh-cn": "内容和颜色来自适配器实例设置中的“Widget”选项卡。"
-						},
-						"hidden": "data.mode !== 'adapter'"
 					}
 				}
 			},
@@ -215,8 +147,7 @@
 							"uk": "Заголовок з ім'ям і батареєю",
 							"zh-cn": "带姓名和电量的标题"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showScreenTime": {
 						"type": "checkbox",
@@ -233,8 +164,7 @@
 							"uk": "Екранний час сьогодні",
 							"zh-cn": "今日屏幕使用时间"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showDevices": {
 						"type": "checkbox",
@@ -251,8 +181,7 @@
 							"uk": "Пристрої з екранним часом, лімітом і батареєю",
 							"zh-cn": "设备的屏幕时间、限制和电量"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showTopApps": {
 						"type": "checkbox",
@@ -269,8 +198,7 @@
 							"uk": "Найуживаніші застосунки сьогодні",
 							"zh-cn": "今日最常用的应用"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"topAppsCount": {
 						"type": "number",
@@ -290,7 +218,7 @@
 						"min": 1,
 						"max": 20,
 						"default": 5,
-						"hidden": "data.mode === 'adapter' || !data.showTopApps"
+						"hidden": "!data.showTopApps"
 					},
 					"appIcons": {
 						"type": "checkbox",
@@ -307,8 +235,7 @@
 							"uk": "Значки застосунків (завантажуються з Google)",
 							"zh-cn": "应用图标（从 Google 加载）"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showWeek": {
 						"type": "checkbox",
@@ -325,8 +252,7 @@
 							"uk": "Екранний час за останні 7 днів",
 							"zh-cn": "最近 7 天的屏幕使用时间"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showRequests": {
 						"type": "checkbox",
@@ -343,8 +269,7 @@
 							"uk": "Запити дитини (дзвіночок зі схваленням і відхиленням)",
 							"zh-cn": "孩子的请求（铃铛，可批准或拒绝）"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showSchedule": {
 						"type": "checkbox",
@@ -361,8 +286,7 @@
 							"uk": "Час сну та шкільний час сьогодні",
 							"zh-cn": "今日就寝和上学时间"
 						},
-						"default": true,
-						"hidden": "data.mode === 'adapter'"
+						"default": true
 					},
 					"showMap": {
 						"type": "checkbox",
@@ -379,8 +303,7 @@
 							"uk": "Карта з місцезнаходженням",
 							"zh-cn": "显示位置的地图"
 						},
-						"default": false,
-						"hidden": "data.mode === 'adapter'"
+						"default": false
 					},
 					"mapHeight": {
 						"type": "number",
@@ -400,7 +323,7 @@
 						"min": 80,
 						"max": 600,
 						"default": 180,
-						"hidden": "data.mode === 'adapter' || !data.showMap"
+						"hidden": "!data.showMap"
 					},
 					"mapZoom": {
 						"type": "number",
@@ -420,7 +343,7 @@
 						"min": 5,
 						"max": 19,
 						"default": 15,
-						"hidden": "data.mode === 'adapter' || !data.showMap"
+						"hidden": "!data.showMap"
 					},
 					"showControl": {
 						"type": "checkbox",
@@ -437,8 +360,7 @@
 							"uk": "Керування: блокування та бонусний час",
 							"zh-cn": "控制：锁定和奖励时间"
 						},
-						"default": false,
-						"hidden": "data.mode === 'adapter'"
+						"default": false
 					},
 					"readOnly": {
 						"type": "checkbox",
@@ -455,8 +377,7 @@
 							"uk": "Лише перегляд (без керування)",
 							"zh-cn": "仅显示（无操作）"
 						},
-						"default": false,
-						"hidden": "data.mode === 'adapter'"
+						"default": false
 					},
 					"bonusSteps": {
 						"type": "text",
@@ -487,7 +408,7 @@
 							"zh-cn": "最多 4 个值，用逗号分隔，例如 15, 30, 60"
 						},
 						"default": "15,30,60",
-						"hidden": "data.mode === 'adapter' || !data.showControl"
+						"hidden": "!data.showControl"
 					},
 					"showApps": {
 						"type": "checkbox",
@@ -504,8 +425,7 @@
 							"uk": "Керування застосунками: дозволити, заблокувати, ліміт",
 							"zh-cn": "应用管理：允许、屏蔽、限制"
 						},
-						"default": false,
-						"hidden": "data.mode === 'adapter'"
+						"default": false
 					},
 					"appsHeight": {
 						"type": "number",
@@ -525,7 +445,7 @@
 						"min": 120,
 						"max": 800,
 						"default": 260,
-						"hidden": "data.mode === 'adapter' || !data.showApps"
+						"hidden": "!data.showApps"
 					},
 					"compact": {
 						"type": "checkbox",
@@ -542,8 +462,7 @@
 							"uk": "Компактний вигляд (менше відступів, без заголовків блоків)",
 							"zh-cn": "紧凑视图（间距更小，不显示区块标题）"
 						},
-						"default": false,
-						"hidden": "data.mode === 'adapter'"
+						"default": false
 					},
 					"order": {
 						"type": "text",
@@ -573,8 +492,7 @@
 							"uk": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
 							"zh-cn": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。"
 						},
-						"default": "screenTime,week,devices,topApps,schedule,map,apps",
-						"hidden": "data.mode === 'adapter'"
+						"default": "screenTime,week,devices,topApps,schedule,map,apps"
 					},
 					"hideDevices": {
 						"type": "text",
@@ -604,8 +522,7 @@
 							"uk": "Імена або ключі об'єктів пристроїв через кому",
 							"zh-cn": "设备名称或对象键，用逗号分隔"
 						},
-						"default": "",
-						"hidden": "data.mode === 'adapter'"
+						"default": ""
 					},
 					"hdrCollapse": {
 						"type": "header",
@@ -621,8 +538,7 @@
 							"pl": "Zwijane bloki (na starcie zwinięte)",
 							"uk": "Згортані блоки (спочатку згорнуті)",
 							"zh-cn": "可折叠区块（初始为折叠）"
-						},
-						"hidden": "data.mode === 'adapter'"
+						}
 					},
 					"collapseWeek": {
 						"type": "checkbox",
@@ -640,7 +556,7 @@
 							"zh-cn": "最近 7 天的屏幕使用时间"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showWeek"
+						"hidden": "!data.showWeek"
 					},
 					"collapseDevices": {
 						"type": "checkbox",
@@ -658,7 +574,7 @@
 							"zh-cn": "设备的屏幕时间、限制和电量"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showDevices"
+						"hidden": "!data.showDevices"
 					},
 					"collapseTopApps": {
 						"type": "checkbox",
@@ -676,7 +592,7 @@
 							"zh-cn": "今日最常用的应用"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showTopApps"
+						"hidden": "!data.showTopApps"
 					},
 					"collapseSchedule": {
 						"type": "checkbox",
@@ -694,7 +610,7 @@
 							"zh-cn": "今日就寝和上学时间"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showSchedule"
+						"hidden": "!data.showSchedule"
 					},
 					"collapseMap": {
 						"type": "checkbox",
@@ -712,7 +628,7 @@
 							"zh-cn": "显示位置的地图"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showMap"
+						"hidden": "!data.showMap"
 					},
 					"collapseApps": {
 						"type": "checkbox",
@@ -730,7 +646,7 @@
 							"zh-cn": "应用管理：允许、屏蔽、限制"
 						},
 						"default": false,
-						"hidden": "data.mode === 'adapter' || !data.showApps"
+						"hidden": "!data.showApps"
 					}
 				}
 			},
@@ -768,8 +684,7 @@
 						"min": 70,
 						"max": 150,
 						"step": 5,
-						"default": 100,
-						"hidden": "data.mode === 'adapter'"
+						"default": 100
 					},
 					"theme": {
 						"type": "select",
@@ -787,7 +702,7 @@
 							"zh-cn": "颜色"
 						},
 						"default": "dark",
-						"hidden": "data.mode === 'adapter' || data.follow",
+						"hidden": "data.follow",
 						"options": [
 							{
 								"value": "dark",
@@ -855,7 +770,7 @@
 							"zh-cn": "背景颜色"
 						},
 						"default": "#1e1e1e",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					},
 					"textColor": {
 						"type": "color",
@@ -873,7 +788,7 @@
 							"zh-cn": "文字颜色"
 						},
 						"default": "#ffffff",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					},
 					"accentColor": {
 						"type": "color",
@@ -891,7 +806,7 @@
 							"zh-cn": "强调色"
 						},
 						"default": "#4caf50",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					},
 					"barColor": {
 						"type": "color",
@@ -909,7 +824,7 @@
 							"zh-cn": "条形颜色"
 						},
 						"default": "#2196f3",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					},
 					"warnColor": {
 						"type": "color",
@@ -927,7 +842,7 @@
 							"zh-cn": "警告颜色（已达限制）"
 						},
 						"default": "#fb8c00",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					},
 					"errColor": {
 						"type": "color",
@@ -945,7 +860,7 @@
 							"zh-cn": "锁定和屏蔽的颜色"
 						},
 						"default": "#e53935",
-						"hidden": "data.mode === 'adapter' || data.follow || data.theme !== 'custom'"
+						"hidden": "data.follow || data.theme !== 'custom'"
 					}
 				}
 			}

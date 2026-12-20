@@ -11,7 +11,7 @@ import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, MissingTracker, sanitizeName } from './lib/ids';
 import { PinGuard } from './lib/pin';
-import { widgetSettings } from './lib/widget';
+import { widgetProtection } from './lib/widget';
 import { COMMANDS, HELP } from './lib/help';
 import { healthFindings } from './lib/health';
 import {
@@ -215,12 +215,8 @@ class Familylink extends utils.Adapter {
 		});
 		await this.setState(
 			'widget.settings',
-			JSON.stringify({
-				...widgetSettings(this.config as unknown as Record<string, unknown>),
-				// only whether a PIN is set, never the PIN itself
-				pin: !!(this.config.widgetPin || '').trim(),
-				pinMinutes: Math.min(60, Math.max(1, Math.round(Number(this.config.widgetPinMinutes) || 2))),
-			}),
+			// protection for all widgets: only whether a PIN is set, never the PIN itself
+			JSON.stringify(widgetProtection(this.config)),
 			true,
 		);
 		await this.loadStored();
