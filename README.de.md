@@ -135,7 +135,7 @@ Kontakte, Webfilter, Google Play und Benachrichtigungen werden alle 30 Minuten g
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.2 (2026-12-20)
 - (ipod86) Widget: App-Icons vor den Namen in der Liste der meistgenutzten Apps und in der App-Verwaltung (optional, standardmäßig an)
 
 ### 1.0.1 (2026-12-20)
