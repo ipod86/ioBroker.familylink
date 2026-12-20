@@ -36,6 +36,7 @@ function firstName(displayName) {
 }
 class IdAllocator {
   byGoogleId = /* @__PURE__ */ new Map();
+  /** Taken id parts, lower case: ids that differ only by case would collide in some databases. */
   used = /* @__PURE__ */ new Set();
   /**
    * Create the allocator.
@@ -46,10 +47,10 @@ class IdAllocator {
   constructor(existing = [], reserved = []) {
     for (const [googleId, key] of existing) {
       this.byGoogleId.set(googleId, key);
-      this.used.add(key);
+      this.used.add(key.toLowerCase());
     }
     for (const key of reserved) {
-      this.used.add(key);
+      this.used.add(key.toLowerCase());
     }
   }
   /**
@@ -66,11 +67,11 @@ class IdAllocator {
     }
     const base = sanitizeName(name, forbidden);
     let candidate = base;
-    for (let n = 2; this.used.has(candidate); n++) {
+    for (let n = 2; this.used.has(candidate.toLowerCase()); n++) {
       candidate = `${base}_${n}`;
     }
     this.byGoogleId.set(googleId, candidate);
-    this.used.add(candidate);
+    this.used.add(candidate.toLowerCase());
     return candidate;
   }
   /**
@@ -94,7 +95,7 @@ class IdAllocator {
     const key = this.byGoogleId.get(googleId);
     if (key !== void 0) {
       this.byGoogleId.delete(googleId);
-      this.used.delete(key);
+      this.used.delete(key.toLowerCase());
     }
   }
   /**

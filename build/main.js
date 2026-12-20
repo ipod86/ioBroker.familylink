@@ -71,6 +71,12 @@ class Familylink extends utils.Adapter {
   pollTimer;
   polling = false;
   pollAgain = false;
+  /** Writable states without a value of their own (buttons, inputs): confirmed as sent. */
+  commandOnly = /* @__PURE__ */ new Set();
+  /** Limit of the wait in onUnload (adapter timers are already stopped there). */
+  unloadTimer;
+  /** Objects kept because of custom settings (warned once). */
+  keptForCustom = /* @__PURE__ */ new Set();
   unloading = false;
   failedLogins = 0;
   lastLoginAttempt = 0;
@@ -132,7 +138,9 @@ class Familylink extends utils.Adapter {
       common: { name: "Files of the instance", type: "meta.user" },
       native: {}
     });
-    this.api = new import_api.FamilyLinkApi((endpoint, childId, data) => void this.storeRaw(endpoint, childId, data));
+    this.api = new import_api.FamilyLinkApi(
+      (endpoint, childId, data) => void this.storeRaw(endpoint, childId, data).catch(() => void 0)
+    );
     this.actions = new import_actions.FamilyLinkActions(this.api, void 0, (ms) => this.delay(ms), {
       lockKeepsAllowedApps: this.config.lockKeepsAllowedApps !== false
     });
@@ -199,7 +207,7 @@ class Familylink extends utils.Adapter {
     }
     this.pollTimer = this.setTimeout(() => {
       this.pollTimer = void 0;
-      void this.poll().finally(() => this.schedulePoll(this.nextDelayMs()));
+      void this.poll().catch((e) => this.log.error(`Polling failed: ${e.message}`)).finally(() => this.schedulePoll(this.pollAgain ? 1e3 : this.nextDelayMs()));
     }, delayMs);
   }
   async isSessionWorking(cookies) {
@@ -313,6 +321,7 @@ class Familylink extends utils.Adapter {
       this.pollAgain = true;
       return;
     }
+    this.pollAgain = false;
     this.polling = true;
     try {
       if (!this.api.hasSession() && !await this.ensureLogin()) {
@@ -377,10 +386,6 @@ class Familylink extends utils.Adapter {
       }
     } finally {
       this.polling = false;
-      if (this.pollAgain && !this.unloading) {
-        this.pollAgain = false;
-        this.schedulePoll(1e3);
-      }
     }
   }
   /**
@@ -402,7 +407,9 @@ class Familylink extends utils.Adapter {
         continue;
       }
       this.log.info(`Child ${key} is no longer in the family, deleting its states.`);
-      await this.delObjectAsync(`children.${key}`, { recursive: true }).catch(() => void 0);
+      if (!await this.deleteUnlessUsed(`children.${key}`, true)) {
+        continue;
+      }
       this.forget(`children.${key}`);
       const rawKey = childId.replace(this.FORBIDDEN_CHARS, "_").replace(/[.\s]/g, "_");
       await this.delObjectAsync(`raw.${rawKey}`, { recursive: true }).catch(() => void 0);
@@ -594,9 +601,10 @@ class Familylink extends utils.Adapter {
       for (const [deviceId, dKey] of allocator.entries()) {
         if (goneDevices.includes(deviceId)) {
           this.log.info(`Device ${dKey} of ${child.name} is no longer in Family Link, deleting its states.`);
-          await this.delObjectAsync(`${base}.devices.${dKey}`, { recursive: true }).catch(() => void 0);
-          this.forget(`${base}.devices.${dKey}`);
-          allocator.remove(deviceId);
+          if (await this.deleteUnlessUsed(`${base}.devices.${dKey}`, true)) {
+            this.forget(`${base}.devices.${dKey}`);
+            allocator.remove(deviceId);
+          }
         }
       }
     }
@@ -1111,8 +1119,9 @@ class Familylink extends utils.Adapter {
         continue;
       }
       this.log.debug(`Deleting ${local}: no longer delivered.`);
-      await this.delObjectAsync(local).catch(() => void 0);
-      this.ensured.delete(local);
+      if (await this.deleteUnlessUsed(local)) {
+        this.ensured.delete(local);
+      }
     }
   }
   /**
@@ -1128,8 +1137,9 @@ class Familylink extends utils.Adapter {
         continue;
       }
       this.ensured.add(`${id}#removed`);
-      this.ensured.delete(id);
-      await this.delObjectAsync(id).catch(() => void 0);
+      if (await this.deleteUnlessUsed(id)) {
+        this.ensured.delete(id);
+      }
     }
   }
   async updateToday(base, now, windows, timeLimit, policy) {
@@ -1392,7 +1402,7 @@ class Familylink extends utils.Adapter {
         {
           name: "Who may call and text",
           type: "number",
-          role: "level.mode",
+          role: "level",
           states: CONTACT_LEVELS,
           ...RW
         },
@@ -1407,7 +1417,7 @@ class Familylink extends utils.Adapter {
       await this.ensureObject(wBase, "channel", "Chrome and web");
       await this.writeState(
         `${wBase}.filter`,
-        { name: "Web filter", type: "string", role: "level.mode", states: WEB_FILTER_STATES, ...RW },
+        { name: "Web filter", type: "string", role: "text", states: WEB_FILTER_STATES, ...RW },
         lists.filterLevel
       );
       await this.writeState(
@@ -1521,7 +1531,7 @@ class Familylink extends utils.Adapter {
    * @param value - selected value
    */
   async writeSelect(id, name, options, value) {
-    await this.writeState(id, { name, type: "string", role: "level.mode", states: options, ...RW }, void 0);
+    await this.writeState(id, { name, type: "string", role: "text", states: options, ...RW }, void 0);
     await this.setStatesList(id, options);
     await this.setStateChangedAsync(id, value, true);
   }
@@ -1678,9 +1688,10 @@ class Familylink extends utils.Adapter {
       for (const [pkg, aKey] of allocator.entries()) {
         if (goneApps.includes(pkg)) {
           this.log.debug(`App ${pkg} of ${child.name} is gone, deleting its states.`);
-          await this.delObjectAsync(`${base}.apps.${aKey}`, { recursive: true }).catch(() => void 0);
-          this.forget(`${base}.apps.${aKey}`);
-          allocator.remove(pkg);
+          if (await this.deleteUnlessUsed(`${base}.apps.${aKey}`, true)) {
+            this.forget(`${base}.apps.${aKey}`);
+            allocator.remove(pkg);
+          }
         }
       }
     }
@@ -1852,7 +1863,9 @@ class Familylink extends utils.Adapter {
     for (const row of view.rows) {
       const key = row.id.slice(this.namespace.length + base.length + 2);
       if (/^\d+$/.test(key) && Number(key) > slots.length) {
-        await this.delObjectAsync(`${base}.${key}`, { recursive: true }).catch(() => void 0);
+        if (!await this.deleteUnlessUsed(`${base}.${key}`, true)) {
+          continue;
+        }
         for (const id of [...this.ensured]) {
           if (id === `${base}.${key}` || id.startsWith(`${base}.${key}.`)) {
             this.ensured.delete(id);
@@ -1986,20 +1999,66 @@ class Familylink extends utils.Adapter {
     if (this.ensured.has(id)) {
       return;
     }
-    await this.setObjectNotExistsAsync(id, { type, common: { name }, native });
-    await this.extendObjectAsync(id, { common: { name }, native });
+    const existing = await this.getObjectAsync(id);
+    if (!existing) {
+      await this.setObjectNotExistsAsync(id, { type, common: { name }, native: { ...native, sourceName: name } });
+    } else if (existing.native?.sourceName !== name || Object.entries(native).some(([k, v]) => existing.native?.[k] !== v)) {
+      await this.extendObjectAsync(id, {
+        ...existing.native?.sourceName !== name ? { common: { name } } : {},
+        native: { ...native, sourceName: name }
+      });
+    }
     this.ensured.add(id);
   }
   /**
-   * Create the state once and write the value if it changed.
+   * Delete an object of the adapter (with its children), unless the user set up history or other custom settings
+   * on it or below it: then it stays and a warning says so (once per object and start).
+   *
+   * @param id - object id without namespace
+   * @param recursive - with the objects below
+   * @returns true if it was deleted
+   */
+  async deleteUnlessUsed(id, recursive = false) {
+    const own = await this.getObjectAsync(id).catch(() => null);
+    const below = recursive ? Object.values(await this.getForeignObjectsAsync(`${this.namespace}.${id}.*`).catch(() => ({}))) : [];
+    const used = [own, ...below].find((o) => {
+      const custom = o?.common?.custom;
+      return !!custom && Object.keys(custom).length > 0;
+    });
+    if (used) {
+      if (!this.keptForCustom.has(id)) {
+        this.keptForCustom.add(id);
+        this.log.warn(
+          `${id} is no longer sent by Google, but it is kept because ${used._id} has history or other custom settings. Delete it by hand when it is no longer needed.`
+        );
+      }
+      return false;
+    }
+    await this.delObjectAsync(id, { recursive }).catch(() => void 0);
+    return true;
+  }
+  /**
+   * Bring a state that an older version created up to date: role, type, read, write, unit, min and max.
+   * The name, custom settings and history of the user stay.
    *
    * @param id - state id
-   * @param common - common part of the object
-   * @param value - value to write, undefined = only create the object
+   * @param stored - common of the existing object
+   * @param wanted - common the adapter writes now
    */
+  async updateDefinition(id, stored, wanted) {
+    const changes = {};
+    for (const key of ["role", "type", "read", "write", "unit", "min", "max"]) {
+      if (wanted[key] !== void 0 && stored[key] !== wanted[key]) {
+        Object.assign(changes, { [key]: wanted[key] });
+      }
+    }
+    if (Object.keys(changes).length) {
+      this.log.debug(`Updating the definition of ${id}: ${JSON.stringify(changes)}`);
+      await this.extendObjectAsync(id, { common: changes });
+    }
+  }
   /**
-   * Replace the allowed values (common.states) of a command state, only when they changed. Without entries the
-   * list is removed, so the state stays a free input.
+   * Replace the allowed values (common.states) of a command state, only when they changed.
    *
    * @param id - state id
    * @param states - value -> label
@@ -2010,15 +2069,28 @@ class Familylink extends utils.Adapter {
       return;
     }
     await this.extendObjectAsync(id, { common: { states: null } });
-    if (Object.keys(states).length) {
-      await this.extendObjectAsync(id, { common: { states } });
-    }
+    await this.extendObjectAsync(id, { common: { states: Object.keys(states).length ? states : { "": "-" } } });
     this.statesLists.set(id, key);
   }
+  /**
+   * Create the state once (or bring its definition up to date) and write the value if it changed.
+   *
+   * @param id - state id
+   * @param common - common part of the object
+   * @param value - value to write, undefined = only create the object
+   */
   async writeState(id, common, value) {
     this.written.add(id);
+    if (value === void 0 && common.write) {
+      this.commandOnly.add(id);
+    }
     if (!this.ensured.has(id)) {
-      await this.setObjectNotExistsAsync(id, { type: "state", common, native: {} });
+      const existing = await this.getObjectAsync(id);
+      if (!existing) {
+        await this.setObjectNotExistsAsync(id, { type: "state", common, native: {} });
+      } else {
+        await this.updateDefinition(id, existing.common, common);
+      }
       this.ensured.add(id);
     }
     if (value !== void 0) {
@@ -2067,6 +2139,7 @@ class Familylink extends utils.Adapter {
     try {
       if (local === "info.login") {
         this.log.info("New Google login requested.");
+        await this.setState(local, true, true);
         if (await this.ensureLogin(true)) {
           await this.poll();
         }
@@ -2074,6 +2147,7 @@ class Familylink extends utils.Adapter {
       }
       if (!this.loggedIn) {
         this.log.warn(`Cannot execute ${local}: not logged in to Family Link.`);
+        await this.confirmUnchanged(local, state);
         return;
       }
       const parts = local.split(".");
@@ -2084,10 +2158,12 @@ class Familylink extends utils.Adapter {
       const cache = this.cache.get(childId);
       if (!childId || !cache) {
         this.log.warn(`Cannot execute ${local}: unknown child.`);
+        await this.confirmUnchanged(local, state);
         return;
       }
       const confirmed = await this.runCommand(parts, childId, cache, state);
       if (confirmed === void 0) {
+        await this.confirmUnchanged(local, state);
         return;
       }
       await this.setState(local, confirmed, true);
@@ -2102,7 +2178,26 @@ class Familylink extends utils.Adapter {
       } else {
         this.log.error(`Command ${local} failed: ${e.message}`);
       }
+      await this.confirmUnchanged(local, state).catch(() => void 0);
+      const parts = local.split(".");
+      const childId = parts[0] === "children" ? await this.nativeId(`children.${parts[1]}`, "childId").catch(() => "") : "";
+      const cache = childId ? this.cache.get(childId) : void 0;
+      if (cache && (parts[2] === "web" || parts[2] === "play" || parts[3] === "contactRestriction")) {
+        cache.settingsReadAt = 0;
+      }
       this.schedulePoll(2e3);
+    }
+  }
+  /**
+   * Confirm a command that was not carried out. A pure command (button, write-only input) has no value to read
+   * back, so it is confirmed as it is; a state with a value gets the real value at the next poll.
+   *
+   * @param local - state id without namespace
+   * @param state - the command
+   */
+  async confirmUnchanged(local, state) {
+    if (this.commandOnly.has(local)) {
+      await this.setState(local, state.val, true);
     }
   }
   /**
@@ -2186,7 +2281,7 @@ class Familylink extends utils.Adapter {
         ),
         3e4
       );
-      return void 0;
+      return true;
     }
     if (parts.length === 3) {
       switch (section) {
@@ -2565,6 +2660,7 @@ class Familylink extends utils.Adapter {
               failedLogins: this.failedLogins,
               loggedIn: this.loggedIn,
               polled: this.polledOnce,
+              browserMissing: this.session.browserMissing,
               children: this.children.length,
               placesInstance: places,
               placesRows: this.config.location ? rows : 0,
@@ -2580,16 +2676,21 @@ class Familylink extends utils.Adapter {
   }
   onUnload(callback) {
     this.unloading = true;
-    try {
-      if (this.pollTimer) {
-        this.clearTimeout(this.pollTimer);
-        this.pollTimer = void 0;
-      }
-      void this.setState("info.connection", false, true);
-      void this.session?.stop();
-    } finally {
-      callback();
+    if (this.pollTimer) {
+      this.clearTimeout(this.pollTimer);
+      this.pollTimer = void 0;
     }
+    const stopped = Promise.all([
+      this.setState("info.connection", false, true).catch(() => void 0),
+      this.session?.stop().catch(() => void 0)
+    ]);
+    const limit = new Promise((resolve) => {
+      this.unloadTimer = globalThis.setTimeout(resolve, 2e3);
+    });
+    void Promise.race([stopped, limit]).finally(() => {
+      globalThis.clearTimeout(this.unloadTimer);
+      callback();
+    });
   }
 }
 class UnsupportedError extends Error {

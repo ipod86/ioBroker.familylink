@@ -6,6 +6,7 @@ const ok: HealthInput = {
 	failedLogins: 0,
 	loggedIn: true,
 	polled: true,
+	browserMissing: false,
 	children: 2,
 	placesInstance: '',
 	placesRows: 0,
@@ -28,6 +29,10 @@ describe('health', () => {
 	it('reports a login that fails repeatedly, not a single failure', () => {
 		assert.deepEqual(healthFindings({ ...ok, loggedIn: false, failedLogins: 1 }), []);
 		assert.equal(healthFindings({ ...ok, loggedIn: false, failedLogins: 2 })[0].check, 'loginRejected');
+	});
+
+	it('reports a missing browser', () => {
+		assert.equal(healthFindings({ ...ok, browserMissing: true })[0].check, 'browserMissing');
 	});
 
 	it('reports no children and a missing places instance', () => {

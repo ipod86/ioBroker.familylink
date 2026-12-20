@@ -35,10 +35,7 @@ __export(session_exports, {
 module.exports = __toCommonJS(session_exports);
 var import_puppeteer = __toESM(require("puppeteer"));
 var import_promises = require("node:fs/promises");
-var import_node_child_process = require("node:child_process");
-var import_node_util = require("node:util");
 var path = __toESM(require("node:path"));
-const execFileAsync = (0, import_node_util.promisify)(import_node_child_process.execFile);
 const LOGIN_SCREENSHOT_FILE = "login/current.png";
 const SESSION_FILE = "session.enc";
 const LOGIN_URL = "https://accounts.google.com/ServiceLogin?hl=en&continue=https://familylink.google.com/";
@@ -77,7 +74,8 @@ class GoogleSession {
   isSessionWorking;
   cookies = [];
   browser = null;
-  browserInstallTried = false;
+  /** Chrome for the login could not be found (for the system health). */
+  browserMissing = false;
   stopped = false;
   get log() {
     return this.host.log;
@@ -136,6 +134,7 @@ class GoogleSession {
         ignoreDefaultArgs: ["--enable-automation"],
         userDataDir: this.browserDir()
       });
+      this.browserMissing = false;
       const page = await this.browser.newPage();
       await page.evaluateOnNewDocument(() => {
         Object.defineProperty(navigator, "webdriver", { get: () => false });
@@ -151,29 +150,13 @@ class GoogleSession {
       const message = e.message;
       this.log.error(`Could not start the browser for the Google login: ${message}`);
       await this.cleanUp();
-      if (/Could not find Chrome/i.test(message) && !this.browserInstallTried) {
-        this.browserInstallTried = true;
-        if (await this.installBrowser()) {
-          return this.startBrowser();
-        }
+      this.browserMissing = /Could not find Chrome/i.test(message);
+      if (this.browserMissing) {
+        this.log.error(
+          'Chrome for the Google login is missing. It is installed together with the adapter; install the adapter again, or run "npx puppeteer browsers install chrome" in the ioBroker directory as the ioBroker user.'
+        );
       }
       return void 0;
-    }
-  }
-  /** Download the Chrome build the installed puppeteer expects (self-heal after a puppeteer update). */
-  async installBrowser() {
-    try {
-      this.log.info("Chrome is missing, downloading the matching version. This can take a while...");
-      const pkgPath = require.resolve("puppeteer/package.json");
-      const bin = JSON.parse(await (0, import_promises.readFile)(pkgPath, "utf8")).bin;
-      const binRel = typeof bin === "string" ? bin : bin.puppeteer;
-      const cliPath = path.join(path.dirname(pkgPath), binRel);
-      const { stdout } = await execFileAsync(process.execPath, [cliPath, "browsers", "install", "chrome"]);
-      this.log.info(`Chrome download finished: ${stdout.trim()}`);
-      return true;
-    } catch (e) {
-      this.log.error(`Could not download Chrome: ${e.message}`);
-      return false;
     }
   }
   /**
@@ -354,7 +337,7 @@ ${text.trim().slice(0, 2e3)}`,
         await this.wait(4e3);
         if (isLoginPage(page.url())) {
           step = "confirmation";
-          const timeout = this.host.config.challengeTimeout ?? 120;
+          const timeout = Math.min(Math.max(Number(this.host.config.challengeTimeout ?? 120) || 0, 0), 900);
           let confirmed = false;
           if (timeout > 0) {
             confirmed = await this.waitForLoginChallenge(page, timeout);

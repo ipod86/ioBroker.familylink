@@ -39,6 +39,14 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Debug option that stores every raw answer of the API, to find more data
 - Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today) and app management per device (allow, block, own limit). Colors of the visualization or own colors; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
+### Requirements
+
+- Node.js 22.12 or newer, js-controller 6.0.11 or newer, admin 7.8.23 or newer
+- A Google account of a **parent** in the Family Link family group
+- Chrome for the login: it comes with the dependency puppeteer and is downloaded during the installation of the adapter (about 170 MB, into the cache directory of the ioBroker user). Linux needs the usual system libraries of Chrome. Google offers no Chrome build for Linux on ARM (e.g. Raspberry Pi); there the login needs a Chrome or Chromium of the system, set with the environment variable `PUPPETEER_EXECUTABLE_PATH`.
+
+The login uses an invisible Chrome that behaves like a normal browser (Google refuses browsers that report themselves as automated). Family Link has no official API: the adapter uses the same interface as the Family Link web app, which Google may change at any time.
+
 ### Configuration
 
 | Option | Description |
@@ -56,7 +64,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 
 In AURA, vis-2 or devices add the widget "Family Link child" and choose the child. With the source "Widget from the adapter settings" content and colors come from the tab **Widget** of the instance (stored in `widget.settings`); with "Own settings here" every option is set in the widget. The widget only reads and writes the states of the adapter. Blocking and limits of an app apply to all devices of the child (Google has no per-device setting); the device choice in the app list is only a filter. The map loads its tiles from openstreetmap.org. In AURA, switch on "Height adapts to the content" for the widget; with a fixed height the widget scales down to fit (only the app list scrolls).
 
-The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is downloaded on the first start if it is missing.
+The login cookies are kept encrypted in the data directory of the instance, never in states or logs. The browser (Chrome for puppeteer) is installed together with the adapter, see Requirements.
 
 ### States
 
@@ -127,6 +135,13 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### 0.9.2 (2026-12-20)
+- (ipod86) States with history or other custom settings are kept when Google no longer sends them; a warning says so
+- (ipod86) Names given in admin stay; roles and types of older installations are updated
+- (ipod86) Every command is confirmed, also failed ones and the login button
+- (ipod86) Widget, its settings and the system health messages in all 11 languages
+- (ipod86) Chrome is no longer downloaded while the adapter runs; README lists the requirements
 
 ### 0.9.1 (2026-12-20)
 - (ipod86) Writable states show what applies now (bedtime and school time of today, daily limit of today, synced site list) or offer a choice (open requests, listed sites, paused apps) instead of staying empty

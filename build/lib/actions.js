@@ -147,10 +147,10 @@ class FamilyLinkActions {
    *
    * @param api - API client
    * @param now - clock (tests)
-   * @param sleep - wait (tests pass a no-op)
+   * @param sleep - wait; the adapter passes its own timer (cleared on unload), the default does not wait (tests)
    * @param options - options
    */
-  constructor(api, now = () => /* @__PURE__ */ new Date(), sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), options = {}) {
+  constructor(api, now = () => /* @__PURE__ */ new Date(), sleep = () => Promise.resolve(), options = {}) {
     this.api = api;
     this.now = now;
     this.sleep = sleep;
