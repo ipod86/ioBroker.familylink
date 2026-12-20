@@ -57,5 +57,7 @@
 	"orderHelp": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
 	"hideDevicesHelp": "Імена або ключі об'єктів пристроїв через кому",
 	"bonusStepsHelp": "До 4 значень через кому, напр. 15, 30, 60",
-	"App icons (loaded from Google)": "Значки застосунків (завантажуються з Google)"
+	"App icons (loaded from Google)": "Значки застосунків (завантажуються з Google)",
+	"Path to Chrome or Chromium (optional)": "Шлях до Chrome або Chromium (необов'язково)",
+	"chromePathHelp": "Порожньо: Chrome, що постачається з адаптером (завантажується автоматично). Потрібно лише на 32-бітному ARM або в особливих інсталяціях, напр. /usr/bin/chromium."
 }

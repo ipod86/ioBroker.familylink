@@ -142,6 +142,7 @@
 		"googleUsername": "",
 		"googlePassword": "",
 		"challengeTimeout": 120,
+		"chromePath": "",
 		"pollInterval": 5,
 		"location": true,
 		"placesInstance": "",

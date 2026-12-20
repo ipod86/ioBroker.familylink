@@ -22,6 +22,8 @@ declare global {
 			googlePassword: string;
 			/** Seconds to wait for a Google confirmation (2FA) during the login, 0 = do not wait. */
 			challengeTimeout: number;
+			/** Path of a Chrome or Chromium of the system, empty = the Chrome of puppeteer. */
+			chromePath: string;
 			/** Poll interval in minutes. */
 			pollInterval: number;
 			/** Read the location of the children. */

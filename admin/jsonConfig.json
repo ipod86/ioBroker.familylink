@@ -62,6 +62,16 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"chromePath": {
+					"type": "text",
+					"label": "Path to Chrome or Chromium (optional)",
+					"help": "chromePathHelp",
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
 				"_hdrData": {
 					"type": "header",
 					"text": "Data",

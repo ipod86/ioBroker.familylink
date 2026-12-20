@@ -57,5 +57,7 @@
 	"orderHelp": "Separados por vírgula: screenTime, week, devices, topApps, schedule, map, apps. Os blocos não indicados seguem nesta ordem.",
 	"hideDevicesHelp": "Nomes ou chaves de objeto dos dispositivos, separados por vírgula",
 	"bonusStepsHelp": "Até 4 valores, separados por vírgula, p. ex. 15, 30, 60",
-	"App icons (loaded from Google)": "Ícones das apps (carregados do Google)"
+	"App icons (loaded from Google)": "Ícones das apps (carregados do Google)",
+	"Path to Chrome or Chromium (optional)": "Caminho para o Chrome ou Chromium (opcional)",
+	"chromePathHelp": "Vazio: o Chrome que vem com o adaptador (transferido automaticamente). Só necessário em ARM de 32 bits ou instalações especiais, p. ex. /usr/bin/chromium."
 }

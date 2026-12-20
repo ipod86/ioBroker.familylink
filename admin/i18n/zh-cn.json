@@ -57,5 +57,7 @@
 	"orderHelp": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。",
 	"hideDevicesHelp": "设备名称或对象键，用逗号分隔",
 	"bonusStepsHelp": "最多 4 个值，用逗号分隔，例如 15, 30, 60",
-	"App icons (loaded from Google)": "应用图标（从 Google 加载）"
+	"App icons (loaded from Google)": "应用图标（从 Google 加载）",
+	"Path to Chrome or Chromium (optional)": "Chrome 或 Chromium 的路径（可选）",
+	"chromePathHelp": "留空：使用随适配器提供的 Chrome（自动下载）。仅在 32 位 ARM 或特殊安装中需要，例如 /usr/bin/chromium。"
 }

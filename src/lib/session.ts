@@ -8,8 +8,11 @@
  */
 import puppeteer from 'puppeteer';
 import type { Browser, Page } from 'puppeteer';
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { access, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { arch } from 'node:os';
 import * as path from 'node:path';
+import { promisify } from 'node:util';
 import type { SessionCookie } from './api';
 
 /** File name of the login screenshot inside the instance file storage. */
@@ -19,6 +22,9 @@ const SESSION_FILE = 'session.enc';
 const LOGIN_URL = 'https://accounts.google.com/ServiceLogin?hl=en&continue=https://familylink.google.com/';
 /** Cookies a logged in Google session always has. */
 const REQUIRED_COOKIE_NAMES = ['SID', 'SAPISID'];
+/** Chromium of the system, tried on 32-bit ARM, where Google offers no Chrome build. */
+const SYSTEM_CHROMIUM = ['/usr/bin/chromium', '/usr/bin/chromium-browser'];
+const execFileAsync = promisify(execFile);
 
 /** What the session helper needs from the adapter. */
 export interface SessionHost {
@@ -79,6 +85,7 @@ export class GoogleSession {
 	private browser: Browser | null = null;
 	/** Chrome for the login could not be found (for the system health). */
 	browserMissing = false;
+	private browserInstallTried = false;
 	private stopped = false;
 
 	/**
@@ -144,13 +151,65 @@ export class GoogleSession {
 		return path.join(this.dataDir, 'browser');
 	}
 
+	/**
+	 * The Chrome to start: the path from the settings, on 32-bit ARM a Chromium of the system,
+	 * otherwise undefined (the Chrome that comes with puppeteer).
+	 */
+	private async chromePath(): Promise<string | undefined> {
+		const configured = (this.host.config.chromePath || '').trim();
+		if (configured) {
+			return configured;
+		}
+		if (arch() === 'arm') {
+			for (const candidate of SYSTEM_CHROMIUM) {
+				try {
+					await access(candidate);
+					return candidate;
+				} catch {
+					// not installed there
+				}
+			}
+		}
+		return undefined;
+	}
+
+	/**
+	 * Download the Chrome that the installed puppeteer expects, with puppeteer's own command line tool, so the
+	 * version always matches (taken from ioBroker.google-sharedlocations2).
+	 *
+	 * @returns true if the download finished without error
+	 */
+	private async installBrowser(): Promise<boolean> {
+		try {
+			this.log.info('Chrome for the Google login is missing, downloading it. This can take a while...');
+			const pkgPath = require.resolve('puppeteer/package.json');
+			const pkg = JSON.parse(await readFile(pkgPath, 'utf8')) as { bin?: string | Record<string, string> };
+			const binRel = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.puppeteer;
+			if (!binRel) {
+				return false;
+			}
+			const { stdout } = await execFileAsync(
+				process.execPath,
+				[path.join(path.dirname(pkgPath), binRel), 'browsers', 'install', 'chrome'],
+				{ timeout: 15 * 60 * 1000 },
+			);
+			this.log.info(`Chrome download finished: ${stdout.trim()}`);
+			return true;
+		} catch (e) {
+			this.log.error(`Could not download Chrome: ${(e as Error).message}`);
+			return false;
+		}
+	}
+
 	private async startBrowser(): Promise<Page | undefined> {
 		if (this.browser) {
 			this.log.info('A login is already running.');
 			return undefined;
 		}
+		const executablePath = await this.chromePath();
 		try {
 			this.browser = await puppeteer.launch({
+				executablePath,
 				headless: true,
 				args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'],
 				ignoreDefaultArgs: ['--enable-automation'],
@@ -173,10 +232,24 @@ export class GoogleSession {
 			const message = (e as Error).message;
 			this.log.error(`Could not start the browser for the Google login: ${message}`);
 			await this.cleanUp();
-			this.browserMissing = /Could not find Chrome/i.test(message);
-			if (this.browserMissing) {
+			const missing = /Could not find Chrome|Browser was not found|ENOENT|Exec format error|Syntax error/i.test(
+				message,
+			);
+			// the Chrome of puppeteer is missing (e.g. after an update that needs a newer Chrome): download it once
+			if (missing && !executablePath && !this.browserInstallTried && arch() !== 'arm') {
+				this.browserInstallTried = true;
+				if (await this.installBrowser()) {
+					return this.startBrowser();
+				}
+			}
+			this.browserMissing = missing;
+			if (missing) {
 				this.log.error(
-					'Chrome for the Google login is missing. It is installed together with the adapter: install the adapter again. On ARM (e.g. Raspberry Pi) a Chrome or Chromium of the system is needed, see the README.',
+					executablePath
+						? `The configured Chrome "${executablePath}" could not be started. Check the path in the instance settings.`
+						: arch() === 'arm'
+							? 'Google offers no Chrome for 32-bit ARM. Install Chromium (e.g. "sudo apt install chromium") and, if it is not found automatically, enter its path in the instance settings.'
+							: 'Chrome for the Google login is missing and could not be downloaded. Install the adapter again, or enter the path of a Chrome or Chromium of the system in the instance settings.',
 				);
 			}
 			return undefined;

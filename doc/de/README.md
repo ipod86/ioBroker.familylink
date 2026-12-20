@@ -36,7 +36,7 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 
 - Node.js 22.12 oder neuer, js-controller 6.0.11 oder neuer, admin 7.8.23 oder neuer
 - Ein Google-Konto eines **Elternteils** in der Family-Link-Familiengruppe
-- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Unter Linux braucht Chrome die üblichen Systembibliotheken. Für Linux auf ARM (z. B. Raspberry Pi) bietet Google kein Chrome an; dort braucht die Anmeldung ein Chrome oder Chromium des Systems, festgelegt mit der Umgebungsvariable `PUPPETEER_EXECUTABLE_PATH`.
+- Chrome für die Anmeldung: Es kommt mit der Abhängigkeit puppeteer und wird bei der Installation des Adapters heruntergeladen (etwa 170 MB, in das Cache-Verzeichnis des ioBroker-Benutzers). Fehlt es (z. B. nach einem Update, das ein neueres Chrome braucht), lädt der Adapter es selbst nach. Unter Linux braucht Chrome die üblichen Systembibliotheken. Auch für Linux auf 64-Bit-ARM (z. B. Raspberry Pi OS 64-Bit) gibt es ein Chrome von Google. Für 32-Bit-ARM bietet Google kein Chrome an: Chromium installieren (`sudo apt install chromium`); der Adapter findet es in `/usr/bin`, sonst seinen Pfad in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
 
 Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser verhält (Google lehnt Browser ab, die sich als automatisiert melden). Family Link hat keine offizielle API: Der Adapter nutzt dieselbe Schnittstelle wie die Family-Link-Web-App, die Google jederzeit ändern kann.
 
@@ -46,6 +46,7 @@ Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser v
 | --- | --- |
 | Google-Konto / Passwort | Konto eines **Elternteils** in Family Link. Das Passwort wird verschlüsselt gespeichert. |
 | Auf Bestätigung am Handy warten | Wie lange die Anmeldung auf eine Bestätigung von Google wartet. Die Zahl, die am Handy gewählt werden muss, steht in `info.loginPageText`, ein Bildschirmfoto in `info.loginScreenshot`. |
+| Pfad zu Chrome oder Chromium (optional) | Leer: das Chrome, das mit dem Adapter kommt. Nur nötig auf 32-Bit-ARM oder bei besonderen Installationen, z. B. `/usr/bin/chromium`. |
 | Abfrageintervall | Minuten zwischen zwei Aktualisierungen (Standard 5). |
 | Standort der Kinder abrufen | Liest den Standort, den die Family-Link-App anzeigt. |
 | Standort an places senden | places-Instanz, die den Standort bekommt; die Tabelle legt pro Kind und Gerät fest, ob er gesendet wird und unter welchem Namen (die Geräteliste zeigt die Geräte des Kindes aus der Zeile). |
