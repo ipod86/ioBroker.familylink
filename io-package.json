@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.9.2",
+		"version": "0.9.3",
 		"news": {
+			"0.9.3": {
+				"en": "Widget shows the time above every bar of the last 7 days; own icon and German README",
+				"de": "Widget zeigt die Zeit über jedem Balken der letzten 7 Tage; eigenes Icon und deutsche README",
+				"ru": "Виджет показывает время над каждым столбцом за последние 7 дней; собственный значок и README на немецком",
+				"pt": "O widget mostra o tempo acima de cada barra dos últimos 7 dias; ícone próprio e README em alemão",
+				"nl": "Widget toont de tijd boven elke balk van de laatste 7 dagen; eigen pictogram en Duitse README",
+				"fr": "Le widget affiche la durée au-dessus de chaque barre des 7 derniers jours ; icône propre et README en allemand",
+				"it": "Il widget mostra il tempo sopra ogni barra degli ultimi 7 giorni; icona propria e README in tedesco",
+				"es": "El widget muestra el tiempo encima de cada barra de los últimos 7 días; icono propio y README en alemán",
+				"pl": "Widżet pokazuje czas nad każdym słupkiem z ostatnich 7 dni; własna ikona i README po niemiecku",
+				"uk": "Віджет показує час над кожним стовпчиком за останні 7 днів; власний значок і README німецькою",
+				"zh-cn": "小部件在最近 7 天的每个柱形上方显示时间；自有图标和德语 README"
+			},
 			"0.9.2": {
 				"en": "States with custom settings are kept, names given in admin stay, every command is confirmed, widget and health messages in all languages",
 				"de": "Datenpunkte mit eigenen Einstellungen bleiben erhalten, in Admin vergebene Namen bleiben, jeder Befehl wird bestätigt, Widget und Systemzustand in allen Sprachen",

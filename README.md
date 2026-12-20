@@ -138,6 +138,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	### **WORK IN PROGRESS**
 -->
 
+### 0.9.3 (2026-12-20)
+- (ipod86) Widget: the time of every day stands above its bar in the last 7 days
+- (ipod86) Own icon and German README
+
 ### 0.9.2 (2026-12-20)
 - (ipod86) States with history or other custom settings are kept when Google no longer sends them; a warning says so
 - (ipod86) Names given in admin stay; roles and types of older installations are updated
