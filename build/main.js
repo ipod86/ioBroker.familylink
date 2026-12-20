@@ -1998,7 +1998,8 @@ class Familylink extends utils.Adapter {
    * @param value - value to write, undefined = only create the object
    */
   /**
-   * Replace the allowed values (common.states) of a command state, only when they changed.
+   * Replace the allowed values (common.states) of a command state, only when they changed. Without entries the
+   * list is removed, so the state stays a free input.
    *
    * @param id - state id
    * @param states - value -> label
@@ -2009,7 +2010,9 @@ class Familylink extends utils.Adapter {
       return;
     }
     await this.extendObjectAsync(id, { common: { states: null } });
-    await this.extendObjectAsync(id, { common: { states } });
+    if (Object.keys(states).length) {
+      await this.extendObjectAsync(id, { common: { states } });
+    }
     this.statesLists.set(id, key);
   }
   async writeState(id, common, value) {
