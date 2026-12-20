@@ -39,6 +39,12 @@ export const DEFAULTS = {
 	hideDevices: '',
 	warnColor: '#fb8c00',
 	errColor: '#e53935',
+	collapseWeek: false,
+	collapseDevices: false,
+	collapseTopApps: false,
+	collapseSchedule: false,
+	collapseMap: false,
+	collapseApps: false,
 };
 
 /** Blocks below the header, in the default order */
@@ -1031,6 +1037,10 @@ button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color
 .wrap.compact { padding: .5em; gap: .5em; }
 .compact .sec { gap: .3em; }
 .compact .sec > .ttl { display: none; }
+.sec > .ttl.tgl { display: flex; align-items: center; gap: .5em; width: 100%; background: transparent; border: none; padding: .15em 0; color: inherit; font: inherit; font-size: .78em; text-align: left; cursor: pointer; }
+.compact .sec > .ttl.tgl { display: flex; }
+.tgl .chev { margin-left: auto; width: .55em; height: .55em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); transition: transform .15s; }
+.tgl.open .chev { transform: rotate(45deg) translate(-.15em, -.15em); }
 .compact .avatar { width: 2.1em; height: 2.1em; font-size: 1em; }
 .compact .big { font-size: 1.6em; }
 .compact .dev { padding: .35em .5em; gap: .25em; }
@@ -1074,6 +1084,8 @@ class FamilyLinkChild extends IobWebComponent {
 		this._reqOpen = false;
 		this._unlockUntil = 0;
 		this._pinDlg = null;
+		// collapsible blocks that the user opened (they start collapsed)
+		this._open = new Set();
 		this._pinMsg = '';
 		this._pinVal = '';
 		this._reqHidden = new Map();
@@ -1446,8 +1458,49 @@ class FamilyLinkChild extends IobWebComponent {
 			apps: () => cfg.showApps && this._apps(cfg),
 		};
 		for (const key of blockOrder(cfg.order)) {
+			const fold = cfg[`collapse${key.charAt(0).toUpperCase()}${key.slice(1)}`] === true;
+			if (!fold) {
+				const html = blocks[key]();
+				html && parts.push(html);
+				continue;
+			}
+			const shown = {
+				week: cfg.showWeek,
+				devices: cfg.showDevices && this._shownDevices(cfg).length,
+				topApps: cfg.showTopApps,
+				schedule: cfg.showSchedule,
+				map: cfg.showMap,
+				apps: cfg.showApps,
+			}[key];
+			if (!shown) {
+				continue;
+			}
+			const titles = {
+				week: t.week,
+				devices: t.devices,
+				topApps: t.topApps,
+				schedule: `${t.bedtime} / ${t.schoolTime}`,
+				map: t.location,
+				apps: t.apps,
+			};
+			const open = this._open.has(key);
+			const btn = title =>
+				`<button class="ttl tgl${open ? ' open' : ''}" data-cmd="fold" data-blk="${key}">${title}<span class="chev"></span></button>`;
+			if (!open) {
+				// collapsed: only the title, the block itself is not built (no map, no app list)
+				parts.push(`<div class="sec">${btn(esc(titles[key]))}</div>`);
+				continue;
+			}
 			const html = blocks[key]();
-			html && parts.push(html);
+			if (html) {
+				// the own title of the block becomes the button, a block without title gets one
+				const m = /^<div class="sec"><div class="ttl">([\s\S]*?)<\/div>/.exec(html);
+				parts.push(
+					m
+						? `<div class="sec">${btn(m[1])}${html.slice(m[0].length)}`
+						: html.replace(/^<div class="sec">/, `<div class="sec">${btn(esc(titles[key]))}`),
+				);
+			}
 		}
 		this._toast && parts.push(`<div class="toast">${esc(this._toast)}</div>`);
 		this._pinDlg && parts.push(this._pinDialog());
@@ -2142,6 +2195,10 @@ class FamilyLinkChild extends IobWebComponent {
 				this.render();
 			} else if (cmd === 'pinOpen') {
 				void this._unlock();
+			} else if (cmd === 'fold') {
+				const blk = btn.dataset.blk || '';
+				this._open.has(blk) ? this._open.delete(blk) : this._open.add(blk);
+				this.render();
 			} else if (cmd === 'bell') {
 				this._reqOpen = !this._reqOpen;
 				this.render();

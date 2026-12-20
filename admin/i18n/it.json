@@ -65,5 +65,6 @@
 	"widgetReadOnlyHelp": "Nasconde tutti i pulsanti e le selezioni in tutti i widget di questa istanza, ad es. per un tablet a parete. Un singolo widget può essere impostato su solo visualizzazione anche nelle sue impostazioni.",
 	"PIN for changes in the widget": "PIN per le modifiche nel widget",
 	"widgetPinHelp": "Vuoto: nessun PIN. Altrimenti ogni widget lo chiede prima di bloccare, dare tempo bonus, cambiare limiti o app o rispondere alle richieste. Lo controlla l'adattatore; non è salvato nella visualizzazione.",
-	"Stay unlocked for": "Resta sbloccato per"
+	"Stay unlocked for": "Resta sbloccato per",
+	"Collapsible blocks (start collapsed)": "Blocchi comprimibili (partono compressi)"
 }

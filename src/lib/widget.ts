@@ -31,6 +31,12 @@ export const WIDGET_DEFAULTS = {
 	hideDevices: '',
 	warnColor: '#fb8c00',
 	errColor: '#e53935',
+	collapseWeek: false,
+	collapseDevices: false,
+	collapseTopApps: false,
+	collapseSchedule: false,
+	collapseMap: false,
+	collapseApps: false,
 };
 
 /** Keys of the widget settings */

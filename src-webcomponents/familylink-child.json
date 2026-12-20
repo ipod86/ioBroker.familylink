@@ -606,6 +606,131 @@
 						},
 						"default": "",
 						"hidden": "data.mode === 'adapter'"
+					},
+					"hdrCollapse": {
+						"type": "header",
+						"text": {
+							"en": "Collapsible blocks (start collapsed)",
+							"de": "Einklappbare Bereiche (starten eingeklappt)",
+							"ru": "Сворачиваемые блоки (изначально свёрнуты)",
+							"pt": "Blocos recolhíveis (começam recolhidos)",
+							"nl": "Inklapbare blokken (starten ingeklapt)",
+							"fr": "Blocs repliables (repliés au départ)",
+							"it": "Blocchi comprimibili (partono compressi)",
+							"es": "Bloques plegables (empiezan plegados)",
+							"pl": "Zwijane bloki (na starcie zwinięte)",
+							"uk": "Згортані блоки (спочатку згорнуті)",
+							"zh-cn": "可折叠区块（初始为折叠）"
+						},
+						"hidden": "data.mode === 'adapter'"
+					},
+					"collapseWeek": {
+						"type": "checkbox",
+						"label": {
+							"en": "Screen time of the last 7 days",
+							"de": "Bildschirmzeit der letzten 7 Tage",
+							"ru": "Экранное время за последние 7 дней",
+							"pt": "Tempo de ecrã dos últimos 7 dias",
+							"nl": "Schermtijd van de afgelopen 7 dagen",
+							"fr": "Temps d'écran des 7 derniers jours",
+							"it": "Tempo di utilizzo degli ultimi 7 giorni",
+							"es": "Tiempo de pantalla de los últimos 7 días",
+							"pl": "Czas ekranowy z ostatnich 7 dni",
+							"uk": "Екранний час за останні 7 днів",
+							"zh-cn": "最近 7 天的屏幕使用时间"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showWeek"
+					},
+					"collapseDevices": {
+						"type": "checkbox",
+						"label": {
+							"en": "Devices with screen time, limit and battery",
+							"de": "Geräte mit Bildschirmzeit, Limit und Akku",
+							"ru": "Устройства с экранным временем, лимитом и батареей",
+							"pt": "Dispositivos com tempo de ecrã, limite e bateria",
+							"nl": "Apparaten met schermtijd, limiet en batterij",
+							"fr": "Appareils avec temps d'écran, limite et batterie",
+							"it": "Dispositivi con tempo di utilizzo, limite e batteria",
+							"es": "Dispositivos con tiempo de pantalla, límite y batería",
+							"pl": "Urządzenia z czasem ekranowym, limitem i baterią",
+							"uk": "Пристрої з екранним часом, лімітом і батареєю",
+							"zh-cn": "设备的屏幕时间、限制和电量"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showDevices"
+					},
+					"collapseTopApps": {
+						"type": "checkbox",
+						"label": {
+							"en": "Most used apps today",
+							"de": "Meistgenutzte Apps heute",
+							"ru": "Самые используемые приложения сегодня",
+							"pt": "Apps mais usadas hoje",
+							"nl": "Meest gebruikte apps vandaag",
+							"fr": "Applis les plus utilisées aujourd'hui",
+							"it": "App più usate oggi",
+							"es": "Apps más usadas hoy",
+							"pl": "Najczęściej używane aplikacje dzisiaj",
+							"uk": "Найуживаніші застосунки сьогодні",
+							"zh-cn": "今日最常用的应用"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showTopApps"
+					},
+					"collapseSchedule": {
+						"type": "checkbox",
+						"label": {
+							"en": "Bedtime and school time today",
+							"de": "Schlafens- und Schulzeit heute",
+							"ru": "Время сна и школьное время сегодня",
+							"pt": "Hora de dormir e horário escolar hoje",
+							"nl": "Bedtijd en schooltijd vandaag",
+							"fr": "Coucher et temps scolaire aujourd'hui",
+							"it": "Ora di dormire e orario scolastico oggi",
+							"es": "Hora de dormir y horario escolar hoy",
+							"pl": "Pora snu i czas szkolny dzisiaj",
+							"uk": "Час сну та шкільний час сьогодні",
+							"zh-cn": "今日就寝和上学时间"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showSchedule"
+					},
+					"collapseMap": {
+						"type": "checkbox",
+						"label": {
+							"en": "Map with the location",
+							"de": "Karte mit dem Standort",
+							"ru": "Карта с местоположением",
+							"pt": "Mapa com a localização",
+							"nl": "Kaart met de locatie",
+							"fr": "Carte avec la position",
+							"it": "Mappa con la posizione",
+							"es": "Mapa con la ubicación",
+							"pl": "Mapa z lokalizacją",
+							"uk": "Карта з місцезнаходженням",
+							"zh-cn": "显示位置的地图"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showMap"
+					},
+					"collapseApps": {
+						"type": "checkbox",
+						"label": {
+							"en": "App management: allow, block, limit",
+							"de": "App-Verwaltung: erlauben, sperren, Limit",
+							"ru": "Управление приложениями: разрешить, заблокировать, лимит",
+							"pt": "Gestão de apps: permitir, bloquear, limitar",
+							"nl": "Appbeheer: toestaan, blokkeren, limiet",
+							"fr": "Gestion des applis : autoriser, bloquer, limiter",
+							"it": "Gestione app: consenti, blocca, limita",
+							"es": "Gestión de apps: permitir, bloquear, limitar",
+							"pl": "Zarządzanie aplikacjami: zezwól, zablokuj, limit",
+							"uk": "Керування застосунками: дозволити, заблокувати, ліміт",
+							"zh-cn": "应用管理：允许、屏蔽、限制"
+						},
+						"default": false,
+						"hidden": "data.mode === 'adapter' || !data.showApps"
 					}
 				}
 			},

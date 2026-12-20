@@ -37,7 +37,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Events for scripts: new app on a device, daily limit reached, device offline
 - System health of admin: reports a missing account, missing Chrome for the login, a Google login that keeps failing and a missing places instance (`getHealth`)
 - Debug option that stores every raw answer of the API, to find more data
-- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today, ring) and app management per device (allow, block, own limit). App icons in the app lists (optional), order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Optional PIN for changes and a display only mode (see Protection below). Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
+- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today, ring) and app management per device (allow, block, own limit). App icons in the app lists (optional), order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Blocks can be made collapsible (they start collapsed). Optional PIN for changes and a display only mode (see Protection below). Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; settings from the tab "Widget" of the instance or in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
 ### Requirements
 
@@ -150,6 +150,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
 - (ipod86) Widget: optional PIN for changes (checked by the adapter) and the option "Display only"
 - (ipod86) Widget: button to let a device ring
+- (ipod86) Widget: blocks can be made collapsible (they start collapsed)
 - (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
 
 ### 1.0.5 (2026-12-20)

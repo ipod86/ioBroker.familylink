@@ -65,5 +65,6 @@
 	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru we wszystkich widżetach tej instancji, np. dla tabletu na ścianie. Pojedynczy widżet można też ustawić na tylko podgląd w jego własnych ustawieniach.",
 	"PIN for changes in the widget": "PIN do zmian w widżecie",
 	"widgetPinHelp": "Puste: bez PIN-u. W przeciwnym razie każdy widżet pyta o niego przed blokadą, dodaniem czasu, zmianą limitów lub aplikacji albo odpowiedzią na prośby. Sprawdza go adapter; nie jest zapisany w wizualizacji.",
-	"Stay unlocked for": "Pozostaje odblokowany przez"
+	"Stay unlocked for": "Pozostaje odblokowany przez",
+	"Collapsible blocks (start collapsed)": "Zwijane bloki (na starcie zwinięte)"
 }

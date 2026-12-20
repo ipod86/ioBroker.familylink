@@ -65,5 +65,6 @@
 	"widgetReadOnlyHelp": "Blendet in allen Widgets dieser Instanz alle Knöpfe und Auswahlen aus, z. B. für ein Tablet an der Wand. Ein einzelnes Widget lässt sich auch in seinen eigenen Einstellungen auf „Nur anzeigen“ stellen.",
 	"PIN for changes in the widget": "PIN für Änderungen im Widget",
 	"widgetPinHelp": "Leer: keine PIN. Sonst fragt jedes Widget danach, bevor es sperrt, Bonuszeit gibt, Limits oder Apps ändert oder Anfragen beantwortet. Der Adapter prüft sie; sie steht nicht in der Visualisierung.",
-	"Stay unlocked for": "Entsperrt bleiben für"
+	"Stay unlocked for": "Entsperrt bleiben für",
+	"Collapsible blocks (start collapsed)": "Einklappbare Bereiche (starten eingeklappt)"
 }

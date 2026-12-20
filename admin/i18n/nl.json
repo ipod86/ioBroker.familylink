@@ -65,5 +65,6 @@
 	"widgetReadOnlyHelp": "Verbergt alle knoppen en keuzelijsten in alle widgets van deze instantie, bijv. voor een tablet aan de muur. Een afzonderlijke widget kan ook in zijn eigen instellingen op alleen weergeven worden gezet.",
 	"PIN for changes in the widget": "Pincode voor wijzigingen in de widget",
 	"widgetPinHelp": "Leeg: geen pincode. Anders vraagt elke widget erom voordat hij vergrendelt, bonustijd geeft, limieten of apps wijzigt of verzoeken beantwoordt. De adapter controleert hem; hij staat niet in de visualisatie.",
-	"Stay unlocked for": "Ontgrendeld blijven gedurende"
+	"Stay unlocked for": "Ontgrendeld blijven gedurende",
+	"Collapsible blocks (start collapsed)": "Inklapbare blokken (starten ingeklapt)"
 }

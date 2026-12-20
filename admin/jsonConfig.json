@@ -434,6 +434,72 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"_wHdrCollapse": {
+					"type": "header",
+					"text": "Collapsible blocks (start collapsed)",
+					"size": 5
+				},
+				"widgetCollapseWeek": {
+					"type": "checkbox",
+					"label": "Screen time of the last 7 days",
+					"hidden": "!data.widgetShowWeek",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4,
+					"newLine": true
+				},
+				"widgetCollapseDevices": {
+					"type": "checkbox",
+					"label": "Devices with screen time, limit and battery",
+					"hidden": "!data.widgetShowDevices",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetCollapseTopApps": {
+					"type": "checkbox",
+					"label": "Most used apps today",
+					"hidden": "!data.widgetShowTopApps",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetCollapseSchedule": {
+					"type": "checkbox",
+					"label": "Bedtime and school time today",
+					"hidden": "!data.widgetShowSchedule",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetCollapseMap": {
+					"type": "checkbox",
+					"label": "Map with the location",
+					"hidden": "!data.widgetShowMap",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
+				"widgetCollapseApps": {
+					"type": "checkbox",
+					"label": "App management: allow, block, limit",
+					"hidden": "!data.widgetShowApps",
+					"xs": 12,
+					"sm": 6,
+					"md": 4,
+					"lg": 4,
+					"xl": 4
+				},
 				"_wHdrProtect": {
 					"type": "header",
 					"text": "Protection",

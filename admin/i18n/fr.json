@@ -65,5 +65,6 @@
 	"widgetReadOnlyHelp": "Masque tous les boutons et listes de choix dans tous les widgets de cette instance, p. ex. pour une tablette murale. Un widget seul peut aussi être mis en affichage seul dans ses propres réglages.",
 	"PIN for changes in the widget": "Code PIN pour les modifications dans le widget",
 	"widgetPinHelp": "Vide : pas de code PIN. Sinon chaque widget le demande avant de verrouiller, d'accorder du temps bonus, de modifier les limites ou les applis ou de répondre aux demandes. L'adaptateur le vérifie ; il n'est pas stocké dans la visualisation.",
-	"Stay unlocked for": "Rester déverrouillé pendant"
+	"Stay unlocked for": "Rester déverrouillé pendant",
+	"Collapsible blocks (start collapsed)": "Blocs repliables (repliés au départ)"
 }
