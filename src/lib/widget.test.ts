@@ -44,7 +44,7 @@ describe('widget settings', () => {
 		for (const key of keys) {
 			assert.ok(items[key], `manifest misses ${key}`);
 			assert.deepEqual(items[key].default, WIDGET_DEFAULTS[key], key);
-			assert.match(String(items[key].hidden), /data\.mode !== 'custom'/, key);
+			assert.match(String(items[key].hidden), /data\.mode === 'adapter'/, key);
 		}
 		assert.equal(items.child.command, 'getChildFolders');
 		assert.equal(items.follow.type, 'checkbox');
