@@ -141,6 +141,8 @@ class Familylink extends utils.Adapter {
 	private notificationsReadAt = 0;
 	/** Open requests of the children (approve an app, ...), by child id. */
 	private requests = new Map<string, PendingRequest[]>();
+	/** The same in the order of the numbered channels requests.<n> (oldest first), by child id. */
+	private requestSlots = new Map<string, PendingRequest[]>();
 	private systemLanguage = 'en';
 	private stored: StoredData = { paused: {}, siteSync: {} };
 	/** unsupported commands already logged */
@@ -1756,7 +1758,8 @@ class Familylink extends utils.Adapter {
 	private async writeRequests(child: Child): Promise<void> {
 		const base = `${this.childBase(child)}.requests`;
 		const list = this.requests.get(child.id) ?? [];
-		await this.ensureObject(base, 'channel', 'Requests of the child (e.g. approve an app)');
+		// a folder: it holds the numbered channels of the single requests
+		await this.ensureObject(base, 'folder', 'Requests of the child (e.g. approve an app)');
 		await this.writeState(
 			`${base}.json`,
 			{ name: 'Open requests (newest first)', type: 'string', role: 'json', ...RO },
@@ -1788,6 +1791,75 @@ class Familylink extends utils.Adapter {
 				{ name: label, type: 'string', role: 'text', read: true, write: true, def: '' },
 				undefined,
 			);
+		}
+		// one numbered channel per open request, 1 = the oldest: a new request does not shift the others
+		const slots = [...list].sort((a, b) => a.time - b.time);
+		this.requestSlots.set(child.id, slots);
+		for (const [index, r] of slots.entries()) {
+			const slot = `${base}.${index + 1}`;
+			await this.ensureObject(slot, 'channel', `Request ${index + 1}`);
+			await this.writeState(
+				`${slot}.id`,
+				{ name: 'Id of the request', type: 'string', role: 'text', ...RO },
+				r.elementId,
+			);
+			await this.writeState(
+				`${slot}.name`,
+				{ name: 'What the child asks for', type: 'string', role: 'text', ...RO },
+				r.name,
+			);
+			await this.writeState(
+				`${slot}.detail`,
+				{ name: 'Details (e.g. App • Free)', type: 'string', role: 'text', ...RO },
+				r.detail,
+			);
+			await this.writeState(
+				`${slot}.title`,
+				{ name: 'Text of Google', type: 'string', role: 'text', ...RO },
+				r.title,
+			);
+			await this.writeState(`${slot}.icon`, { name: 'Icon', type: 'string', role: 'url.icon', ...RO }, r.icon);
+			await this.writeState(
+				`${slot}.time`,
+				{ name: 'Time of the request', type: 'number', role: 'value.time', ...RO },
+				r.time,
+			);
+			await this.writeState(
+				`${slot}.expires`,
+				{ name: 'Google drops the request at', type: 'number', role: 'value.time', ...RO },
+				r.expires ?? null,
+			);
+			await this.writeState(
+				`${slot}.canAnswer`,
+				{ name: 'Can be answered here', type: 'boolean', role: 'indicator', ...RO },
+				!!r.approvalId,
+			);
+			for (const [cmd, label] of [
+				['approve', 'Approve this request'],
+				['deny', 'Deny this request'],
+			] as const) {
+				await this.writeState(
+					`${slot}.${cmd}`,
+					{ name: label, type: 'boolean', role: 'button', read: false, write: true },
+					undefined,
+				);
+			}
+		}
+		// numbered channels of requests that are gone
+		const view = await this.getObjectViewAsync('system', 'channel', {
+			startkey: `${this.namespace}.${base}.`,
+			endkey: `${this.namespace}.${base}.\u9999`,
+		});
+		for (const row of view.rows) {
+			const key = row.id.slice(this.namespace.length + base.length + 2);
+			if (/^\d+$/.test(key) && Number(key) > slots.length) {
+				await this.delObjectAsync(`${base}.${key}`, { recursive: true }).catch(() => undefined);
+				for (const id of [...this.ensured]) {
+					if (id === `${base}.${key}` || id.startsWith(`${base}.${key}.`)) {
+						this.ensured.delete(id);
+					}
+				}
+			}
 		}
 	}
 
@@ -1931,7 +2003,7 @@ class Familylink extends utils.Adapter {
 			return;
 		}
 		await this.setObjectNotExistsAsync(id, { type, common: { name }, native });
-		await this.extendObjectAsync(id, { common: { name }, native });
+		await this.extendObjectAsync(id, { type, common: { name }, native });
 		this.ensured.add(id);
 	}
 
@@ -2092,11 +2164,25 @@ class Familylink extends utils.Adapter {
 		const bool = val === true || val === 'true' || val === 1 || val === '1';
 		const text = typeof val === 'string' ? val : String(val ?? '');
 
-		if (section === 'requests' && parts.length === 4 && (last === 'approve' || last === 'deny')) {
+		if (
+			section === 'requests' &&
+			(parts.length === 4 || (parts.length === 5 && /^\d+$/.test(parts[3]))) &&
+			(last === 'approve' || last === 'deny')
+		) {
+			const slot = parts.length === 5 ? Number(parts[3]) : 0;
+			if (slot && !bool) {
+				return undefined;
+			}
 			const id = text.trim();
-			const request = (this.requests.get(childId) ?? []).find(r => r.elementId === id || r.approvalId === id);
+			const request = slot
+				? (this.requestSlots.get(childId) ?? [])[slot - 1]
+				: (this.requests.get(childId) ?? []).find(r => r.elementId === id || r.approvalId === id);
 			if (!request) {
-				throw new ActionError(`no open request "${id}" of ${name}, see requests.json`);
+				throw new ActionError(
+					slot
+						? `no open request number ${slot} of ${name}`
+						: `no open request "${id}" of ${name}, see requests.json`,
+				);
 			}
 			if (!request.approvalId) {
 				throw new ActionError(`the request "${request.name}" of ${name} cannot be answered here`);
@@ -2107,8 +2193,12 @@ class Familylink extends utils.Adapter {
 				childId,
 				(this.requests.get(childId) ?? []).filter(r => r !== request),
 			);
+			if (slot) {
+				// confirm the button before its channel is renumbered or deleted
+				await this.setState(parts.join('.'), true, true);
+			}
 			await this.writeRequests(cache.child);
-			return id;
+			return slot ? undefined : id;
 		}
 
 		if (section === 'location' && last === 'refresh') {
