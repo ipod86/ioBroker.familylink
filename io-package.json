@@ -1,8 +1,21 @@
 {
 	"common": {
 		"name": "familylink",
-		"version": "0.9.5",
+		"version": "0.9.6",
 		"news": {
+			"0.9.6": {
+				"en": "Widget: a new widget is set up in the widget itself; taking the settings from the instance stays possible",
+				"de": "Widget: Ein neues Widget wird direkt im Widget eingestellt; die Einstellungen aus der Instanz zu übernehmen bleibt möglich",
+				"ru": "Виджет: новый виджет настраивается в самом виджете; взять настройки из экземпляра по-прежнему можно",
+				"pt": "Widget: um novo widget é configurado no próprio widget; continua possível usar as definições da instância",
+				"nl": "Widget: een nieuwe widget wordt in de widget zelf ingesteld; de instellingen van de instantie overnemen blijft mogelijk",
+				"fr": "Widget : un nouveau widget se règle dans le widget lui-même ; reprendre les réglages de l'instance reste possible",
+				"it": "Widget: un nuovo widget si imposta nel widget stesso; resta possibile usare le impostazioni dell'istanza",
+				"es": "Widget: un widget nuevo se configura en el propio widget; sigue siendo posible usar los ajustes de la instancia",
+				"pl": "Widżet: nowy widżet ustawia się w samym widżecie; nadal można przejąć ustawienia z instancji",
+				"uk": "Віджет: новий віджет налаштовується в самому віджеті; узяти налаштування з екземпляра й надалі можна",
+				"zh-cn": "小部件：新小部件直接在小部件中设置；仍可沿用实例中的设置"
+			},
 			"0.9.5": {
 				"en": "Widget: app names and the name of the child are no longer squeezed in narrow tiles",
 				"de": "Widget: App-Namen und der Name des Kindes werden in schmalen Kacheln nicht mehr zusammengedrückt",

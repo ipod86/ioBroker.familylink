@@ -138,6 +138,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	### **WORK IN PROGRESS**
 -->
 
+### 0.9.6 (2026-12-20)
+- (ipod86) Widget: a new widget is set up in the widget itself; taking the settings from the instance stays possible
+
 ### 0.9.5 (2026-12-20)
 - (ipod86) Widget: app names and the name of the child are no longer squeezed in narrow tiles
 
