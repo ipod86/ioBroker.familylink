@@ -69,9 +69,9 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
 | `children.<child>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Child info |
 | `children.<child>.deviceCount` | Number of devices |
-| `children.<child>.dailyLimitToday` | Write minutes: today's daily limit on all devices of the child (while the daily limit is off only today's weekly value is written, the limit stays off) |
+| `children.<child>.dailyLimitToday` | Today's daily limit when it is the same on all devices (empty otherwise); write minutes: today's daily limit on all devices of the child (while the daily limit is off only today's weekly value is written, the limit stays off) |
 | `children.<child>.blockDeviceForSchool` / `unblockAllApps` | Buttons: block every app except phone, contacts, messages, settings, clock, maps and system apps / unblock every app |
-| `children.<child>.pauseApps` / `resumeApps` | Write package names (comma separated): pause apps with a 1-minute limit (they stay installed, unlike blocking) / put the setting from before the pause back (empty = all) |
+| `children.<child>.pauseApps` / `resumeApps` | Write package names (comma separated): pause apps with a 1-minute limit (they stay installed, unlike blocking) / put the setting from before the pause back (empty = all; `resumeApps` offers the paused apps as a choice) |
 | `children.<child>.screenTimeToday` / `screenTimeTodayFormatted` | Screen time of today over all devices (min, h:mm) |
 | `children.<child>.appsToday` / `topApp` / `topAppMinutes` | Screen time per app today (JSON), most used app |
 | `children.<child>.settings.dailyLimitEnabled` | Daily limit on/off (off also removes today's per-device limits) |
@@ -79,7 +79,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.settings.downtimeUnlimitedApps` | Allow apps with unlimited time during downtime |
 | `children.<child>.settings.contactRestriction` | Who may call and text: 1 anyone, 3 only contacts I add, 4 contacts I add and limited groups (0 = never set) |
 | `children.<child>.today.*` | Bedtime and school time of today: `…EnabledToday` as Google applies it (the newest "today only" override wins over the weekly switch), running now, start, end, `nextRestriction` (text, start, end) |
-| `children.<child>.today.setBedtime` / `setSchoolTime` | Write `HH:MM-HH:MM`: bedtime or school time for today only, the weekly schedule stays |
+| `children.<child>.today.setBedtime` / `setSchoolTime` | Today's window as `HH:MM-HH:MM` (empty while off today); write `HH:MM-HH:MM` to change it for today only, the weekly schedule stays |
 | `children.<child>.schedule.dailyLimit.<weekday>` | Daily limit per weekday in force (min, today's override included), writable: writes the weekly value, for today also on the devices while the daily limit is on |
 | `children.<child>.schedule.bedtime.<weekday>Start` / `End` / `Enabled` | Weekly bedtime (HH:MM; a start of 00:00 is written as 23:59), day on/off |
 | `children.<child>.schedule.schoolTime.<weekday>Start` / `End` / `Enabled` / `Windows` | Weekly school time: earliest start to latest end of the day (empty while the day is off; a start goes to the first window, an end to the last), day on/off, all windows (`08:00-12:00,13:00-15:00` adds a break, one window removes it). Days need school time in Family Link |
@@ -88,7 +88,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.apps.<package>.blocked` / `alwaysAllowed` / `dailyLimit` / `paused` | Block, always allow, limit (`dailyLimit` -1 = no own limit) or pause an app |
 | `children.<child>.apps.<package>.usageToday` / `devices` / `name` / `source` / `sideloaded` / `icon` / `installTime` | Usage today (min), devices the app is installed on, where it comes from, icon URL |
 | `children.<child>.web.filter` | Chrome web filter: `filtered` or `approved_only` |
-| `children.<child>.web.approved` / `blocked` | Allowed and blocked sites (JSON); write sites (comma separated) to `allowSite`, `blockSite` or `removeSite` |
+| `children.<child>.web.approved` / `blocked` | Allowed and blocked sites (JSON); write sites (comma separated) to `allowSite`, `blockSite` or `removeSite` (`removeSite` offers the listed sites as a choice) |
 | `children.<child>.web.syncSiteList` / `syncedSites` | Write an https URL of a domain list (or the domains): the blocked list follows it, entries made by hand stay; empty value = stop and remove what the list added |
 | `children.<child>.play.approval` / `appsRating` | Google Play approval and apps & games rating, options as Google offers them; ratings of the other categories (movies, TV, books) read only |
 | `children.<child>.devices.<device>.screenTimeToday` | Screen time of today on this device (min) |
@@ -103,7 +103,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.devices.<device>.apps` / `appCount` | Apps installed on this device with their settings and today's usage on this device (JSON) |
 | `children.<child>.location.*` | Latitude, longitude, accuracy, time, address, battery, saved place (`placeName`); `refresh` asks the device for a fresh location |
 | `children.<child>.requests.json` / `count` | Open requests of the child (e.g. an app to install), JSON and number |
-| `children.<child>.requests.approve` / `deny` | Write the id of a request to approve or deny it |
+| `children.<child>.requests.approve` / `deny` | Write the id of a request to approve or deny it; the open requests are offered as a choice |
 | `children.<child>.requests.<n>.*` | One channel per open request, 1 = oldest: `name`, `detail`, `title`, `icon`, `time`, `expires`, `canAnswer` and the buttons `approve` / `deny`. Answered requests disappear and the following ones move up, so scripts should use the `id` |
 | `children.<child>.history.week` / `month` | Screen time of the last 7 / 30 days, today included, oldest first (JSON: `date`, `weekday`, `minutes`, `devices`, in `week` also `apps`); Google keeps about 30 days |
 | `children.<child>.history.yesterday` / `average7` | Screen time yesterday, average of the 7 days before today (min) |
@@ -129,6 +129,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 
 ### **WORK IN PROGRESS**
+- (ipod86) Writable states show what applies now (bedtime and school time of today, daily limit of today, synced site list) or offer a choice (open requests, listed sites, paused apps) instead of staying empty
+- (ipod86) Widget: average and yesterday of the 7-day block are the same as in history.average7 and history.yesterday
 - (ipod86) Screen time history: history.week and history.month (JSON per day, device and app), history.yesterday and history.average7; the widget shows the last 7 days
 - (ipod86) Events for scripts: events.newApp, events.limitReached and events.deviceOffline (setting "Device offline after")
 - (ipod86) Widget: daily limit of today per device in the control block; the app list is sorted by name

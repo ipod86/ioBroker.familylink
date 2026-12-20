@@ -59,6 +59,8 @@ const CHILD_STATES = [
 	'today.nextRestrictionEnd',
 	'requests.json',
 	'history.week',
+	'history.average7',
+	'history.yesterday',
 ];
 const DEVICE_STATES = [
 	'name',
@@ -822,9 +824,9 @@ class FamilyLinkChild extends IobWebComponent {
 			const h = min ? Math.max(4, (min / max) * 100) : 0;
 			return `<div class="wd${i === days.length - 1 ? ' today' : ''}" title="${esc(tip)}"><div class="wb"><i style="height:${h.toFixed(1)}%"></i></div><span>${esc(day)}</span></div>`;
 		});
-		const before = days.slice(0, -1);
-		const avg = before.length ? before.reduce((sum, d) => sum + (Number(d.minutes) || 0), 0) / before.length : 0;
-		const yesterday = before.length ? Number(before[before.length - 1].minutes) || 0 : 0;
+		// the same numbers as the states: average of the 7 days before today, yesterday
+		const avg = Number(this.cv('history.average7')) || 0;
+		const yesterday = Number(this.cv('history.yesterday')) || 0;
 		return `<div class="sec"><div class="ttl">${esc(t.week)}</div><div class="week">${cols.join('')}</div><div class="sub">${esc(t.avg)} ${hm(avg)} ${esc(t.h)} · ${esc(t.yesterday)} ${hm(yesterday)} ${esc(t.h)}</div></div>`;
 	}
 
