@@ -146,17 +146,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
--->
-### **WORK IN PROGRESS**
-- (ipod86) Widget: allowed/blocked of an app is a small selection with an arrow, like the time limit next to it
-- (ipod86) Widget: optional PIN for changes (checked by the adapter) and the option "Display only"
-- (ipod86) Widget: button to let a device ring
-- (ipod86) Widget: blocks can be made collapsible (they start collapsed)
-- (ipod86) Widget: content and colors are set only in the widget itself; the tab Widget of the instance keeps only the protection (PIN, display only). Widgets with the source "adapter settings" show the default view, set them up once in the widget
-- (ipod86) Widget: block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
-- (ipod86) Widget: buttons at the edge react reliably when the visualization shrinks the tile while it is pressed (AURA)
-- (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
-- (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location (for example from a WLAN presence check)
+- (ipod86) Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and "Display only", more reliable buttons); content and colors are now set in the widget itself, the tab "Widget" of the instance keeps only the protection settings
+- (ipod86) Widget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
+- (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location
+- (ipod86) The install script of puppeteer is allowed for newer npm versions (allowScripts)
 
 ### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
