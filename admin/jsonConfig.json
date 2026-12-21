@@ -83,6 +83,17 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"_loginCodeSend": {
+					"type": "state",
+					"oid": "info.loginCodeSend",
+					"control": "button",
+					"label": "Send code",
+					"xs": 12,
+					"sm": 6,
+					"md": 3,
+					"lg": 2,
+					"xl": 2
+				},
 				"challengeTimeout": {
 					"type": "number",
 					"label": "Wait for confirmation on the phone",

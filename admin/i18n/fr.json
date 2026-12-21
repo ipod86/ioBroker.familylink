@@ -22,6 +22,7 @@
 	"Protection": "Protection",
 	"Read the location of the children": "Lire l'emplacement des enfants",
 	"Security code from Google (only when asked)": "Code de sécurité de Google (uniquement sur demande)",
+	"Send code": "Envoyer le code",
 	"Send the location to places": "Envoyer la position à l'adaptateur places",
 	"Stay unlocked for": "Rester déverrouillé pendant",
 	"Store the raw API answers (debug)": "Stocker les réponses brutes de l'API (débogage)",

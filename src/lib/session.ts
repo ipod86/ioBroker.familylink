@@ -25,8 +25,12 @@ const LOGIN_STATUS = {
 		de: 'Bitte die Anmeldung am Handy bestätigen {0}',
 	},
 	code: {
-		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below',
-		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben',
+		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below and press "Send"',
+		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben und „Senden“ drücken',
+	},
+	codeTest: {
+		en: 'Test (no login running): the field contains {0}',
+		de: 'Test (keine Anmeldung aktiv): im Feld steht {0}',
 	},
 	pressButton: {
 		en: 'Not logged in yet. Press "Log in now" and confirm the login on your phone.',

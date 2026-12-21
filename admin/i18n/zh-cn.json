@@ -22,6 +22,7 @@
 	"Protection": "保护",
 	"Read the location of the children": "读取孩子的位置",
 	"Security code from Google (only when asked)": "来自 Google 的安全代码（仅在询问时）",
+	"Send code": "发送代码",
 	"Send the location to places": "将位置发送到 places 适配器",
 	"Stay unlocked for": "保持解锁时长",
 	"Store the raw API answers (debug)": "存储原始 API 答案（调试）",

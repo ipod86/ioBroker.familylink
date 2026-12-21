@@ -82,7 +82,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `info.connection` | Logged in to Family Link |
 | `info.login` | Button: log in to Google again |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
-| `info.loginCode` | Write a security code here when Google asks for one during the login |
+| `info.loginCode`, `info.loginCodeSend` | Security code for the login when Google asks for one; the button sends it |
 | `children.<child>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Child info |
 | `children.<child>.deviceCount` | Number of devices |
 | `children.<child>.dailyLimitToday` | Today's daily limit when it is the same on all devices (empty otherwise); write minutes: today's daily limit on all devices of the child (while the daily limit is off only today's weekly value is written, the limit stays off) |

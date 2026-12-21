@@ -284,6 +284,18 @@
       "native": {}
     },
     {
+      "_id": "info.loginCodeSend",
+      "type": "state",
+      "common": {
+        "name": "Send the security code of info.loginCode to Google",
+        "type": "boolean",
+        "role": "button",
+        "read": false,
+        "write": true
+      },
+      "native": {}
+    },
+    {
       "_id": "info.loginScreenshot",
       "type": "state",
       "common": {

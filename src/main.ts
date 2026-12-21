@@ -235,6 +235,7 @@ class Familylink extends utils.Adapter {
 		await this.loadIdMaps();
 		this.subscribeStates('info.login');
 		this.subscribeStates('info.loginCode');
+		this.subscribeStates('info.loginCodeSend');
 		this.subscribeStates('children.*');
 		if (!this.config.rawData) {
 			await this.deleteUnlessUsed('raw', true);
@@ -2410,15 +2411,23 @@ class Familylink extends utils.Adapter {
 		const local = id.slice(this.namespace.length + 1);
 		try {
 			if (local === 'info.loginCode') {
-				const code = String(state.val ?? '')
-					.replace(/^G-/i, '')
-					.replace(/[\s-]/g, '');
-				// the settings page may write while the user is still typing: use only complete codes
-				if (code.length < 6) {
+				// only keep what was typed; the button info.loginCodeSend sends it
+				await this.setState(local, String(state.val ?? ''), true);
+				return;
+			}
+			if (local === 'info.loginCodeSend') {
+				await this.setState(local, true, true);
+				const typed = String((await this.getStateAsync('info.loginCode'))?.val ?? '');
+				const code = typed.replace(/^G-/i, '').replace(/[\s-]/g, '');
+				if (!this.session.loginRunning) {
+					// test without a running login: show what arrived from the settings page
+					await this.session.setLoginStatus('codeTest', `"${typed}" → "${code}" (${code.length})`);
 					return;
 				}
-				// the code is used once and not kept in the state
-				await this.setState(local, '', true);
+				if (!code) {
+					return;
+				}
+				await this.setState('info.loginCode', '', true);
 				this.session.submitCode(code);
 				return;
 			}

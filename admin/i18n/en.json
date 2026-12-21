@@ -37,5 +37,6 @@
 	"Log in now": "Log in now",
 	"loginButtonHelp": "Uses the saved e-mail and password. Save first, the instance must be running.",
 	"Login status": "Login status",
-	"Security code from Google (only when asked)": "Security code from Google (only when asked)"
+	"Security code from Google (only when asked)": "Security code from Google (only when asked)",
+	"Send code": "Send code"
 }

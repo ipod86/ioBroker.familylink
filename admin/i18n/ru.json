@@ -22,6 +22,7 @@
 	"Protection": "Защита",
 	"Read the location of the children": "Прочитайте расположение детей.",
 	"Security code from Google (only when asked)": "Защитный код от Google (только по запросу)",
+	"Send code": "Отправить код",
 	"Send the location to places": "Передавать местоположение в адаптер places",
 	"Stay unlocked for": "Оставаться разблокированным",
 	"Store the raw API answers (debug)": "Сохранение необработанных ответов API (отладка)",

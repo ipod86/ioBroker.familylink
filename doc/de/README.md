@@ -75,7 +75,7 @@ Kinder und Geräte bekommen lesbare Objekt-IDs: den Vornamen des Kindes (`childr
 | `info.connection` | Bei Family Link angemeldet |
 | `info.login` | Knopf: neu bei Google anmelden |
 | `info.loginPageText`, `info.loginScreenshot` | Was der Anmelde-Browser zeigt, während Google eine Bestätigung will |
-| `info.loginCode` | Hier einen Sicherheitscode eintragen, wenn Google bei der Anmeldung danach fragt |
+| `info.loginCode`, `info.loginCodeSend` | Sicherheitscode, wenn Google bei der Anmeldung danach fragt; der Knopf sendet ihn |
 | `children.<kind>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Angaben zum Kind |
 | `children.<kind>.deviceCount` | Anzahl der Geräte |
 | `children.<kind>.dailyLimitToday` | Tageslimit von heute, wenn es auf allen Geräten gleich ist (sonst leer); Minuten schreiben: Tageslimit von heute auf allen Geräten des Kindes (bei ausgeschaltetem Tageslimit wird nur der Wochenwert von heute geschrieben, das Limit bleibt aus) |
