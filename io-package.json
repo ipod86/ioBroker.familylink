@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "familylink",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "news": {
+      "1.0.8": {
+        "en": "Login in the instance settings: button \"Log in now\", live status and a field with button for the Google security code; the first login starts only with this button",
+        "de": "In den Instanzeinstellungen anmelden: Button „Jetzt anmelden“, Live-Status und ein Feld mit dem Google-Sicherheitscode; das erste Login beginnt nur damit",
+        "ru": "Войдите в настройки экземпляра: кнопка «Войти сейчас», статус в реальном времени и поле с кнопкой для кода безопасности Google; первый вход в систему начинается только с этой кнопки",
+        "pt": "Faça login na instância: botão “Login now”, status ativo e um campo com o código de segurança do Google; o primeiro login só começa com este botão",
+        "nl": "Meld u aan in de instantie-instellingen: knop „Nu inloggen”, live-status en een veld met een knop voor de beveiligingscode van Google; de eerste aanmelding start alleen met deze knop",
+        "fr": "Connectez-vous dans les paramètres de l'instance : bouton « Se connecter », statut en direct et champ contenant le code de sécurité Google ; la première connexion ne démarre que par ce bouton",
+        "it": "Accedi alle impostazioni dell'istanza: pulsante «Accedi ora», stato attivo e un campo con il codice di sicurezza Google; il primo accesso inizia solo con questo",
+        "es": "Configuración de inicio de sesión: botón «Iniciar sesión ahora», estado activo y campo con el botón para el código de seguridad de Google; el primer inicio de sesión solo comienza con este botón",
+        "pl": "Zaloguj się w ustawieniach instancji: przycisk „Zaloguj się teraz”, status na żywo i pole z przyciskiem dla kodu bezpieczeństwa Google; pierwsze logowanie rozpoczyna się tylko od tego przycisku",
+        "uk": "Вхід в налаштування екземпляра: кнопка «Увійти зараз», живий статус і поле з кнопкою для коду безпеки Google; перший вхід починається тільки з цієї кнопки",
+        "zh-cn": "登录实例设置：“立即登录” 按钮、实时状态和带按钮的谷歌安全码字段；首次登录仅使用此按钮开始"
+      },
       "1.0.7": {
         "en": "Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead",
         "de": "Login: Google-Sicherheitscodes (g.co/sc, SMS, Authenticator App) können in `info.loginCode` eingegeben werden; wenn möglich, wechselt der Adapter zur Bestätigung am Telefon",
@@ -80,19 +93,6 @@
         "pl": "Widżet: ikony aplikacji przed nazwami na liście najczęściej używanych aplikacji i w zarządzaniu aplikacjami (opcjonalnie, domyślnie włączone)",
         "uk": "Віджет: значки застосунків перед назвами у списку найуживаніших застосунків і в керуванні застосунками (за бажанням, увімкнено за замовчуванням)",
         "zh-cn": "小部件：在最常用应用列表和应用管理中，名称前显示应用图标（可选，默认开启）"
-      },
-      "1.0.1": {
-        "en": "Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md",
-        "de": "Veröffentlicht über den Release-Workflow mit npm-Provenance; ältere Changelog-Einträge kommen in CHANGELOG_OLD.md",
-        "ru": "Выпущено через workflow релиза с npm provenance; старые записи журнала изменений переносятся в CHANGELOG_OLD.md",
-        "pt": "Publicado pelo workflow de release com npm provenance; entradas antigas do changelog vão para CHANGELOG_OLD.md",
-        "nl": "Gepubliceerd via de release-workflow met npm provenance; oudere changelog-items gaan naar CHANGELOG_OLD.md",
-        "fr": "Publié par le workflow de release avec npm provenance ; les anciennes entrées du changelog vont dans CHANGELOG_OLD.md",
-        "it": "Pubblicato tramite il workflow di release con npm provenance; le voci più vecchie del changelog vanno in CHANGELOG_OLD.md",
-        "es": "Publicado mediante el workflow de release con npm provenance; las entradas antiguas del changelog van a CHANGELOG_OLD.md",
-        "pl": "Opublikowano przez workflow wydania z npm provenance; starsze wpisy changelogu trafiają do CHANGELOG_OLD.md",
-        "uk": "Опубліковано через workflow релізу з npm provenance; старі записи журналу змін переносяться до CHANGELOG_OLD.md",
-        "zh-cn": "通过发布工作流发布，带有 npm provenance；较早的更新日志条目移至 CHANGELOG_OLD.md"
       }
     },
     "titleLang": {

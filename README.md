@@ -148,7 +148,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.8 (2026-12-21)
 - (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
 
 ### 1.0.7 (2026-12-21)
@@ -169,11 +169,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
 - (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
 - (ipod86) Adapter type is household (like other parental control adapters)
-
-### 1.0.3 (2026-12-20)
-- (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
-- (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
-- (ipod86) The raw debug states are only deleted when they have no history or other custom settings
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

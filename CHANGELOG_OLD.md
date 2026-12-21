@@ -1,6 +1,11 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.3 (2026-12-20)
+- (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
+- (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
+- (ipod86) The raw debug states are only deleted when they have no history or other custom settings
+
 ## 1.0.2 (2026-12-20)
 - (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
