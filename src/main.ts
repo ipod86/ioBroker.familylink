@@ -2419,15 +2419,14 @@ class Familylink extends utils.Adapter {
 				await this.setState(local, true, true);
 				const typed = String((await this.getStateAsync('info.loginCode'))?.val ?? '');
 				const code = typed.replace(/^G-/i, '').replace(/[\s-]/g, '');
-				if (!this.session.loginRunning) {
-					// test without a running login: show what arrived from the settings page
-					await this.session.setLoginStatus('codeTest', `"${typed}" → "${code}" (${code.length})`);
-					return;
-				}
 				if (!code) {
 					return;
 				}
 				await this.setState('info.loginCode', '', true);
+				if (!this.session.loginRunning) {
+					await this.session.setLoginStatus('noLoginRunning');
+					return;
+				}
 				this.session.submitCode(code);
 				return;
 			}
