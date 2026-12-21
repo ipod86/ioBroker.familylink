@@ -310,6 +310,12 @@ class Familylink extends utils.Adapter {
 	}
 
 	private async ensureLogin(force = false): Promise<boolean> {
+		if (!force && !this.session.isValid()) {
+			// the first login with the password only starts with the button "Log in now" (info.login),
+			// so Google does not ask for a confirmation the user does not expect
+			await this.session.setLoginStatus(this.session.canLogin() ? 'pressButton' : 'noCredentials');
+			return false;
+		}
 		const delay =
 			LOGIN_RETRY_DELAYS_MS[Math.min(Math.max(this.failedLogins - 1, 0), LOGIN_RETRY_DELAYS_MS.length - 1)];
 		if (!force && this.failedLogins > 0 && Date.now() - this.lastLoginAttempt < delay) {
@@ -2417,8 +2423,13 @@ class Familylink extends utils.Adapter {
 				return;
 			}
 			if (local === 'info.login') {
-				this.log.info('New Google login requested.');
 				await this.setState(local, true, true);
+				if (this.session.loginRunning) {
+					// not a failed attempt: the running login goes on, its status stays in info.loginStatus
+					this.log.info('A Google login is already running, see info.loginStatus.');
+					return;
+				}
+				this.log.info('New Google login requested.');
 				if (await this.ensureLogin(true)) {
 					await this.poll();
 				}

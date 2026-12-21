@@ -28,6 +28,10 @@ const LOGIN_STATUS = {
 		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below',
 		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben',
 	},
+	pressButton: {
+		en: 'Not logged in yet. Press "Log in now" and confirm the login on your phone.',
+		de: 'Noch nicht angemeldet. „Jetzt anmelden“ drücken und die Anmeldung am Handy bestätigen.',
+	},
 	codeSent: { en: 'Code sent, waiting for Google …', de: 'Code gesendet, warte auf Google …' },
 	ok: { en: 'Logged in ✓', de: 'Angemeldet ✓' },
 	timeout: {
@@ -319,6 +323,11 @@ export class GoogleSession {
 		const texts = LOGIN_STATUS[key];
 		const text = (this.language === 'de' ? texts.de : texts.en).replace('{0}', detail);
 		await this.host.setState('info.loginStatus', text, true);
+	}
+
+	/** A login with the browser is running right now. */
+	get loginRunning(): boolean {
+		return this.browser !== null;
 	}
 
 	/**

@@ -1,6 +1,6 @@
 {
 	"Google account": "Google account",
-	"loginInfo": "The adapter logs in with an invisible Chrome, like the Family Link website. Use the account of a parent in Family Link. If Google asks for a confirmation, confirm it on your phone; the number to choose is shown in the state info.loginPageText. The password is stored encrypted, the session cookies are stored encrypted in the instance data directory.",
+	"loginInfo": "The adapter logs in with an invisible Chrome, like the Family Link website. Use the account of a parent in Family Link. Enter e-mail and password, save, then press \"Log in now\" and follow the login status (confirm on your phone, or enter the security code Google asks for). The password is stored encrypted, the session cookies are stored encrypted in the instance data directory.",
 	"Google account (e-mail) of a parent": "Google account (e-mail) of a parent",
 	"Password": "Password",
 	"Wait for confirmation on the phone": "Wait for confirmation on the phone",
