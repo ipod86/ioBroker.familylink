@@ -309,11 +309,15 @@ export class GoogleSession {
 				`/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}`,
 				true,
 			);
-			await this.host.setState(
-				'info.loginScreen',
-				`<img src="/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}" style="max-width:100%;border:1px solid #888">`,
-				true,
-			);
+			if (this.challengePage) {
+				// the settings show a small page that follows info.loginScreenshot and takes clicks
+				const instance = this.host.namespace.split('.').pop() ?? '0';
+				await this.host.setState(
+					'info.loginScreen',
+					`<iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:100%;height:760px;border:0"></iframe>`,
+					true,
+				);
+			}
 			if (this.screenshotUrl) {
 				await this.host.setState('info.loginScreenshotUrl', `${this.screenshotUrl}?ts=${Date.now()}`, true);
 			}

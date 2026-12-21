@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="../../lib/js/socket.io.js"></script>
+<style>
+body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; background: transparent; }
+#scr { max-width: 100%; cursor: crosshair; border: 1px solid #888; display: none; }
+.bar { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+button, input { font-size: 14px; padding: 4px 8px; }
+#busy { color: #888; }
+</style>
+</head>
+<body>
+<img id="scr" alt="">
+<div class="bar" id="bar" style="display:none">
+	<input id="txt" placeholder="Text"><button id="type">⌨</button>
+	<button data-k="Enter">Enter</button><button data-k="Tab">Tab</button><button data-k="Backspace">⌫</button>
+	<button id="back">←</button><span id="busy"></span>
+</div>
+<script>
+const ns = 'familylink.' + (new URLSearchParams(location.search).get('instance') || '0');
+const socket = io.connect('/', { path: '/socket.io' });
+const img = document.getElementById('scr');
+const busy = document.getElementById('busy');
+function show(path) {
+	img.style.display = path ? 'block' : 'none';
+	document.getElementById('bar').style.display = path ? 'flex' : 'none';
+	if (path) { img.src = path; img.style.opacity = 1; busy.textContent = ''; }
+}
+function send(cmd) {
+	img.style.opacity = 0.4;
+	busy.textContent = '…';
+	socket.emit('setState', ns + '.info.loginInput', { val: JSON.stringify(cmd), ack: false });
+}
+img.addEventListener('click', e => {
+	const r = img.getBoundingClientRect();
+	send({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+});
+document.getElementById('type').onclick = () => { const t = document.getElementById('txt'); if (t.value) { send({ text: t.value }); t.value = ''; } };
+document.getElementById('back').onclick = () => send({ back: true });
+document.querySelectorAll('[data-k]').forEach(b => (b.onclick = () => send({ key: b.dataset.k })));
+socket.on('connect', () => {
+	socket.emit('subscribe', ns + '.info.loginScreenshot');
+	socket.emit('getState', ns + '.info.loginScreenshot', (err, s) => show(s && s.val));
+});
+socket.on('stateChange', (id, s) => { if (id === ns + '.info.loginScreenshot') show(s && s.val); });
+</script>
+</body>
+</html>
