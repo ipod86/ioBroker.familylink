@@ -49,6 +49,7 @@ import {
 	type WebsiteRestrictions,
 } from './lib/parse';
 import { mergeNotifications } from './lib/history';
+import { placesNeedsUpdate, type SentPosition } from './lib/places';
 import { WEB_FILTER_READ_NAMES } from './lib/payloads';
 import {
 	dailyLimitWeek,
@@ -177,8 +178,8 @@ class Familylink extends utils.Adapter {
 	private readonly ensured = new Set<string>();
 	/** last common.states written per state id */
 	private readonly statesLists = new Map<string, string>();
-	/** last location timestamp sent to places, per child */
-	private readonly placesSent = new Map<string, number>();
+	/** last position sent to places, per child and places user */
+	private readonly placesSent = new Map<string, SentPosition>();
 	/** state ids written in the current poll, to delete states a feature no longer delivers */
 	private readonly written = new Set<string>();
 	/** objects missing in Google's answers, deleted after two successful polls */
@@ -2221,10 +2222,10 @@ class Familylink extends utils.Adapter {
 		for (const row of rows) {
 			const user = (row.name || '').trim() || firstName(child.name);
 			const key = `${child.id}|${user}`;
-			if (this.placesSent.get(key) === timestamp) {
+			if (!placesNeedsUpdate(this.placesSent.get(key), latitude, longitude)) {
 				continue;
 			}
-			this.placesSent.set(key, timestamp);
+			this.placesSent.set(key, { latitude, longitude });
 			this.log.debug(`Sending the location of ${child.name} (device ${deviceId}) as "${user}" to ${instance}.`);
 			try {
 				await this.sendToAsync(instance, 'send', { user, latitude, longitude, timestamp }, { timeout: 10000 });

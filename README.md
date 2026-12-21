@@ -156,6 +156,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
 - (ipod86) Widget: buttons at the edge react reliably when the visualization shrinks the tile while it is pressed (AURA)
 - (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
+- (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location (for example from a WLAN presence check)
 
 ### 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
