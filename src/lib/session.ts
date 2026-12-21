@@ -17,6 +17,8 @@ import type { SessionCookie } from './api';
 export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 /** Name of the encrypted cookie file inside the instance data directory. */
 const SESSION_FILE = 'session.enc';
+/** keys that can be pressed in the login browser by hand */
+const INPUT_KEYS = ['Enter', 'Tab', 'Backspace', 'Escape'] as const;
 /** texts of info.loginStatus */
 const LOGIN_STATUS = {
 	running: { en: 'Login running …', de: 'Anmeldung läuft …' },
@@ -129,6 +131,11 @@ export class GoogleSession {
 	/** Library of the system that Chrome could not load, empty = none (for the system health). */
 	browserLibrary = '';
 	private stopped = false;
+	/** page of the login while Google waits for a confirmation (for input by hand) */
+	private challengePage: Page | null = null;
+	/** end of the waiting time, moved by every input by hand */
+	private deadline = 0;
+	private challengeTimeoutMs = 0;
 	/** full link to the login screenshot (web or admin), empty if unknown */
 	screenshotUrl = '';
 	/** language of the system for info.loginStatus (en or de) */
@@ -339,6 +346,45 @@ export class GoogleSession {
 		await this.host.setState('info.loginStatus', text, true);
 	}
 
+	/**
+	 * Operate the login browser by hand (state info.loginInput) while Google waits for a confirmation.
+	 * Every input restarts the waiting time.
+	 *
+	 * @param raw - JSON: {"x":0..1,"y":0..1} click at a relative position, {"text":"..."} type, {"key":"Enter"|"Tab"|"Backspace"|"Escape"}, {"back":true}
+	 */
+	async input(raw: string): Promise<boolean> {
+		const page = this.challengePage;
+		if (!page) {
+			this.log.info('Input for the login browser ignored: Google is not waiting for a confirmation.');
+			return false;
+		}
+		let cmd: { x?: unknown; y?: unknown; text?: unknown; key?: unknown; back?: unknown };
+		try {
+			cmd = JSON.parse(raw) as typeof cmd;
+		} catch {
+			this.log.warn(`Invalid input for the login browser: ${raw.slice(0, 50)}`);
+			return false;
+		}
+		const view = page.viewport() ?? { width: 800, height: 600 };
+		if (typeof cmd.x === 'number' && typeof cmd.y === 'number') {
+			const x = Math.min(Math.max(cmd.x, 0), 1) * view.width;
+			const y = Math.min(Math.max(cmd.y, 0), 1) * view.height;
+			await page.mouse.click(x, y);
+		} else if (typeof cmd.text === 'string') {
+			await page.keyboard.type(cmd.text.slice(0, 200));
+		} else if (typeof cmd.key === 'string' && INPUT_KEYS.some(k => k === cmd.key)) {
+			await page.keyboard.press(INPUT_KEYS.find(k => k === cmd.key) ?? 'Enter');
+		} else if (cmd.back === true) {
+			await page.goBack().catch(() => undefined);
+		} else {
+			return false;
+		}
+		this.deadline = Date.now() + this.challengeTimeoutMs;
+		await this.wait(1500);
+		await this.captureBrowserState(page, 'Operated by hand');
+		return true;
+	}
+
 	/** A login with the browser is running right now. */
 	get loginRunning(): boolean {
 		return this.browser !== null;
@@ -457,11 +503,13 @@ export class GoogleSession {
 			`Google wants an additional confirmation. See state info.loginPageText (for example the number to choose ` +
 				`on your phone) and the screenshot in info.loginScreenshot. Waiting up to ${timeoutSeconds}s.`,
 		);
-		const deadline = Date.now() + timeoutSeconds * 1000;
+		this.challengePage = page;
+		this.challengeTimeoutMs = timeoutSeconds * 1000;
+		this.deadline = Date.now() + this.challengeTimeoutMs;
 		this.pendingCode = '';
 		this.triedPhonePrompt = false;
 		let poll = 0;
-		while (Date.now() < deadline && !this.stopped) {
+		while (Date.now() < this.deadline && !this.stopped) {
 			if (!isLoginPage(page.url())) {
 				this.log.info('Confirmation accepted, continuing the login.');
 				await this.setLoginStatus('running');
@@ -488,9 +536,14 @@ export class GoogleSession {
 			poll++;
 			await this.wait(5000);
 		}
+		this.challengePage = null;
+		if (!isLoginPage(page.url())) {
+			return true;
+		}
 		this.log.warn('The Google confirmation was not answered in time.');
+		await this.clearBrowserState();
 		await this.setLoginStatus('timeout');
-		return !isLoginPage(page.url());
+		return false;
 	}
 
 	/**

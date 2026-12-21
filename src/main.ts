@@ -239,6 +239,7 @@ class Familylink extends utils.Adapter {
 		this.subscribeStates('info.login');
 		this.subscribeStates('info.loginCode');
 		this.subscribeStates('info.loginCodeSend');
+		this.subscribeStates('info.loginInput');
 		this.subscribeStates('children.*');
 		if (!this.config.rawData) {
 			await this.deleteUnlessUsed('raw', true);
@@ -2435,6 +2436,11 @@ class Familylink extends utils.Adapter {
 			if (local === 'info.loginCode') {
 				// only keep what was typed; the button info.loginCodeSend sends it
 				await this.setState(local, String(state.val ?? ''), true);
+				return;
+			}
+			if (local === 'info.loginInput') {
+				await this.setState(local, '', true);
+				await this.session.input(String(state.val ?? ''));
 				return;
 			}
 			if (local === 'info.loginCodeSend') {
