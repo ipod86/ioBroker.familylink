@@ -1,6 +1,9 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.2 (2026-12-20)
+- (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
+
 ## 1.0.1 (2026-12-20)
 - (ipod86) Released by the release workflow with npm provenance; older changelog entries go to CHANGELOG_OLD.md
 

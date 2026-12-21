@@ -148,7 +148,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.7 (2026-12-21)
 - (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
 
 ### 1.0.6 (2026-12-21)
@@ -171,9 +171,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
 - (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
 - (ipod86) The raw debug states are only deleted when they have no history or other custom settings
-
-### 1.0.2 (2026-12-20)
-- (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

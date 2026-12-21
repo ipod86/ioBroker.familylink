@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "familylink",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "news": {
+      "1.0.7": {
+        "en": "Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead",
+        "de": "Login: Google-Sicherheitscodes (g.co/sc, SMS, Authenticator App) können in `info.loginCode` eingegeben werden; wenn möglich, wechselt der Adapter zur Bestätigung am Telefon",
+        "ru": "Логин: коды безопасности Google (g.co/sc, SMS, приложение для аутентификации) можно ввести в `Info.loginCode`; если возможно, адаптер вместо этого переключается на подтверждение на телефоне",
+        "pt": "Login: os códigos de segurança do Google (g.co/sc, SMS, app autenticador) podem ser inseridos em `info.loginCode`; se possível, o adaptador muda para a confirmação no telefone",
+        "nl": "Login: de beveiligingscodes van Google (g.co/sc, sms, authenticator-app) kunnen worden ingevoerd in `Info.LoginCode`; indien mogelijk schakelt de adapter in plaats daarvan over naar de bevestiging op de telefoon",
+        "fr": "Login : les codes de sécurité Google (g.co/sc, SMS, appli d'authentification) peuvent être saisis dans « Info.loginCode » ; si possible, l'adaptateur passe à la confirmation sur le téléphone",
+        "it": "Login: i codici di sicurezza di Google (g.co/sc, SMS, app di autenticazione) possono essere inseriti in `info.loginCode`; se possibile, passa alla conferma sul telefono",
+        "es": "Inicio de sesión: los códigos de seguridad de Google (g.co/sc, SMS, aplicación de autenticación) se pueden introducir en «info.LoginCode»; si es posible, el adaptador cambia a la confirmación del teléfono",
+        "pl": "Logowanie: kody zabezpieczeń Google (g.co/sc, SMS, aplikacja uwierzytelniająca) można wpisać w `Info.loginCode`; jeśli to możliwe, adapter przełącza się na potwierdzenie w telefonie.",
+        "uk": "Логін: коди безпеки Google (g.co/sc, SMS, додаток аутентифікатора) можна ввести в `Info.loginCode`; якщо це можливо, адаптер замість цього перемикається на підтвердження на телефоні",
+        "zh-cn": "登录：可以在 `info.LoginCode`中输入谷歌安全码（g.co/sc、短信、身份验证器应用程序）；如果可能，适配器改为在手机上进行确认"
+      },
       "1.0.6": {
         "en": "Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and \"Display only\", more reliable buttons); content and colors are now set in the widget itself, the tab \"Widget\" of the instance keeps only the protection settings\nWidget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`\nplaces: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location\nThe install script of puppeteer is allowed for newer npm versions (allowScripts)",
         "de": "Widget: mehrere Verbesserungen (einklappbare Blöcke, Knopf zum Klingeln lassen eines Geräts, optionale PIN und „Nur anzeigen“, zuverlässigere Knöpfe); Inhalt und Farben werden jetzt im Widget selbst eingestellt, der Reiter „Widget“ der Instanz enthält nur noch den Schutz\nWidget: neuer Block mit den letzten Meldungen zum Kind (angekommen, verlassen, neue App); der Adapter speichert die letzten 50 je Kind in `children.<child>.notifications`\nplaces: eine Position wird nur gesendet, wenn sie sich geändert hat; Google wiederholt oft eine alte Position mit neuem Zeitstempel, die einen neueren Standort überschrieb\nDas Installationsskript von puppeteer ist für neuere npm-Versionen erlaubt (allowScripts)",
@@ -80,19 +93,6 @@
         "pl": "Opublikowano przez workflow wydania z npm provenance; starsze wpisy changelogu trafiają do CHANGELOG_OLD.md",
         "uk": "Опубліковано через workflow релізу з npm provenance; старі записи журналу змін переносяться до CHANGELOG_OLD.md",
         "zh-cn": "通过发布工作流发布，带有 npm provenance；较早的更新日志条目移至 CHANGELOG_OLD.md"
-      },
-      "1.0.0": {
-        "en": "First release: screen time per child, device and app, daily limit, bonus and lock per device, weekly schedule, bedtime and school time, app management, web filter, Google Play, location with places, requests of the children, screen time history and events\nWeb component \"Family Link child\" for AURA 0.106.0+, vis-2 2.20.7+ and devices 4.3.0+",
-        "de": "Erste Veröffentlichung: Bildschirmzeit pro Kind, Gerät und App, Tageslimit, Bonus und Sperre pro Gerät, Wochenplan, Schlafens- und Schulzeit, App-Verwaltung, Webfilter, Google Play, Standort mit places, Anfragen der Kinder, Verlauf der Bildschirmzeit und Ereignisse\nWeb-Komponente „Family Link Kind“ für AURA 0.106.0+, vis-2 2.20.7+ und devices 4.3.0+",
-        "ru": "Первый выпуск: экранное время по ребёнку, устройству и приложению, дневной лимит, бонус и блокировка по устройству, недельное расписание, время сна и школьное время, управление приложениями, веб-фильтр, Google Play, местоположение с places, запросы детей, история экранного времени и события\nВеб-компонент «Ребёнок Family Link» для AURA 0.106.0+, vis-2 2.20.7+ и devices 4.3.0+",
-        "pt": "Primeira versão: tempo de ecrã por criança, dispositivo e app, limite diário, bónus e bloqueio por dispositivo, plano semanal, hora de dormir e horário escolar, gestão de apps, filtro web, Google Play, localização com places, pedidos das crianças, histórico do tempo de ecrã e eventos\nComponente web \"Criança Family Link\" para AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
-        "nl": "Eerste versie: schermtijd per kind, apparaat en app, daglimiet, bonus en vergrendeling per apparaat, weekschema, bedtijd en schooltijd, appbeheer, webfilter, Google Play, locatie met places, verzoeken van de kinderen, schermtijdgeschiedenis en gebeurtenissen\nWebcomponent \"Family Link-kind\" voor AURA 0.106.0+, vis-2 2.20.7+ en devices 4.3.0+",
-        "fr": "Première version : temps d'écran par enfant, appareil et appli, limite quotidienne, bonus et verrouillage par appareil, planning hebdomadaire, coucher et temps scolaire, gestion des applis, filtre web, Google Play, position avec places, demandes des enfants, historique du temps d'écran et événements\nComposant web « Enfant Family Link » pour AURA 0.106.0+, vis-2 2.20.7+ et devices 4.3.0+",
-        "it": "Prima versione: tempo di utilizzo per bambino, dispositivo e app, limite giornaliero, bonus e blocco per dispositivo, piano settimanale, ora di dormire e orario scolastico, gestione app, filtro web, Google Play, posizione con places, richieste dei bambini, cronologia del tempo di utilizzo ed eventi\nComponente web «Bambino Family Link» per AURA 0.106.0+, vis-2 2.20.7+ e devices 4.3.0+",
-        "es": "Primera versión: tiempo de pantalla por niño, dispositivo y app, límite diario, bonificación y bloqueo por dispositivo, plan semanal, hora de dormir y horario escolar, gestión de apps, filtro web, Google Play, ubicación con places, solicitudes de los niños, historial del tiempo de pantalla y eventos\nComponente web «Niño de Family Link» para AURA 0.106.0+, vis-2 2.20.7+ y devices 4.3.0+",
-        "pl": "Pierwsza wersja: czas ekranowy na dziecko, urządzenie i aplikację, limit dzienny, bonus i blokada na urządzenie, plan tygodniowy, pora snu i czas szkolny, zarządzanie aplikacjami, filtr stron, Google Play, lokalizacja z places, prośby dzieci, historia czasu ekranowego i zdarzenia\nKomponent web „Dziecko Family Link” dla AURA 0.106.0+, vis-2 2.20.7+ i devices 4.3.0+",
-        "uk": "Перший випуск: екранний час за дитиною, пристроєм і застосунком, денний ліміт, бонус і блокування за пристроєм, тижневий розклад, час сну та шкільний час, керування застосунками, вебфільтр, Google Play, місцезнаходження з places, запити дітей, історія екранного часу та події\nВеб-компонент «Дитина Family Link» для AURA 0.106.0+, vis-2 2.20.7+ і devices 4.3.0+",
-        "zh-cn": "首个版本：按孩子、设备和应用统计屏幕使用时间，每日限制，按设备的奖励时间和锁定，每周计划，就寝和上学时间，应用管理，网页过滤，Google Play，位置（可发送到 places），孩子的请求，屏幕时间历史和事件\n适用于 AURA 0.106.0+、vis-2 2.20.7+ 和 devices 4.3.0+ 的 Web 组件“Family Link 孩子”"
       }
     },
     "titleLang": {
