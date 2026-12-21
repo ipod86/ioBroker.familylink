@@ -49,7 +49,7 @@ Chrome braucht einige Bibliotheken des Systems (z. B. `libnss3`, `libgbm1`, `lib
 | Option | Beschreibung |
 | --- | --- |
 | Google-Konto / Passwort | Konto eines **Elternteils** in Family Link. Das Passwort wird verschlüsselt gespeichert. |
-| Auf Bestätigung am Handy warten | Wie lange die Anmeldung auf eine Bestätigung von Google wartet. Die Zahl, die am Handy gewählt werden muss, steht in `info.loginPageText`, ein Bildschirmfoto in `info.loginScreenshot`. |
+| Auf Bestätigung am Handy warten | Wie lange die Anmeldung auf eine Bestätigung von Google wartet. Die Zahl, die am Handy gewählt werden muss, steht in `info.loginPageText`, ein Bildschirmfoto in `info.loginScreenshot` (über den Admin öffnen, z. B. `http://<iobroker>:8081/files/familylink.0/login/current.png`). Unterstützt: Bestätigung am Handy (Zahl oder „Ja“). Fragt Google nach einem Sicherheitscode (g.co/sc, SMS, Authenticator-App), wechselt der Adapter wenn möglich zur Bestätigung am Handy; sonst den Code in `info.loginCode` schreiben. |
 | Pfad zu Chrome oder Chromium (optional) | Leer: das Chrome, das mit dem Adapter kommt. Nur nötig auf 32-Bit-ARM oder bei besonderen Installationen, z. B. `/usr/bin/chromium`. |
 | Abfrageintervall | Minuten zwischen zwei Aktualisierungen (Standard 5). |
 | Standort der Kinder abrufen | Liest den Standort, den die Family-Link-App anzeigt. |
@@ -75,6 +75,7 @@ Kinder und Geräte bekommen lesbare Objekt-IDs: den Vornamen des Kindes (`childr
 | `info.connection` | Bei Family Link angemeldet |
 | `info.login` | Knopf: neu bei Google anmelden |
 | `info.loginPageText`, `info.loginScreenshot` | Was der Anmelde-Browser zeigt, während Google eine Bestätigung will |
+| `info.loginCode` | Hier einen Sicherheitscode eintragen, wenn Google bei der Anmeldung danach fragt |
 | `children.<kind>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Angaben zum Kind |
 | `children.<kind>.deviceCount` | Anzahl der Geräte |
 | `children.<kind>.dailyLimitToday` | Tageslimit von heute, wenn es auf allen Geräten gleich ist (sonst leer); Minuten schreiben: Tageslimit von heute auf allen Geräten des Kindes (bei ausgeschaltetem Tageslimit wird nur der Wochenwert von heute geschrieben, das Limit bleibt aus) |

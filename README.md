@@ -56,7 +56,7 @@ Chrome needs some libraries of the system (e.g. `libnss3`, `libgbm1`, `libasound
 | Option | Description |
 | --- | --- |
 | Google account / password | Account of a **parent** in Family Link. The password is stored encrypted. |
-| Wait for confirmation on the phone | How long the login waits for a Google confirmation. The number to choose on the phone is shown in `info.loginPageText`, a screenshot in `info.loginScreenshot`. |
+| Wait for confirmation on the phone | How long the login waits for a Google confirmation. The number to choose on the phone is shown in `info.loginPageText`, a screenshot in `info.loginScreenshot` (open it through admin, e.g. `http://<iobroker>:8081/files/familylink.0/login/current.png`). Supported: confirmation on the phone (number or "Yes"). If Google asks for a security code (g.co/sc, SMS, authenticator app), the adapter first tries to switch to the confirmation on the phone; otherwise write the code into `info.loginCode`. |
 | Path to Chrome or Chromium (optional) | Empty: the Chrome that comes with the adapter. Only needed on 32-bit ARM or special setups, e.g. `/usr/bin/chromium`. |
 | Poll interval | Minutes between two updates (default 5). |
 | Read the location of the children | Reads the location shown in the Family Link app. |
@@ -82,6 +82,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `info.connection` | Logged in to Family Link |
 | `info.login` | Button: log in to Google again |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
+| `info.loginCode` | Write a security code here when Google asks for one during the login |
 | `children.<child>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Child info |
 | `children.<child>.deviceCount` | Number of devices |
 | `children.<child>.dailyLimitToday` | Today's daily limit when it is the same on all devices (empty otherwise); write minutes: today's daily limit on all devices of the child (while the daily limit is off only today's weekly value is written, the limit stays off) |
@@ -147,6 +148,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
+
 ### 1.0.6 (2026-12-21)
 - (ipod86) Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and "Display only", more reliable buttons); content and colors are now set in the widget itself, the tab "Widget" of the instance keeps only the protection settings
 - (ipod86) Widget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`

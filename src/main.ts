@@ -233,6 +233,7 @@ class Familylink extends utils.Adapter {
 		this.api.setCookies(this.session.cookies);
 		await this.loadIdMaps();
 		this.subscribeStates('info.login');
+		this.subscribeStates('info.loginCode');
 		this.subscribeStates('children.*');
 		if (!this.config.rawData) {
 			await this.deleteUnlessUsed('raw', true);
@@ -2398,6 +2399,15 @@ class Familylink extends utils.Adapter {
 		}
 		const local = id.slice(this.namespace.length + 1);
 		try {
+			if (local === 'info.loginCode') {
+				const code = String(state.val ?? '').trim();
+				// the code is used once and not kept in the state
+				await this.setState(local, '', true);
+				if (code) {
+					this.session.submitCode(code);
+				}
+				return;
+			}
 			if (local === 'info.login') {
 				this.log.info('New Google login requested.');
 				await this.setState(local, true, true);

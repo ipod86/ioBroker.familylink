@@ -17,6 +17,15 @@ import type { SessionCookie } from './api';
 export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 /** Name of the encrypted cookie file inside the instance data directory. */
 const SESSION_FILE = 'session.enc';
+/** input fields of Google challenges that need a code */
+const CODE_INPUT =
+	'input[type="tel"], input[autocomplete="one-time-code"], input[name="Pin"], input[name="totpPin"], #totpPin, #idvPin';
+/** "Try another way" in the languages of ioBroker users */
+const ANOTHER_WAY =
+	/try another way|andere (option|methode)|anderen weg|weitere optionen|essayer une autre|prova un altro|probeer het op een andere|prueba otra|wypróbuj inny|другой способ|інший спосіб|其他方式/i;
+/** the option "Tap Yes on your phone or tablet" */
+const PHONE_PROMPT =
+	/tap yes|auf „?ja“? tippen|auf "?ja"? tippen|„ja“|smartphone oder tablet|phone or tablet|google prompt/i;
 const LOGIN_URL = 'https://accounts.google.com/ServiceLogin?hl=en&continue=https://familylink.google.com/';
 /** Cookies a logged in Google session always has. */
 const REQUIRED_COOKIE_NAMES = ['SID', 'SAPISID'];
@@ -85,6 +94,10 @@ export class GoogleSession {
 	/** Library of the system that Chrome could not load, empty = none (for the system health). */
 	browserLibrary = '';
 	private stopped = false;
+	/** security code written by the user into info.loginCode, used once during a challenge */
+	private pendingCode = '';
+	/** the challenge page was already switched to the phone prompt during this login */
+	private triedPhonePrompt = false;
 
 	/**
 	 * @param host - the adapter
@@ -267,6 +280,100 @@ export class GoogleSession {
 		}
 	}
 
+	/**
+	 * Take a security code for the running Google challenge (state info.loginCode).
+	 *
+	 * @param code - the code the user got (g.co/sc, SMS, authenticator app)
+	 */
+	submitCode(code: string): void {
+		if (!this.browser) {
+			this.log.warn('A security code was entered, but no Google login is running. Start one with info.login.');
+			return;
+		}
+		this.pendingCode = code;
+		this.log.info('Security code received, entering it on the Google page.');
+	}
+
+	/**
+	 * Answer what can be answered on a challenge page: switch from a code page to "tap Yes on your phone"
+	 * when Google offers it, and enter a security code from info.loginCode.
+	 *
+	 * @param page - the login page
+	 */
+	private async handleChallengePage(page: Page): Promise<void> {
+		const hasCodeInput = await page.evaluate(() => {
+			const doc = (
+				globalThis as unknown as {
+					document: { querySelectorAll: (s: string) => ArrayLike<{ offsetParent: unknown }> };
+				}
+			).document;
+			return Array.from(doc.querySelectorAll(CODE_INPUT)).some(e => e.offsetParent !== null);
+		});
+		if (!hasCodeInput) {
+			return;
+		}
+		if (this.pendingCode) {
+			const code = this.pendingCode;
+			this.pendingCode = '';
+			await page.locator(CODE_INPUT).fill(code);
+			await page.keyboard.press('Enter');
+			this.log.info('Security code entered, waiting for Google.');
+			await this.wait(4000);
+			return;
+		}
+		if (this.triedPhonePrompt) {
+			return;
+		}
+		this.triedPhonePrompt = true;
+		// "Try another way" -> "Tap Yes on your phone": no code needed
+		if (await this.clickByText(page, ANOTHER_WAY)) {
+			await this.wait(3000);
+			if (await this.clickByText(page, PHONE_PROMPT)) {
+				this.log.info('Google asked for a security code; switched to the confirmation on the phone instead.');
+				await this.wait(3000);
+				return;
+			}
+			await page.goBack().catch(() => undefined);
+			await this.wait(3000);
+		}
+		this.log.warn(
+			'Google asks for a security code (for example from g.co/sc on a device where you are signed in, an SMS or an authenticator app). Write it into the state info.loginCode.',
+		);
+	}
+
+	/**
+	 * Click the first visible button or list entry whose text matches.
+	 *
+	 * @param page - the page
+	 * @param pattern - text to look for
+	 */
+	private async clickByText(page: Page, pattern: RegExp): Promise<boolean> {
+		return page.evaluate(
+			(source: string, flags: string) => {
+				const re = new RegExp(source, flags);
+				const doc = (
+					globalThis as unknown as {
+						document: {
+							querySelectorAll: (
+								s: string,
+							) => ArrayLike<{ innerText?: string; offsetParent: unknown; click: () => void }>;
+						};
+					}
+				).document;
+				const el = Array.from(
+					doc.querySelectorAll('button, [role="button"], [role="link"], li, [data-challengetype]'),
+				).find(e => e.offsetParent !== null && re.test(e.innerText || ''));
+				if (!el) {
+					return false;
+				}
+				el.click();
+				return true;
+			},
+			pattern.source,
+			pattern.flags,
+		);
+	}
+
 	private async clearBrowserState(): Promise<void> {
 		await this.host.setState('info.loginPageText', '', true);
 		await this.host.setState('info.loginScreenshot', '', true);
@@ -282,12 +389,17 @@ export class GoogleSession {
 				`on your phone) and the screenshot in info.loginScreenshot. Waiting up to ${timeoutSeconds}s.`,
 		);
 		const deadline = Date.now() + timeoutSeconds * 1000;
+		this.pendingCode = '';
+		this.triedPhonePrompt = false;
 		let poll = 0;
 		while (Date.now() < deadline && !this.stopped) {
 			if (!isLoginPage(page.url())) {
 				this.log.info('Confirmation accepted, continuing the login.');
 				return true;
 			}
+			await this.handleChallengePage(page).catch(e =>
+				this.log.debug(`Could not handle the challenge page: ${(e as Error).message}`),
+			);
 			if (poll % 3 === 0) {
 				await this.captureBrowserState(page, 'Google wants an additional confirmation');
 			}

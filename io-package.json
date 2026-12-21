@@ -258,6 +258,19 @@
       "native": {}
     },
     {
+      "_id": "info.loginCode",
+      "type": "state",
+      "common": {
+        "name": "Security code for the Google login (e.g. from g.co/sc, SMS or an authenticator app)",
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": true,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
       "_id": "info.loginScreenshot",
       "type": "state",
       "common": {
