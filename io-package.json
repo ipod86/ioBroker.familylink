@@ -6,15 +6,15 @@
       "1.0.7": {
         "en": "Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead",
         "de": "Login: Google-Sicherheitscodes (g.co/sc, SMS, Authenticator App) können in `info.loginCode` eingegeben werden; wenn möglich, wechselt der Adapter zur Bestätigung am Telefon",
-        "ru": "Логин: коды безопасности Google (g.co/sc, SMS, приложение для аутентификации) можно ввести в `Info.loginCode`; если возможно, адаптер вместо этого переключается на подтверждение на телефоне",
+        "ru": "Логин: коды безопасности Google (g.co/sc, SMS, приложение для аутентификации) можно ввести в `info.loginCode`; если возможно, адаптер вместо этого переключается на подтверждение на телефоне",
         "pt": "Login: os códigos de segurança do Google (g.co/sc, SMS, app autenticador) podem ser inseridos em `info.loginCode`; se possível, o adaptador muda para a confirmação no telefone",
-        "nl": "Login: de beveiligingscodes van Google (g.co/sc, sms, authenticator-app) kunnen worden ingevoerd in `Info.LoginCode`; indien mogelijk schakelt de adapter in plaats daarvan over naar de bevestiging op de telefoon",
-        "fr": "Login : les codes de sécurité Google (g.co/sc, SMS, appli d'authentification) peuvent être saisis dans « Info.loginCode » ; si possible, l'adaptateur passe à la confirmation sur le téléphone",
+        "nl": "Login: de beveiligingscodes van Google (g.co/sc, sms, authenticator-app) kunnen worden ingevoerd in `info.loginCode`; indien mogelijk schakelt de adapter in plaats daarvan over naar de bevestiging op de telefoon",
+        "fr": "Login : les codes de sécurité Google (g.co/sc, SMS, appli d'authentification) peuvent être saisis dans `info.loginCode` ; si possible, l'adaptateur passe à la confirmation sur le téléphone",
         "it": "Login: i codici di sicurezza di Google (g.co/sc, SMS, app di autenticazione) possono essere inseriti in `info.loginCode`; se possibile, passa alla conferma sul telefono",
-        "es": "Inicio de sesión: los códigos de seguridad de Google (g.co/sc, SMS, aplicación de autenticación) se pueden introducir en «info.LoginCode»; si es posible, el adaptador cambia a la confirmación del teléfono",
-        "pl": "Logowanie: kody zabezpieczeń Google (g.co/sc, SMS, aplikacja uwierzytelniająca) można wpisać w `Info.loginCode`; jeśli to możliwe, adapter przełącza się na potwierdzenie w telefonie.",
-        "uk": "Логін: коди безпеки Google (g.co/sc, SMS, додаток аутентифікатора) можна ввести в `Info.loginCode`; якщо це можливо, адаптер замість цього перемикається на підтвердження на телефоні",
-        "zh-cn": "登录：可以在 `info.LoginCode`中输入谷歌安全码（g.co/sc、短信、身份验证器应用程序）；如果可能，适配器改为在手机上进行确认"
+        "es": "Inicio de sesión: los códigos de seguridad de Google (g.co/sc, SMS, aplicación de autenticación) se pueden introducir en `info.loginCode`; si es posible, el adaptador cambia a la confirmación del teléfono",
+        "pl": "Logowanie: kody zabezpieczeń Google (g.co/sc, SMS, aplikacja uwierzytelniająca) można wpisać w `info.loginCode`; jeśli to możliwe, adapter przełącza się na potwierdzenie w telefonie.",
+        "uk": "Логін: коди безпеки Google (g.co/sc, SMS, додаток аутентифікатора) можна ввести в `info.loginCode`; якщо це можливо, адаптер замість цього перемикається на підтвердження на телефоні",
+        "zh-cn": "登录：可以在 `info.loginCode`中输入谷歌安全码（g.co/sc、短信、身份验证器应用程序）；如果可能，适配器改为在手机上进行确认"
       },
       "1.0.6": {
         "en": "Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and \"Display only\", more reliable buttons); content and colors are now set in the widget itself, the tab \"Widget\" of the instance keeps only the protection settings\nWidget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`\nplaces: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location\nThe install script of puppeteer is allowed for newer npm versions (allowScripts)",
