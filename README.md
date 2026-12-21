@@ -148,11 +148,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
--->
-### **WORK IN PROGRESS**
-- (ipod86) New state `info.loginScreenshotUrl`: full link to the login screenshot, through a web instance or admin
-- (ipod86) The instance settings show the current view of the login browser (updated every 5 s while Google waits for a confirmation)
-- (ipod86) New state `info.loginInput` to operate the login browser by hand (click, type, keys); every input restarts the waiting time. After a timeout the view is cleared
+- (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
+- (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
 
 ### 1.0.8 (2026-12-21)
 - (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
