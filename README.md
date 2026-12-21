@@ -37,7 +37,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Events for scripts: new app on a device, daily limit reached, device offline
 - System health of admin: reports a missing account, missing Chrome for the login, a Google login that keeps failing and a missing places instance (`getHealth`)
 - Debug option that stores every raw answer of the API, to find more data
-- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today, ring) and app management per device (allow, block, own limit). App icons in the app lists (optional), order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Blocks can be made collapsible (they start collapsed). Optional PIN for changes and a display only mode (see Protection below). Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; all of it is set in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
+- Web component "Family Link child" for AURA, vis-2 and devices: choose the child, done. Blocks that can be switched on and off: header with age and battery, screen time with limit, devices (time, limit, bonus, lock, battery), most used apps, screen time of the last 7 days, requests (bell with approve and deny), bedtime/school time today, map (OpenStreetMap), control (lock, bonus +15/+30/+60, daily limit of today, ring) and app management per device (allow, block, own limit), last notifications (arrived, left, new app; number adjustable). App icons in the app lists (optional), order of the blocks, compact view, own bonus buttons (up to 4) and hidden devices can be set. Blocks can be made collapsible (they start collapsed). Optional PIN for changes and a display only mode (see Protection below). Colors of the visualization (light and dark themes follow it) or light, dark or own colors, including the colors for warnings and locks; all of it is set in the widget itself. Needs **AURA 0.106.0+**, **vis-2 2.20.7+** or **devices 4.3.0+**.
 
 ### Requirements
 
@@ -123,6 +123,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.history.week` / `month` | Screen time of the last 7 / 30 days, today included, oldest first (JSON: `date`, `weekday`, `minutes`, `devices`, in `week` also `apps`); Google keeps about 30 days |
 | `children.<child>.history.yesterday` / `average7` | Screen time yesterday, average of the 7 days before today (min) |
 | `children.<child>.events.newApp` / `limitReached` / `deviceOffline` | Written once per event (JSON with `time`, `device`, `deviceName` and `app`/`name`, `limit` or `lastActivity`), for scripts. Apps show up when the device reports them to Google, which can take a while |
+| `children.<child>.notifications` | Notifications about this child (arrived, left, new app, …), newest first. Google only keeps about a week; the adapter collects the last 50 |
 | `notifications.json` / `latest` / `latestTime` / `latestId` / `latestType` | Notifications of the parent account (new apps, places reached or left), newest first |
 | `notifications.newNotification` | Written once per new notification (JSON), for scripts |
 
@@ -152,6 +153,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: button to let a device ring
 - (ipod86) Widget: blocks can be made collapsible (they start collapsed)
 - (ipod86) Widget: content and colors are set only in the widget itself; the tab Widget of the instance keeps only the protection (PIN, display only). Widgets with the source "adapter settings" show the default view, set them up once in the widget
+- (ipod86) Widget: block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
 - (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
 
 ### 1.0.5 (2026-12-20)

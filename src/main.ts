@@ -45,8 +45,10 @@ import {
 	type ChildDevice,
 	type DeviceDetails,
 	type DeviceLimits,
+	type FamilyNotification,
 	type WebsiteRestrictions,
 } from './lib/parse';
+import { mergeNotifications } from './lib/history';
 import { WEB_FILTER_READ_NAMES } from './lib/payloads';
 import {
 	dailyLimitWeek,
@@ -1896,6 +1898,7 @@ class Familylink extends utils.Adapter {
 			...n,
 			child: this.children.find(c => c.id === n.childId)?.name ?? '',
 		}));
+		await this.storeChildNotifications(notifications);
 		await this.ensureObject('notifications', 'channel', 'Notifications of the parent account');
 		await this.writeState(
 			'notifications.json',
@@ -1935,6 +1938,39 @@ class Familylink extends utils.Adapter {
 			{ name: 'Time of the latest notification', type: 'number', role: 'value.time', ...RO },
 			latest?.time ?? null,
 		);
+	}
+
+	/**
+	 * Keep the notifications of every child in children.<child>.notifications, also older ones that Google no longer
+	 * returns (Google only keeps about a week).
+	 *
+	 * @param notifications - notifications of the parent account, newest first
+	 */
+	private async storeChildNotifications(notifications: FamilyNotification[]): Promise<void> {
+		for (const child of this.children) {
+			const id = `${this.childBase(child)}.notifications`;
+			const previous = await this.getStateAsync(id);
+			let stored: unknown = [];
+			try {
+				stored = typeof previous?.val === 'string' && previous.val ? JSON.parse(previous.val) : [];
+			} catch {
+				stored = [];
+			}
+			const merged = mergeNotifications(
+				stored,
+				notifications.filter(n => n.childId === child.id),
+			);
+			await this.writeState(
+				id,
+				{
+					name: 'Notifications about this child (newest first, also older ones)',
+					type: 'string',
+					role: 'json',
+					...RO,
+				},
+				JSON.stringify(merged),
+			);
+		}
 	}
 
 	/**

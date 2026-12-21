@@ -34,7 +34,7 @@ export const DEFAULTS = {
 	accentColor: '#4caf50',
 	barColor: '#2196f3',
 	compact: false,
-	order: 'screenTime,week,devices,topApps,schedule,map,apps',
+	order: 'screenTime,week,devices,topApps,schedule,map,apps,notifications',
 	bonusSteps: '15,30,60',
 	hideDevices: '',
 	warnColor: '#fb8c00',
@@ -45,13 +45,17 @@ export const DEFAULTS = {
 	collapseSchedule: false,
 	collapseMap: false,
 	collapseApps: false,
+	showNotifications: false,
+	notificationsCount: 5,
+	collapseNotifications: false,
 };
 
 /** Blocks below the header, in the default order */
-const BLOCKS = ['screenTime', 'week', 'devices', 'topApps', 'schedule', 'map', 'apps'];
+const BLOCKS = ['screenTime', 'week', 'devices', 'topApps', 'schedule', 'map', 'apps', 'notifications'];
 
 const CHILD_STATES = [
 	'name',
+	'notifications',
 	'givenName',
 	'birthday',
 	'screenTimeToday',
@@ -113,6 +117,8 @@ const TXT = {
 		devices: 'Devices',
 		topApps: 'Most used apps today',
 		noApps: 'No app used today',
+		notifications: 'Notifications',
+		noNotifications: 'No notifications yet',
 		bedtime: 'Bedtime',
 		schoolTime: 'School time',
 		off: 'off today',
@@ -178,6 +184,8 @@ const TXT = {
 		devices: 'Geräte',
 		topApps: 'Meistgenutzte Apps heute',
 		noApps: 'Heute noch keine App genutzt',
+		notifications: 'Meldungen',
+		noNotifications: 'Noch keine Meldungen',
 		bedtime: 'Schlafenszeit',
 		schoolTime: 'Schulzeit',
 		off: 'heute aus',
@@ -243,6 +251,8 @@ const TXT = {
 		devices: 'Appareils',
 		topApps: "Applis les plus utilisées aujourd'hui",
 		noApps: "Aucune appli utilisée aujourd'hui",
+		notifications: 'Notifications',
+		noNotifications: 'Pas encore de notification',
 		bedtime: 'Coucher',
 		schoolTime: 'Temps scolaire',
 		off: "désactivé aujourd'hui",
@@ -308,6 +318,8 @@ const TXT = {
 		devices: 'Dispositivos',
 		topApps: 'Apps más usadas hoy',
 		noApps: 'Ninguna app usada hoy',
+		notifications: 'Notificaciones',
+		noNotifications: 'Aún no hay notificaciones',
 		bedtime: 'Hora de dormir',
 		schoolTime: 'Horario escolar',
 		off: 'desactivado hoy',
@@ -373,6 +385,8 @@ const TXT = {
 		devices: 'Dispositivi',
 		topApps: 'App più usate oggi',
 		noApps: 'Nessuna app usata oggi',
+		notifications: 'Notifiche',
+		noNotifications: 'Ancora nessuna notifica',
 		bedtime: 'Ora di dormire',
 		schoolTime: 'Orario scolastico',
 		off: 'disattivato oggi',
@@ -438,6 +452,8 @@ const TXT = {
 		devices: 'Apparaten',
 		topApps: 'Meest gebruikte apps vandaag',
 		noApps: 'Vandaag nog geen app gebruikt',
+		notifications: 'Meldingen',
+		noNotifications: 'Nog geen meldingen',
 		bedtime: 'Bedtijd',
 		schoolTime: 'Schooltijd',
 		off: 'vandaag uit',
@@ -503,6 +519,8 @@ const TXT = {
 		devices: 'Dispositivos',
 		topApps: 'Apps mais usadas hoje',
 		noApps: 'Nenhuma app usada hoje',
+		notifications: 'Notificações',
+		noNotifications: 'Ainda sem notificações',
 		bedtime: 'Hora de dormir',
 		schoolTime: 'Horário escolar',
 		off: 'desativado hoje',
@@ -568,6 +586,8 @@ const TXT = {
 		devices: 'Urządzenia',
 		topApps: 'Najczęściej używane aplikacje dzisiaj',
 		noApps: 'Dzisiaj nie użyto żadnej aplikacji',
+		notifications: 'Powiadomienia',
+		noNotifications: 'Brak powiadomień',
 		bedtime: 'Pora snu',
 		schoolTime: 'Czas szkolny',
 		off: 'dziś wyłączone',
@@ -633,6 +653,8 @@ const TXT = {
 		devices: 'Устройства',
 		topApps: 'Самые используемые приложения сегодня',
 		noApps: 'Сегодня приложения не использовались',
+		notifications: 'Уведомления',
+		noNotifications: 'Пока нет уведомлений',
 		bedtime: 'Время сна',
 		schoolTime: 'Школьное время',
 		off: 'сегодня выкл.',
@@ -698,6 +720,8 @@ const TXT = {
 		devices: 'Пристрої',
 		topApps: 'Найуживаніші застосунки сьогодні',
 		noApps: 'Сьогодні застосунки не використовувалися',
+		notifications: 'Сповіщення',
+		noNotifications: 'Ще немає сповіщень',
 		bedtime: 'Час сну',
 		schoolTime: 'Шкільний час',
 		off: 'сьогодні вимкн.',
@@ -763,6 +787,8 @@ const TXT = {
 		devices: '设备',
 		topApps: '今日最常用的应用',
 		noApps: '今日未使用应用',
+		notifications: '通知',
+		noNotifications: '暂无通知',
 		bedtime: '就寝时间',
 		schoolTime: '上学时间',
 		off: '今日关闭',
@@ -1037,6 +1063,9 @@ button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color
 .wrap.compact { padding: .5em; gap: .5em; }
 .compact .sec { gap: .3em; }
 .compact .sec > .ttl { display: none; }
+.ntfs { display: grid; grid-template-columns: auto 1fr; gap: .45em .7em; align-items: baseline; font-size: .9em; line-height: 1.3; }
+.ntfs .nt { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ntfs .nx { min-width: 0; overflow-wrap: anywhere; }
 .sec > .ttl.tgl { display: flex; align-items: center; gap: .5em; width: 100%; background: transparent; border: none; padding: .15em 0; color: inherit; font: inherit; font-size: .78em; text-align: left; cursor: pointer; }
 .compact .sec > .ttl.tgl { display: flex; }
 .tgl .chev { margin-left: auto; width: .55em; height: .55em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); transition: transform .15s; }
@@ -1456,6 +1485,7 @@ class FamilyLinkChild extends IobWebComponent {
 			schedule: () => cfg.showSchedule && this._schedule(),
 			map: () => cfg.showMap && this._mapBlock(cfg),
 			apps: () => cfg.showApps && this._apps(cfg),
+			notifications: () => cfg.showNotifications && this._notifications(cfg),
 		};
 		for (const key of blockOrder(cfg.order)) {
 			const fold = cfg[`collapse${key.charAt(0).toUpperCase()}${key.slice(1)}`] === true;
@@ -1471,6 +1501,7 @@ class FamilyLinkChild extends IobWebComponent {
 				schedule: cfg.showSchedule,
 				map: cfg.showMap,
 				apps: cfg.showApps,
+				notifications: cfg.showNotifications,
 			}[key];
 			if (!shown) {
 				continue;
@@ -1482,6 +1513,7 @@ class FamilyLinkChild extends IobWebComponent {
 				schedule: `${t.bedtime} / ${t.schoolTime}`,
 				map: t.location,
 				apps: t.apps,
+				notifications: t.notifications,
 			};
 			const open = this._open.has(key);
 			const btn = title =>
@@ -1885,6 +1917,34 @@ class FamilyLinkChild extends IobWebComponent {
 					`<div class="app"><span class="an">${this._appIcon(cfg, a)}<span class="nm">${esc(a.name || a.app)}</span></span><span class="sub">${hm(a.minutes)}</span><div class="bar"><i style="width:${((a.minutes / max) * 100).toFixed(1)}%"></i></div></div>`,
 			)
 			.join('')}</div>`;
+	}
+
+	/**
+	 * @param {typeof DEFAULTS} cfg settings
+	 * @returns {string} the last notifications about the child (arrived, left, new app, …)
+	 */
+	_notifications(cfg) {
+		const t = this.t;
+		const list = parse(this.cv('notifications'), [])
+			.filter(n => n && n.title && Number.isFinite(Number(n.time)))
+			.slice(0, Math.max(1, Math.min(50, Number(cfg.notificationsCount) || 5)));
+		if (!list.length) {
+			return `<div class="sec"><div class="ttl">${esc(t.notifications)}</div><div class="sub">${esc(t.noNotifications)}</div></div>`;
+		}
+		const lang = this.systemLang || undefined;
+		const when = ts => {
+			const d = new Date(Number(ts));
+			return d.toDateString() === new Date().toDateString()
+				? clock(ts)
+				: `${d.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' })} ${clock(ts)}`;
+		};
+		return `<div class="sec"><div class="ttl">${esc(t.notifications)}</div><div class="ntfs">${list
+			.map(n => {
+				// Google's text often only repeats the time ("Dec 21 at 07:40")
+				const text = n.text && !String(n.text).includes(clock(n.time)) ? n.text : '';
+				return `<span class="sub nt">${esc(when(n.time))}</span><span class="nx">${esc(n.title)}${text ? `<span class="sub"> · ${esc(text)}</span>` : ''}</span>`;
+			})
+			.join('')}</div></div>`;
 	}
 
 	_schedule() {

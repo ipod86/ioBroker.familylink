@@ -447,6 +447,56 @@
 						"default": 260,
 						"hidden": "!data.showApps"
 					},
+					"showNotifications": {
+						"type": "checkbox",
+						"label": {
+							"en": "Last notifications (arrived, left, new app, …)",
+							"de": "Letzte Meldungen (angekommen, verlassen, neue App, …)",
+							"ru": "Последние уведомления (прибыл, ушёл, новое приложение, …)",
+							"pt": "Últimas notificações (chegou, saiu, nova app, …)",
+							"nl": "Laatste meldingen (aangekomen, vertrokken, nieuwe app, …)",
+							"fr": "Dernières notifications (arrivé, parti, nouvelle appli, …)",
+							"it": "Ultime notifiche (arrivato, uscito, nuova app, …)",
+							"es": "Últimas notificaciones (llegó, salió, nueva app, …)",
+							"pl": "Ostatnie powiadomienia (przybył, wyszedł, nowa aplikacja, …)",
+							"uk": "Останні сповіщення (прибув, пішов, новий застосунок, …)",
+							"zh-cn": "最近的通知（到达、离开、新应用……）"
+						},
+						"default": false
+					},
+					"notificationsCount": {
+						"type": "number",
+						"label": {
+							"en": "Number of notifications",
+							"de": "Anzahl der Meldungen",
+							"ru": "Количество уведомлений",
+							"pt": "Número de notificações",
+							"nl": "Aantal meldingen",
+							"fr": "Nombre de notifications",
+							"it": "Numero di notifiche",
+							"es": "Número de notificaciones",
+							"pl": "Liczba powiadomień",
+							"uk": "Кількість сповіщень",
+							"zh-cn": "通知数量"
+						},
+						"help": {
+							"en": "Google keeps about one week, the adapter collects up to 50.",
+							"de": "Google liefert etwa eine Woche, der Adapter sammelt bis zu 50.",
+							"ru": "Google хранит около недели, адаптер собирает до 50.",
+							"pt": "A Google guarda cerca de uma semana, o adaptador junta até 50.",
+							"nl": "Google bewaart ongeveer een week, de adapter verzamelt er tot 50.",
+							"fr": "Google garde environ une semaine, l'adaptateur en collecte jusqu'à 50.",
+							"it": "Google conserva circa una settimana, l'adattatore ne raccoglie fino a 50.",
+							"es": "Google guarda aproximadamente una semana, el adaptador reúne hasta 50.",
+							"pl": "Google przechowuje około tygodnia, adapter zbiera do 50.",
+							"uk": "Google зберігає приблизно тиждень, адаптер збирає до 50.",
+							"zh-cn": "Google 大约保留一周，适配器最多收集 50 条。"
+						},
+						"min": 1,
+						"max": 50,
+						"default": 5,
+						"hidden": "!data.showNotifications"
+					},
 					"compact": {
 						"type": "checkbox",
 						"label": {
@@ -480,19 +530,19 @@
 							"zh-cn": "区块顺序"
 						},
 						"help": {
-							"en": "Comma separated: screenTime, week, devices, topApps, schedule, map, apps. Blocks not named follow in this order.",
-							"de": "Durch Komma getrennt: screenTime, week, devices, topApps, schedule, map, apps. Nicht genannte Bereiche folgen in dieser Reihenfolge.",
-							"ru": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps. Неуказанные блоки следуют в этом порядке.",
-							"pt": "Separados por vírgula: screenTime, week, devices, topApps, schedule, map, apps. Os blocos não indicados seguem nesta ordem.",
-							"nl": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps. Niet genoemde blokken volgen in deze volgorde.",
-							"fr": "Séparés par des virgules : screenTime, week, devices, topApps, schedule, map, apps. Les blocs non cités suivent dans cet ordre.",
-							"it": "Separati da virgola: screenTime, week, devices, topApps, schedule, map, apps. I blocchi non indicati seguono in questo ordine.",
-							"es": "Separados por comas: screenTime, week, devices, topApps, schedule, map, apps. Los bloques no indicados siguen en este orden.",
-							"pl": "Oddzielone przecinkami: screenTime, week, devices, topApps, schedule, map, apps. Pozostałe bloki następują w tej kolejności.",
-							"uk": "Через кому: screenTime, week, devices, topApps, schedule, map, apps. Невказані блоки йдуть у цьому порядку.",
-							"zh-cn": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps。未列出的区块按此顺序排在后面。"
+							"en": "Comma separated: screenTime, week, devices, topApps, schedule, map, apps, notifications. Blocks not named follow in this order.",
+							"de": "Durch Komma getrennt: screenTime, week, devices, topApps, schedule, map, apps, notifications. Nicht genannte Bereiche folgen in dieser Reihenfolge.",
+							"ru": "Через запятую: screenTime, week, devices, topApps, schedule, map, apps, notifications. Неуказанные блоки следуют в этом порядке.",
+							"pt": "Separados por vírgula: screenTime, week, devices, topApps, schedule, map, apps, notifications. Os blocos não indicados seguem nesta ordem.",
+							"nl": "Gescheiden door komma's: screenTime, week, devices, topApps, schedule, map, apps, notifications. Niet genoemde blokken volgen in deze volgorde.",
+							"fr": "Séparés par des virgules : screenTime, week, devices, topApps, schedule, map, apps, notifications. Les blocs non cités suivent dans cet ordre.",
+							"it": "Separati da virgola: screenTime, week, devices, topApps, schedule, map, apps, notifications. I blocchi non indicati seguono in questo ordine.",
+							"es": "Separados por comas: screenTime, week, devices, topApps, schedule, map, apps, notifications. Los bloques no indicados siguen en este orden.",
+							"pl": "Oddzielone przecinkami: screenTime, week, devices, topApps, schedule, map, apps, notifications. Pozostałe bloki następują w tej kolejności.",
+							"uk": "Через кому: screenTime, week, devices, topApps, schedule, map, apps, notifications. Невказані блоки йдуть у цьому порядку.",
+							"zh-cn": "用逗号分隔：screenTime、week、devices、topApps、schedule、map、apps、notifications。未列出的区块按此顺序排在后面。"
 						},
-						"default": "screenTime,week,devices,topApps,schedule,map,apps"
+						"default": "screenTime,week,devices,topApps,schedule,map,apps,notifications"
 					},
 					"hideDevices": {
 						"type": "text",
@@ -647,6 +697,24 @@
 						},
 						"default": false,
 						"hidden": "!data.showApps"
+					},
+					"collapseNotifications": {
+						"type": "checkbox",
+						"label": {
+							"en": "Last notifications (arrived, left, new app, …)",
+							"de": "Letzte Meldungen (angekommen, verlassen, neue App, …)",
+							"ru": "Последние уведомления (прибыл, ушёл, новое приложение, …)",
+							"pt": "Últimas notificações (chegou, saiu, nova app, …)",
+							"nl": "Laatste meldingen (aangekomen, vertrokken, nieuwe app, …)",
+							"fr": "Dernières notifications (arrivé, parti, nouvelle appli, …)",
+							"it": "Ultime notifiche (arrivato, uscito, nuova app, …)",
+							"es": "Últimas notificaciones (llegó, salió, nueva app, …)",
+							"pl": "Ostatnie powiadomienia (przybył, wyszedł, nowa aplikacja, …)",
+							"uk": "Останні сповіщення (прибув, пішов, новий застосунок, …)",
+							"zh-cn": "最近的通知（到达、离开、新应用……）"
+						},
+						"default": false,
+						"hidden": "!data.showNotifications"
 					}
 				}
 			},
