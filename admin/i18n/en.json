@@ -39,5 +39,5 @@
 	"Login status": "Login status",
 	"Security code from Google (only when asked)": "Security code from Google (only when asked)",
 	"Send code": "Send code",
-	"Login browser": "Login browser"
+	"loginScreenInfo": "Login browser: use it only if the automatic login does not work. While Google waits, click into the picture to operate the browser by hand (e.g. \"Try another way\")."
 }

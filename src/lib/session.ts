@@ -314,7 +314,7 @@ export class GoogleSession {
 				const instance = this.host.namespace.split('.').pop() ?? '0';
 				await this.host.setState(
 					'info.loginScreen',
-					`<iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:100%;height:760px;border:0"></iframe>`,
+					`<iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:100%;height:560px;border:0"></iframe>`,
 					true,
 				);
 			}

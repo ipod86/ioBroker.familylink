@@ -94,17 +94,26 @@
 					"lg": 2,
 					"xl": 2
 				},
-				"_loginScreen": {
-					"type": "state",
-					"oid": "info.loginScreen",
-					"control": "html",
-					"label": "Login browser",
+				"_loginScreenInfo": {
+					"type": "staticText",
+					"text": "loginScreenInfo",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
 					"md": 12,
-					"lg": 8,
-					"xl": 6
+					"lg": 12,
+					"xl": 12
+				},
+				"_loginScreen": {
+					"type": "state",
+					"oid": "info.loginScreen",
+					"control": "html",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 10,
+					"xl": 8
 				},
 				"challengeTimeout": {
 					"type": "number",
