@@ -154,6 +154,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: blocks can be made collapsible (they start collapsed)
 - (ipod86) Widget: content and colors are set only in the widget itself; the tab Widget of the instance keeps only the protection (PIN, display only). Widgets with the source "adapter settings" show the default view, set them up once in the widget
 - (ipod86) Widget: block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
+- (ipod86) Widget: buttons at the edge react reliably when the visualization shrinks the tile while it is pressed (AURA)
 - (ipod86) package.json allows the install script of puppeteer (allowScripts), which downloads Chrome, for newer npm versions
 
 ### 1.0.5 (2026-12-20)

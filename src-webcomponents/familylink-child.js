@@ -1,4 +1,4 @@
-/* global ResizeObserver, document, Element, HTMLSelectElement, HTMLInputElement */
+/* global ResizeObserver, document, window, Element, HTMLSelectElement, HTMLInputElement */
 /*
  * Web component <iob-familylink-child>: one child of Google Family Link in AURA, vis-2, devices and admin.
  * Choose the child, done. Blocks and colors come from the settings of the widget itself; the instance
@@ -1112,6 +1112,9 @@ class FamilyLinkChild extends IobWebComponent {
 		this._flash = { key: '', state: '' };
 		this._reqOpen = false;
 		this._unlockUntil = 0;
+		// last command carried out and when (one tap, one action)
+		this._actKey = '';
+		this._actAt = 0;
 		this._pinDlg = null;
 		// collapsible blocks that the user opened (they start collapsed)
 		this._open = new Set();
@@ -2231,11 +2234,18 @@ class FamilyLinkChild extends IobWebComponent {
 		if (!wrap) {
 			return;
 		}
-		wrap.addEventListener('click', e => {
-			const btn = e.target instanceof Element ? e.target.closest('button[data-cmd]') : null;
-			if (!btn || btn.disabled || this.editMode) {
+		/** @param {HTMLElement} btn the button whose command is carried out */
+		const act = btn => {
+			if (btn.disabled || this.editMode || !btn.isConnected) {
 				return;
 			}
+			// one tap, one action: the pointerup fallback below and the click must not both act
+			const key = JSON.stringify(btn.dataset);
+			if (this._actKey === key && Date.now() - this._actAt < 400) {
+				return;
+			}
+			this._actKey = key;
+			this._actAt = Date.now();
 			const { cmd, dev, val } = btn.dataset;
 			const base = `${this.child}.devices.${dev}`;
 			if (cmd === 'lock') {
@@ -2275,6 +2285,35 @@ class FamilyLinkChild extends IobWebComponent {
 					}
 				});
 			}
+		};
+		wrap.addEventListener('click', e => {
+			const btn = e.target instanceof Element ? e.target.closest('button[data-cmd]') : null;
+			if (btn) {
+				act(btn);
+			}
+		});
+		// Hosts like AURA shrink the tile a little while it is pressed: a button at the edge then moves away under
+		// the finger and the browser sends no click for it. A short tap that started on a button counts for it.
+		wrap.addEventListener('pointerdown', e => {
+			const btn = e.target instanceof Element ? e.target.closest('button[data-cmd]') : null;
+			if (!btn) {
+				return;
+			}
+			const x = e.clientX;
+			const y = e.clientY;
+			const start = Date.now();
+			window.addEventListener(
+				'pointerup',
+				u => {
+					// touch keeps the pointer captured on the button: ask what is really under the finger now
+					const under = this.shadowRoot && this.shadowRoot.elementFromPoint(u.clientX, u.clientY);
+					const onBtn = !!under && btn.contains(under);
+					if (!onBtn && Date.now() - start < 800 && Math.hypot(u.clientX - x, u.clientY - y) < 12) {
+						act(btn);
+					}
+				},
+				{ once: true },
+			);
 		});
 		wrap.addEventListener('change', e => {
 			const el = e.target;
