@@ -171,6 +171,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 ### 1.0.2 (2026-12-20)
 - (ipod86) Widget: app icons before the names in the list of the most used apps and in the app management (optional, on by default)
 
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
+
 ## License
 MIT License
 
