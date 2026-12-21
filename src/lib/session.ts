@@ -18,7 +18,7 @@ export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 /** Name of the encrypted cookie file inside the instance data directory. */
 const SESSION_FILE = 'session.enc';
 /** keys that can be pressed in the login browser by hand */
-const INPUT_KEYS = ['Enter', 'Tab', 'Backspace', 'Escape'] as const;
+const INPUT_KEYS = ['Enter', 'Tab', 'Backspace', 'Escape', 'ArrowLeft', 'ArrowRight'] as const;
 /** texts of info.loginStatus */
 const LOGIN_STATUS = {
 	running: { en: 'Login running …', de: 'Anmeldung läuft …' },
@@ -320,7 +320,7 @@ export class GoogleSession {
 				const instance = this.host.namespace.split('.').pop() ?? '0';
 				await this.host.setState(
 					'info.loginScreen',
-					`<div class="fl-remote" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><div style="flex:1 1 200px;max-width:260px">${this.language === 'de' ? 'Anmelde-Browser: nur verwenden, falls die automatische Anmeldung nicht klappt. Solange Google wartet, kann man ins Bild klicken und den Browser selbst bedienen (z. B. „Andere Option wählen“).' : 'Login browser: use it only if the automatic login does not work. While Google waits, click into the picture to operate the browser by hand (e.g. "Try another way").'}</div><iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:300px;height:300px;max-width:100%;border:0"></iframe></div>`,
+					`<div class="fl-remote" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><div style="flex:1 1 200px;max-width:260px">${this.language === 'de' ? 'Anmelde-Browser: nur verwenden, falls die automatische Anmeldung nicht klappt. Solange Google wartet, kann man ins Bild klicken und den Browser selbst bedienen (z. B. „Andere Option wählen“).' : 'Login browser: use it only if the automatic login does not work. While Google waits, click into the picture to operate the browser by hand (e.g. "Try another way").'}</div><iframe src="/adapter/familylink/remote.html?instance=${instance}&lang=${this.language}" style="width:300px;height:300px;max-width:100%;border:0"></iframe></div>`,
 					true,
 				);
 			}

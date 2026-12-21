@@ -14,11 +14,18 @@ button, input { font-size: 14px; padding: 4px 8px; }
 <body>
 <img id="scr" alt="">
 <div class="bar" id="bar" style="display:none">
-	<input id="txt" placeholder="Text"><button id="type">⌨</button>
-	<button data-k="Enter">Enter</button><button data-k="Tab">Tab</button><button data-k="Backspace">⌫</button>
-	<button id="back">←</button><span id="busy"></span>
+	<input id="txt" placeholder="Text"><button id="type" data-l="type"></button>
+	<button data-k="ArrowLeft" data-l="left"></button><button data-k="ArrowRight" data-l="right"></button>
+	<button data-k="Backspace" data-l="del"></button><button data-k="Tab" data-l="tab"></button><button data-k="Enter" data-l="enter"></button>
+	<button id="back" data-l="back"></button><span id="busy"></span>
 </div>
 <script>
+const de = new URLSearchParams(location.search).get('lang') === 'de';
+const LABELS = de
+	? { type: '⌨ Text tippen', left: '◀ Cursor', right: 'Cursor ▶', del: '⌫ Löschen', tab: 'Tab', enter: 'Enter ↵', back: '⟲ Seite zurück' }
+	: { type: '⌨ Type text', left: '◀ Cursor', right: 'Cursor ▶', del: '⌫ Delete', tab: 'Tab', enter: 'Enter ↵', back: '⟲ Page back' };
+document.querySelectorAll('[data-l]').forEach(b => (b.textContent = LABELS[b.dataset.l]));
+document.getElementById('txt').placeholder = de ? 'Text, dann „Text tippen“' : 'Text, then "Type text"';
 const ns = 'familylink.' + (new URLSearchParams(location.search).get('instance') || '0');
 const socket = io.connect('/', { path: '/socket.io' });
 const img = document.getElementById('scr');
