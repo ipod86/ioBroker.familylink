@@ -1056,6 +1056,8 @@ select.tg { appearance: none; -webkit-appearance: none; cursor: pointer; padding
 .req .what b { font-weight: 600; }
 .req .btns { grid-column: 1 / 3; justify-content: flex-end; }
 button:not(:disabled):active { transform: scale(.94); }
+/* the wide header of a collapsible block must not shrink: its arrow would move away under the finger */
+button.tgl:active { transform: none; opacity: .6; }
 button.fx-busy { opacity: .6; }
 button.fx-ok { background: var(--iob-success, #43a047); color: #fff; border-color: transparent; }
 button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color: transparent; }
