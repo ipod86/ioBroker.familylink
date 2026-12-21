@@ -129,6 +129,8 @@ export class GoogleSession {
 	/** Library of the system that Chrome could not load, empty = none (for the system health). */
 	browserLibrary = '';
 	private stopped = false;
+	/** full link to the login screenshot (web or admin), empty if unknown */
+	screenshotUrl = '';
 	/** language of the system for info.loginStatus (en or de) */
 	language = 'en';
 	/** security code written by the user into info.loginCode, used once during a challenge */
@@ -300,6 +302,9 @@ export class GoogleSession {
 				`/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}`,
 				true,
 			);
+			if (this.screenshotUrl) {
+				await this.host.setState('info.loginScreenshotUrl', `${this.screenshotUrl}?ts=${Date.now()}`, true);
+			}
 		} catch (e) {
 			this.log.warn(`Could not store the login screenshot: ${(e as Error).message}`);
 		}
@@ -434,6 +439,7 @@ export class GoogleSession {
 	private async clearBrowserState(): Promise<void> {
 		await this.host.setState('info.loginPageText', '', true);
 		await this.host.setState('info.loginScreenshot', '', true);
+		await this.host.setState('info.loginScreenshotUrl', '', true);
 	}
 
 	private wait(ms: number): Promise<void> {

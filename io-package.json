@@ -309,6 +309,19 @@
       "native": {}
     },
     {
+      "_id": "info.loginScreenshotUrl",
+      "type": "state",
+      "common": {
+        "name": "Link to the login screenshot (opens in the browser)",
+        "type": "string",
+        "role": "text.url",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
       "_id": "children",
       "type": "folder",
       "common": {

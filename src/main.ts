@@ -7,6 +7,8 @@
 import * as utils from '@iobroker/adapter-core';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { networkInterfaces } from 'node:os';
+import { fileUrl, type FileServer } from './lib/screenshot-url';
 import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, MissingTracker, sanitizeName } from './lib/ids';
@@ -70,7 +72,7 @@ import {
 	type TodayWindow,
 	type TodayWindows,
 } from './lib/schedule';
-import { GoogleSession, isNetworkError } from './lib/session';
+import { GoogleSession, isNetworkError, LOGIN_SCREENSHOT_FILE } from './lib/session';
 
 /** Delays between failed logins, so a broken login does not hammer Google. */
 const LOGIN_RETRY_DELAYS_MS = [5, 15, 60, 180].map(min => min * 60000);
@@ -230,6 +232,7 @@ class Familylink extends utils.Adapter {
 			this.isSessionWorking(cookies),
 		);
 		this.session.language = this.systemLanguage;
+		this.session.screenshotUrl = await this.screenshotUrl().catch(() => '');
 		await this.session.load();
 		this.api.setCookies(this.session.cookies);
 		await this.loadIdMaps();
@@ -308,6 +311,25 @@ class Familylink extends utils.Adapter {
 			this.log.debug(`Session check failed: ${(e as Error).message}`);
 			return false;
 		}
+	}
+
+	/** Full link to the login screenshot through an enabled web instance, else through admin. */
+	private async screenshotUrl(): Promise<string> {
+		const servers: FileServer[] = [];
+		for (const adapter of ['web', 'admin'] as const) {
+			const objects = await this.getForeignObjectsAsync(`system.adapter.${adapter}.*`, 'instance');
+			for (const obj of Object.values(objects)) {
+				const native = obj.native as { port?: number; secure?: boolean; bind?: string };
+				if (obj.common.enabled && native.port) {
+					servers.push({ adapter, secure: !!native.secure, port: native.port, bind: native.bind ?? '' });
+				}
+			}
+		}
+		const hostIp =
+			Object.values(networkInterfaces())
+				.flat()
+				.find(i => i && i.family === 'IPv4' && !i.internal)?.address ?? '';
+		return fileUrl(servers, hostIp, this.namespace, LOGIN_SCREENSHOT_FILE);
 	}
 
 	private async ensureLogin(force = false): Promise<boolean> {

@@ -82,6 +82,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `info.connection` | Logged in to Family Link |
 | `info.login` | Button: log in to Google again |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
+| `info.loginScreenshotUrl` | Full link to the login screenshot (through a web instance, else through admin) |
 | `info.loginCode`, `info.loginCodeSend` | Security code for the login when Google asks for one; the button sends it |
 | `children.<child>.name` / `id` / `email` / `birthday` / `role` / `ageBand` / `givenName` / `familyName` | Child info |
 | `children.<child>.deviceCount` | Number of devices |
@@ -148,6 +149,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) New state `info.loginScreenshotUrl`: full link to the login screenshot, through a web instance or admin
+
 ### 1.0.8 (2026-12-21)
 - (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
 
