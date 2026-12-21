@@ -148,6 +148,8 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
+-->
+### **WORK IN PROGRESS**
 - (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
 - (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
 
