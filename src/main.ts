@@ -229,6 +229,7 @@ class Familylink extends utils.Adapter {
 		this.session = new GoogleSession(this, utils.getAbsoluteInstanceDataDir(this), cookies =>
 			this.isSessionWorking(cookies),
 		);
+		this.session.language = this.systemLanguage;
 		await this.session.load();
 		this.api.setCookies(this.session.cookies);
 		await this.loadIdMaps();
@@ -2400,12 +2401,16 @@ class Familylink extends utils.Adapter {
 		const local = id.slice(this.namespace.length + 1);
 		try {
 			if (local === 'info.loginCode') {
-				const code = String(state.val ?? '').trim();
+				const code = String(state.val ?? '')
+					.replace(/^G-/i, '')
+					.replace(/[\s-]/g, '');
+				// the settings page may write while the user is still typing: use only complete codes
+				if (code.length < 6) {
+					return;
+				}
 				// the code is used once and not kept in the state
 				await this.setState(local, '', true);
-				if (code) {
-					this.session.submitCode(code);
-				}
+				this.session.submitCode(code);
 				return;
 			}
 			if (local === 'info.login') {

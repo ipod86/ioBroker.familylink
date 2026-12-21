@@ -33,5 +33,9 @@
 	"widgetReadOnlyHelp": "Hides every button and selection in all widgets of this instance, e.g. for a tablet on the wall. A single widget can also be set to display only in its own settings.",
 	"PIN for changes in the widget": "PIN for changes in the widget",
 	"widgetPinHelp": "Empty: no PIN. Otherwise every widget asks for it before it locks, gives bonus time, changes limits or apps or answers requests. The adapter checks it; it is not stored in the visualization.",
-	"Stay unlocked for": "Stay unlocked for"
+	"Stay unlocked for": "Stay unlocked for",
+	"Log in now": "Log in now",
+	"loginButtonHelp": "Uses the saved e-mail and password. Save first, the instance must be running.",
+	"Login status": "Login status",
+	"Security code from Google (only when asked)": "Security code from Google (only when asked)"
 }

@@ -148,6 +148,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Login in the instance settings: button "Log in now", live status and a field for the Google security code (state `info.loginStatus`)
+
 ### 1.0.7 (2026-12-21)
 - (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
 

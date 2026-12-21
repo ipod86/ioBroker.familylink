@@ -258,6 +258,19 @@
       "native": {}
     },
     {
+      "_id": "info.loginStatus",
+      "type": "state",
+      "common": {
+        "name": "Status of the Google login",
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
       "_id": "info.loginCode",
       "type": "state",
       "common": {

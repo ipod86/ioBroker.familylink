@@ -17,6 +17,33 @@ import type { SessionCookie } from './api';
 export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 /** Name of the encrypted cookie file inside the instance data directory. */
 const SESSION_FILE = 'session.enc';
+/** texts of info.loginStatus */
+const LOGIN_STATUS = {
+	running: { en: 'Login running …', de: 'Anmeldung läuft …' },
+	phone: {
+		en: 'Confirm the login on your phone {0}',
+		de: 'Bitte die Anmeldung am Handy bestätigen {0}',
+	},
+	code: {
+		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below',
+		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben',
+	},
+	codeSent: { en: 'Code sent, waiting for Google …', de: 'Code gesendet, warte auf Google …' },
+	ok: { en: 'Logged in ✓', de: 'Angemeldet ✓' },
+	timeout: {
+		en: 'Not confirmed in time. Press "Log in" again.',
+		de: 'Nicht rechtzeitig bestätigt. Bitte erneut „Anmelden“ drücken.',
+	},
+	noCredentials: {
+		en: 'Enter e-mail and password, save, then press "Log in".',
+		de: 'E-Mail und Passwort eintragen, speichern, dann „Anmelden“ drücken.',
+	},
+	notParent: {
+		en: 'Logged in, but Family Link refuses the account. Is it a parent account?',
+		de: 'Angemeldet, aber Family Link lehnt das Konto ab. Ist es ein Eltern-Konto?',
+	},
+	failed: { en: 'Login failed (step: {0}). See the log.', de: 'Anmeldung fehlgeschlagen (Schritt: {0}). Siehe Log.' },
+};
 /** input fields of Google challenges that need a code */
 const CODE_INPUT =
 	'input[type="tel"], input[autocomplete="one-time-code"], input[name="Pin"], input[name="totpPin"], #totpPin, #idvPin';
@@ -94,6 +121,8 @@ export class GoogleSession {
 	/** Library of the system that Chrome could not load, empty = none (for the system health). */
 	browserLibrary = '';
 	private stopped = false;
+	/** language of the system for info.loginStatus (en or de) */
+	language = 'en';
 	/** security code written by the user into info.loginCode, used once during a challenge */
 	private pendingCode = '';
 	/** the challenge page was already switched to the phone prompt during this login */
@@ -281,6 +310,18 @@ export class GoogleSession {
 	}
 
 	/**
+	 * Show a short, human readable status of the login in info.loginStatus (shown in the instance settings).
+	 *
+	 * @param key - status key
+	 * @param detail - optional detail (number to choose, error)
+	 */
+	async setLoginStatus(key: keyof typeof LOGIN_STATUS, detail = ''): Promise<void> {
+		const texts = LOGIN_STATUS[key];
+		const text = (this.language === 'de' ? texts.de : texts.en).replace('{0}', detail);
+		await this.host.setState('info.loginStatus', text, true);
+	}
+
+	/**
 	 * Take a security code for the running Google challenge (state info.loginCode).
 	 *
 	 * @param code - the code the user got (g.co/sc, SMS, authenticator app)
@@ -318,6 +359,7 @@ export class GoogleSession {
 			await page.locator(CODE_INPUT).fill(code);
 			await page.keyboard.press('Enter');
 			this.log.info('Security code entered, waiting for Google.');
+			await this.setLoginStatus('codeSent');
 			await this.wait(4000);
 			return;
 		}
@@ -330,12 +372,14 @@ export class GoogleSession {
 			await this.wait(3000);
 			if (await this.clickByText(page, PHONE_PROMPT)) {
 				this.log.info('Google asked for a security code; switched to the confirmation on the phone instead.');
+				await this.setLoginStatus('phone', '');
 				await this.wait(3000);
 				return;
 			}
 			await page.goBack().catch(() => undefined);
 			await this.wait(3000);
 		}
+		await this.setLoginStatus('code');
 		this.log.warn(
 			'Google asks for a security code (for example from g.co/sc on a device where you are signed in, an SMS or an authenticator app). Write it into the state info.loginCode.',
 		);
@@ -395,6 +439,7 @@ export class GoogleSession {
 		while (Date.now() < deadline && !this.stopped) {
 			if (!isLoginPage(page.url())) {
 				this.log.info('Confirmation accepted, continuing the login.');
+				await this.setLoginStatus('running');
 				return true;
 			}
 			await this.handleChallengePage(page).catch(e =>
@@ -403,10 +448,25 @@ export class GoogleSession {
 			if (poll % 3 === 0) {
 				await this.captureBrowserState(page, 'Google wants an additional confirmation');
 			}
+			if (poll === 0 && !this.triedPhonePrompt) {
+				const number = await page
+					.evaluate(
+						() =>
+							(globalThis as { document?: { body?: { innerText?: string } } }).document?.body
+								?.innerText || '',
+					)
+					.then(t => /^\s*(\d{1,3})\s*$/m.exec(t)?.[1] ?? '')
+					.catch(() => '');
+				await this.setLoginStatus(
+					'phone',
+					number ? (this.language === 'de' ? `(Zahl ${number} wählen)` : `(choose ${number})`) : '',
+				);
+			}
 			poll++;
 			await this.wait(5000);
 		}
 		this.log.warn('The Google confirmation was not answered in time.');
+		await this.setLoginStatus('timeout');
 		return !isLoginPage(page.url());
 	}
 
@@ -485,14 +545,17 @@ export class GoogleSession {
 		if (!forceLogin) {
 			if (await this.refreshWithBrowser()) {
 				this.log.info('Google session refreshed with the browser.');
+				await this.setLoginStatus('ok');
 				return true;
 			}
 			if (this.isValid() && (await this.refreshWithBrowser(true))) {
 				this.log.info('Google session refreshed with the stored cookies.');
+				await this.setLoginStatus('ok');
 				return true;
 			}
 		}
 		if (!this.canLogin()) {
+			await this.setLoginStatus('noCredentials');
 			this.log.warn(
 				'No working Google session and no user name/password configured. Please enter them in the instance settings.',
 			);
@@ -514,6 +577,7 @@ export class GoogleSession {
 			}
 			step = 'open login page';
 			this.log.info('Logging in to Google.');
+			await this.setLoginStatus('running');
 			await page.goto(LOGIN_URL, { waitUntil: 'networkidle2', timeout: 60000 });
 			await this.wait(3000);
 			if (isLoginPage(page.url())) {
@@ -553,9 +617,11 @@ export class GoogleSession {
 			step = 'read cookies';
 			if (await this.takeCookiesFromPage(page)) {
 				this.log.info('Google login successful.');
+				await this.setLoginStatus('ok');
 				return true;
 			}
 			await this.captureBrowserState(page, 'Logged in, but Family Link does not answer');
+			await this.setLoginStatus('notParent');
 			this.log.error(
 				'Logged in to Google, but Family Link does not accept the session. Is this account a parent in Family Link? See info.loginPageText.',
 			);
@@ -565,6 +631,7 @@ export class GoogleSession {
 				return false;
 			}
 			this.log.error(`Google login failed at step "${step}": ${(e as Error).message}`);
+			await this.setLoginStatus('failed', step);
 			await this.captureBrowserState(page, `Login failed at step: ${step}`).catch(() => undefined);
 		} finally {
 			await this.cleanUp();
