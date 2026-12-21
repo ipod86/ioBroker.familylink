@@ -149,7 +149,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.9 (2026-12-21)
 - (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
 - (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
 
@@ -169,11 +169,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
 - (ipod86) A configured path to Chrome is checked before it is used
 - (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
-
-### 1.0.4 (2026-12-20)
-- (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
-- (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
-- (ipod86) Adapter type is household (like other parental control adapters)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

@@ -1,6 +1,11 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.4 (2026-12-20)
+- (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
+- (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
+- (ipod86) Adapter type is household (like other parental control adapters)
+
 ## 1.0.3 (2026-12-20)
 - (ipod86) The German documentation moved to doc/de and is linked in the admin (common.docs)
 - (ipod86) The message about a missing Chrome no longer asks for a command in the ioBroker directory
