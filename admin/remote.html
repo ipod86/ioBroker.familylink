@@ -9,9 +9,11 @@ body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; backg
 .bar { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
 button, input { font-size: 14px; padding: 4px 8px; }
 #busy { color: #888; }
+#status { display: none; margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; background: #fff3cd; border: 2px solid #f0ad4e; color: #222; font-size: 18px; font-weight: bold; }
 </style>
 </head>
 <body>
+<div id="status"></div>
 <img id="scr" alt="">
 <div class="bar" id="bar" style="display:none">
 	<input id="txt" placeholder="Text"><button id="type">⌨</button>
@@ -40,7 +42,15 @@ img.addEventListener('click', e => {
 document.getElementById('type').onclick = () => { const t = document.getElementById('txt'); if (t.value) { send({ text: t.value }); t.value = ''; } };
 document.getElementById('back').onclick = () => send({ back: true });
 document.querySelectorAll('[data-k]').forEach(b => (b.onclick = () => send({ key: b.dataset.k })));
+const statusEl = document.getElementById('status');
+function status(text) {
+	statusEl.textContent = text || '';
+	statusEl.style.display = text ? 'block' : 'none';
+	fit();
+}
 socket.on('connect', () => {
+	socket.emit('subscribe', ns + '.info.loginStatus');
+	socket.emit('getState', ns + '.info.loginStatus', (err, s) => status(s && s.val));
 	socket.emit('subscribe', ns + '.info.loginScreenshot');
 	socket.emit('getState', ns + '.info.loginScreenshot', (err, s) => show(s && s.val));
 });
@@ -58,12 +68,15 @@ function fit() {
 	if (text) text.style.maxWidth = side ? '260px' : '100%';
 	const w = Math.max(side ? full - text.offsetWidth - 12 : full, 200);
 	f.style.width = w + 'px';
-	f.style.height = Math.round(w * 0.75 + 90) + 'px';
+	f.style.height = Math.round(w * 0.75 + 90 + (statusEl && statusEl.offsetHeight ? statusEl.offsetHeight + 8 : 0)) + 'px';
 }
 try { window.parent.addEventListener('resize', fit); } catch (e) { /* not embedded */ }
 fit();
 setTimeout(fit, 500);
-socket.on('stateChange', (id, s) => { if (id === ns + '.info.loginScreenshot') show(s && s.val); });
+socket.on('stateChange', (id, s) => {
+	if (id === ns + '.info.loginScreenshot') show(s && s.val);
+	if (id === ns + '.info.loginStatus') status(s && s.val);
+});
 </script>
 </body>
 </html>
