@@ -30,6 +30,10 @@ const LOGIN_STATUS = {
 		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below and press "Send"',
 		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben und „Senden“ drücken',
 	},
+	unknownPage: {
+		en: 'Google shows an unexpected page (e.g. unknown e-mail). Look at the picture below and operate it by hand, or correct the settings.',
+		de: 'Google zeigt eine unerwartete Seite (z. B. E-Mail unbekannt). Bild unten ansehen und selbst bedienen oder die Einstellungen korrigieren.',
+	},
 	noLoginRunning: {
 		en: 'No login is running, the code was not sent. Press "Log in now" first.',
 		de: 'Keine Anmeldung aktiv, der Code wurde nicht gesendet. Zuerst „Jetzt anmelden“ drücken.',
@@ -131,6 +135,8 @@ export class GoogleSession {
 	/** Library of the system that Chrome could not load, empty = none (for the system health). */
 	browserLibrary = '';
 	private stopped = false;
+	/** the login page is not the expected one (no password field) */
+	private unknownPage = false;
 	/** page of the login while Google waits for a confirmation (for input by hand) */
 	private challengePage: Page | null = null;
 	/** end of the waiting time, moved by every input by hand */
@@ -536,7 +542,9 @@ export class GoogleSession {
 				this.log.debug(`Could not handle the challenge page: ${(e as Error).message}`),
 			);
 			await this.captureBrowserState(page, 'Google wants an additional confirmation');
-			if (poll === 0 && !this.triedPhonePrompt) {
+			if (poll === 0 && this.unknownPage) {
+				await this.setLoginStatus('unknownPage');
+			} else if (poll === 0 && !this.triedPhonePrompt) {
 				const number = await page
 					.evaluate(
 						() =>
@@ -684,9 +692,20 @@ export class GoogleSession {
 				}
 				await page.waitForNetworkIdle({ idleTime: 2000 }).catch(() => undefined);
 				step = 'enter password';
-				await page.locator('input[type="password"]').fill(this.host.config.googlePassword);
-				await page.locator('#passwordNext').click();
-				await this.wait(4000);
+				const password = await page
+					.waitForSelector('input[type="password"]', { visible: true, timeout: 15000 })
+					.catch(() => null);
+				this.unknownPage = !password;
+				if (password) {
+					await password.type(this.host.config.googlePassword);
+					await page.locator('#passwordNext').click();
+					await this.wait(4000);
+				} else {
+					// e.g. unknown e-mail or a page the adapter does not know: hand over to the user
+					this.log.warn(
+						'Google shows a page the adapter does not know. Operate the login browser in the instance settings.',
+					);
+				}
 
 				if (isLoginPage(page.url())) {
 					step = 'confirmation';
@@ -727,6 +746,8 @@ export class GoogleSession {
 			await this.setLoginStatus('failed', step);
 			await this.captureBrowserState(page, `Login failed at step: ${step}`).catch(() => undefined);
 		} finally {
+			this.challengePage = null;
+			await this.host.setState('info.loginScreen', '', true);
 			await this.cleanUp();
 		}
 		if (!forceLogin) {

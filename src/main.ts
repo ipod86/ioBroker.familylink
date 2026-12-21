@@ -334,6 +334,10 @@ class Familylink extends utils.Adapter {
 	}
 
 	private async ensureLogin(force = false): Promise<boolean> {
+		if (this.session.loginRunning) {
+			// a poll during a running login is not a failed attempt
+			return false;
+		}
 		if (!force && !this.session.isValid()) {
 			// the first login with the password only starts with the button "Log in now" (info.login),
 			// so Google does not ask for a confirmation the user does not expect
