@@ -348,6 +348,19 @@ export class GoogleSession {
 		const texts = LOGIN_STATUS[key];
 		const text = (this.language === 'de' ? texts.de : texts.en).replace('{0}', detail);
 		await this.host.setState('info.loginStatus', text, true);
+		// highlighted version for the instance settings: green when logged in, red on errors, yellow while waiting
+		const color =
+			key === 'ok'
+				? ['#d4edda', '#28a745']
+				: ['failed', 'timeout', 'notParent', 'noLoginRunning'].includes(key)
+					? ['#f8d7da', '#dc3545']
+					: ['#fff3cd', '#f0ad4e'];
+		const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		await this.host.setState(
+			'info.loginStatusHtml',
+			`<div style="padding:8px 12px;border-radius:8px;background:${color[0]};border:2px solid ${color[1]};color:#222;font-size:16px;font-weight:bold">${safe}</div>`,
+			true,
+		);
 	}
 
 	/**
