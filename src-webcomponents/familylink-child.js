@@ -1066,9 +1066,9 @@ button.fx-err { background: var(--fl-err); color: var(--fl-on-err); border-color
 .ntfs { display: grid; grid-template-columns: auto 1fr; gap: .45em .7em; align-items: baseline; font-size: .9em; line-height: 1.3; }
 .ntfs .nt { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ntfs .nx { min-width: 0; overflow-wrap: anywhere; }
-.sec > .ttl.tgl { display: flex; align-items: center; gap: .5em; width: 100%; background: transparent; border: none; padding: .15em 0; color: inherit; font: inherit; font-size: .78em; text-align: left; cursor: pointer; }
+.sec > .ttl.tgl { display: flex; align-items: center; gap: .5em; width: calc(100% + 1em); margin: -.35em -.5em; min-height: 2.6em; background: transparent; border: none; padding: .35em .5em; color: inherit; font: inherit; font-size: .78em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .compact .sec > .ttl.tgl { display: flex; }
-.tgl .chev { margin-left: auto; width: .55em; height: .55em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); transition: transform .15s; }
+.tgl .chev { flex: none; pointer-events: none; margin: 0 .35em 0 auto; width: .55em; height: .55em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); transition: transform .15s; }
 .tgl.open .chev { transform: rotate(45deg) translate(-.15em, -.15em); }
 .compact .avatar { width: 2.1em; height: 2.1em; font-size: 1em; }
 .compact .big { font-size: 1.6em; }
