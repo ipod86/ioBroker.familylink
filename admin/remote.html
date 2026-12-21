@@ -49,7 +49,14 @@ function fit() {
 	const f = window.frameElement;
 	if (!f) return;
 	const cell = f.closest('[class*="MuiGrid"]') || f.parentElement;
-	const w = Math.max(cell.clientWidth - 16, 200);
+	const box = f.parentElement;
+	const text = f.previousElementSibling;
+	const full = cell.clientWidth - 16;
+	box.style.width = full + 'px';
+	// text next to the picture on wide screens, above it on narrow ones
+	const side = full > 700 && text;
+	if (text) text.style.maxWidth = side ? '260px' : '100%';
+	const w = Math.max(side ? full - text.offsetWidth - 12 : full, 200);
 	f.style.width = w + 'px';
 	f.style.height = Math.round(w * 0.75 + 90) + 'px';
 }

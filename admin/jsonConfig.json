@@ -94,25 +94,16 @@
 					"lg": 2,
 					"xl": 2
 				},
-				"_loginScreenInfo": {
-					"type": "staticText",
-					"text": "loginScreenInfo",
-					"newLine": true,
-					"xs": 12,
-					"sm": 12,
-					"md": 4,
-					"lg": 3,
-					"xl": 3
-				},
 				"_loginScreen": {
 					"type": "state",
 					"oid": "info.loginScreen",
 					"control": "html",
 					"xs": 12,
 					"sm": 12,
-					"md": 8,
-					"lg": 9,
-					"xl": 9
+					"md": 12,
+					"lg": 12,
+					"xl": 12,
+					"newLine": true
 				},
 				"challengeTimeout": {
 					"type": "number",

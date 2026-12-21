@@ -314,7 +314,7 @@ export class GoogleSession {
 				const instance = this.host.namespace.split('.').pop() ?? '0';
 				await this.host.setState(
 					'info.loginScreen',
-					`<iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:300px;height:300px;max-width:100%;border:0"></iframe>`,
+					`<div class="fl-remote" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><div style="flex:1 1 200px;max-width:260px">${this.language === 'de' ? 'Anmelde-Browser: nur verwenden, falls die automatische Anmeldung nicht klappt. Solange Google wartet, kann man ins Bild klicken und den Browser selbst bedienen (z. B. „Andere Option wählen“).' : 'Login browser: use it only if the automatic login does not work. While Google waits, click into the picture to operate the browser by hand (e.g. "Try another way").'}</div><iframe src="/adapter/familylink/remote.html?instance=${instance}" style="width:300px;height:300px;max-width:100%;border:0"></iframe></div>`,
 					true,
 				);
 			}
