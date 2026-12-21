@@ -5,7 +5,7 @@
 <script src="../../lib/js/socket.io.js"></script>
 <style>
 body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; background: transparent; }
-#scr { max-width: 100%; cursor: crosshair; border: 1px solid #888; display: none; }
+#scr { width: 100%; cursor: crosshair; border: 1px solid #888; display: none; }
 .bar { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
 button, input { font-size: 14px; padding: 4px 8px; }
 #busy { color: #888; }
@@ -44,6 +44,18 @@ socket.on('connect', () => {
 	socket.emit('subscribe', ns + '.info.loginScreenshot');
 	socket.emit('getState', ns + '.info.loginScreenshot', (err, s) => show(s && s.val));
 });
+// size the frame to the column of the settings page (same origin), on every resize
+function fit() {
+	const f = window.frameElement;
+	if (!f) return;
+	const cell = f.closest('[class*="MuiGrid"]') || f.parentElement;
+	const w = Math.max(cell.clientWidth - 16, 200);
+	f.style.width = w + 'px';
+	f.style.height = Math.round(w * 0.75 + 90) + 'px';
+}
+try { window.parent.addEventListener('resize', fit); } catch (e) { /* not embedded */ }
+fit();
+setTimeout(fit, 500);
 socket.on('stateChange', (id, s) => { if (id === ns + '.info.loginScreenshot') show(s && s.val); });
 </script>
 </body>
