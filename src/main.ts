@@ -337,6 +337,9 @@ class Familylink extends utils.Adapter {
 	private async setConnected(connected: boolean): Promise<void> {
 		this.loggedIn = connected;
 		await this.setStateChangedAsync('info.connection', connected, true);
+		if (connected) {
+			await this.session.setLoginStatus('ok');
+		}
 	}
 
 	private logOnce(level: 'warn' | 'error', message: string): void {
