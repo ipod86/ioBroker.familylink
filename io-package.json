@@ -5,12 +5,12 @@
     "news": {
       "1.0.8": {
         "en": "Login in the instance settings: button \"Log in now\", live status and a field with button for the Google security code; the first login starts only with this button",
-        "de": "In den Instanzeinstellungen anmelden: Button „Jetzt anmelden“, Live-Status und ein Feld mit dem Google-Sicherheitscode; das erste Login beginnt nur damit",
+        "de": "Anmeldung in den Instanzeinstellungen: Knopf „Jetzt anmelden“, Live-Status und ein Feld mit Knopf für den Google-Sicherheitscode; die erste Anmeldung startet nur über diesen Knopf",
         "ru": "Войдите в настройки экземпляра: кнопка «Войти сейчас», статус в реальном времени и поле с кнопкой для кода безопасности Google; первый вход в систему начинается только с этой кнопки",
-        "pt": "Faça login na instância: botão “Login now”, status ativo e um campo com o código de segurança do Google; o primeiro login só começa com este botão",
+        "pt": "Login nas configurações da instância: botão \"Entrar agora\", estado em tempo real e um campo com botão para o código de segurança do Google; o primeiro login só começa com este botão",
         "nl": "Meld u aan in de instantie-instellingen: knop „Nu inloggen”, live-status en een veld met een knop voor de beveiligingscode van Google; de eerste aanmelding start alleen met deze knop",
-        "fr": "Connectez-vous dans les paramètres de l'instance : bouton « Se connecter », statut en direct et champ contenant le code de sécurité Google ; la première connexion ne démarre que par ce bouton",
-        "it": "Accedi alle impostazioni dell'istanza: pulsante «Accedi ora», stato attivo e un campo con il codice di sicurezza Google; il primo accesso inizia solo con questo",
+        "fr": "Connexion dans les paramètres de l'instance : bouton « Se connecter maintenant », statut en direct et un champ avec bouton pour le code de sécurité Google ; la première connexion ne démarre qu'avec ce bouton",
+        "it": "Accesso nelle impostazioni dell'istanza: pulsante «Accedi ora», stato in tempo reale e un campo con pulsante per il codice di sicurezza di Google; il primo accesso parte solo con questo pulsante",
         "es": "Configuración de inicio de sesión: botón «Iniciar sesión ahora», estado activo y campo con el botón para el código de seguridad de Google; el primer inicio de sesión solo comienza con este botón",
         "pl": "Zaloguj się w ustawieniach instancji: przycisk „Zaloguj się teraz”, status na żywo i pole z przyciskiem dla kodu bezpieczeństwa Google; pierwsze logowanie rozpoczyna się tylko od tego przycisku",
         "uk": "Вхід в налаштування екземпляра: кнопка «Увійти зараз», живий статус і поле з кнопкою для коду безпеки Google; перший вхід починається тільки з цієї кнопки",
