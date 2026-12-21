@@ -94,6 +94,18 @@
 					"lg": 2,
 					"xl": 2
 				},
+				"_loginScreen": {
+					"type": "state",
+					"oid": "info.loginScreen",
+					"control": "html",
+					"label": "Login browser",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 8,
+					"xl": 6
+				},
 				"challengeTimeout": {
 					"type": "number",
 					"label": "Wait for confirmation on the phone",

@@ -302,6 +302,11 @@ export class GoogleSession {
 				`/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}`,
 				true,
 			);
+			await this.host.setState(
+				'info.loginScreen',
+				`<img src="/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}" style="max-width:100%;border:1px solid #888">`,
+				true,
+			);
 			if (this.screenshotUrl) {
 				await this.host.setState('info.loginScreenshotUrl', `${this.screenshotUrl}?ts=${Date.now()}`, true);
 			}
@@ -440,6 +445,7 @@ export class GoogleSession {
 		await this.host.setState('info.loginPageText', '', true);
 		await this.host.setState('info.loginScreenshot', '', true);
 		await this.host.setState('info.loginScreenshotUrl', '', true);
+		await this.host.setState('info.loginScreen', '', true);
 	}
 
 	private wait(ms: number): Promise<void> {
@@ -464,9 +470,7 @@ export class GoogleSession {
 			await this.handleChallengePage(page).catch(e =>
 				this.log.debug(`Could not handle the challenge page: ${(e as Error).message}`),
 			);
-			if (poll % 3 === 0) {
-				await this.captureBrowserState(page, 'Google wants an additional confirmation');
-			}
+			await this.captureBrowserState(page, 'Google wants an additional confirmation');
 			if (poll === 0 && !this.triedPhonePrompt) {
 				const number = await page
 					.evaluate(

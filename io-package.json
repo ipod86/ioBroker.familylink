@@ -322,6 +322,19 @@
       "native": {}
     },
     {
+      "_id": "info.loginScreen",
+      "type": "state",
+      "common": {
+        "name": "Current view of the login browser (HTML for the instance settings)",
+        "type": "string",
+        "role": "html",
+        "read": true,
+        "write": false,
+        "def": ""
+      },
+      "native": {}
+    },
+    {
       "_id": "children",
       "type": "folder",
       "common": {
