@@ -149,6 +149,14 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
+- (ipod86) Login: unknown pages (e.g. an unknown e-mail address) are handed over to the user in the login browser; the view is cleared when the login ends
+- (ipod86) Login browser: labeled buttons and cursor keys left/right
+- (ipod86) Polls during a running login no longer count as failed logins
+- (ipod86) Instance settings: login browser uses the full width on all screen sizes (fixes E5509)
+- (ipod86) README: AURA needs "Click on the component" set to "Component"
+
 ### 1.0.9 (2026-12-21)
 - (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
 - (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
