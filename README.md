@@ -149,7 +149,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.10 (2026-12-22)
 - (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
 - (ipod86) Login: unknown pages (e.g. an unknown e-mail address) are handed over to the user in the login browser; the view is cleared when the login ends
 - (ipod86) Login browser: labeled buttons and cursor keys left/right
@@ -172,11 +172,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
 - (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location
 - (ipod86) The install script of puppeteer is allowed for newer npm versions (allowScripts)
-
-### 1.0.5 (2026-12-20)
-- (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
-- (ipod86) A configured path to Chrome is checked before it is used
-- (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

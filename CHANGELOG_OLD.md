@@ -1,6 +1,11 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.5 (2026-12-20)
+- (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
+- (ipod86) A configured path to Chrome is checked before it is used
+- (ipod86) A missing library of the system (e.g. in Docker) is named in the log and in the system health; new README section for Docker
+
 ## 1.0.4 (2026-12-20)
 - (ipod86) Chrome for the login is downloaded by the adapter itself when it is missing
 - (ipod86) New setting for the path of a Chrome or Chromium of the system; on 32-bit ARM a Chromium in /usr/bin is used automatically
