@@ -2493,13 +2493,18 @@ class Familylink extends utils.Adapter {
 			if (local === 'info.refresh') {
 				await this.setState(local, true, true);
 				// a widget button: at most one extra poll per MANUAL_REFRESH_MS, Google is not asked more often
-				if (this.polling || Date.now() - this.lastManualRefresh < MANUAL_REFRESH_MS) {
+				if (Date.now() - this.lastManualRefresh < MANUAL_REFRESH_MS) {
 					this.log.debug('Update requested, but the last one is only a moment ago.');
 					return;
 				}
 				this.lastManualRefresh = Date.now();
 				this.log.debug('Update requested.');
-				this.schedulePoll(0);
+				if (this.polling) {
+					// the running poll may have read its data already: read again right after it
+					this.pollAgain = true;
+				} else {
+					this.schedulePoll(0);
+				}
 				return;
 			}
 			if (local === 'info.login') {
