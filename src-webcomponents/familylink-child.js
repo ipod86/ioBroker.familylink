@@ -128,6 +128,7 @@ const TXT = {
 		location: 'Location',
 		ago: '{t} ago',
 		refresh: 'Update now',
+		justNow: 'just now',
 		openMap: 'Open in OpenStreetMap',
 		noLocation: 'No location',
 		lock: 'Lock',
@@ -196,6 +197,7 @@ const TXT = {
 		location: 'Standort',
 		ago: 'vor {t}',
 		refresh: 'Jetzt aktualisieren',
+		justNow: 'gerade eben',
 		openMap: 'In OpenStreetMap öffnen',
 		noLocation: 'Kein Standort',
 		lock: 'Sperren',
@@ -264,6 +266,7 @@ const TXT = {
 		location: 'Position',
 		ago: 'il y a {t}',
 		refresh: 'Actualiser maintenant',
+		justNow: 'à l’instant',
 		openMap: 'Ouvrir dans OpenStreetMap',
 		noLocation: 'Pas de position',
 		lock: 'Verrouiller',
@@ -332,6 +335,7 @@ const TXT = {
 		location: 'Ubicación',
 		ago: 'hace {t}',
 		refresh: 'Actualizar ahora',
+		justNow: 'ahora mismo',
 		openMap: 'Abrir en OpenStreetMap',
 		noLocation: 'Sin ubicación',
 		lock: 'Bloquear',
@@ -400,6 +404,7 @@ const TXT = {
 		location: 'Posizione',
 		ago: '{t} fa',
 		refresh: 'Aggiorna ora',
+		justNow: 'proprio ora',
 		openMap: 'Apri in OpenStreetMap',
 		noLocation: 'Nessuna posizione',
 		lock: 'Blocca',
@@ -468,6 +473,7 @@ const TXT = {
 		location: 'Locatie',
 		ago: '{t} geleden',
 		refresh: 'Nu bijwerken',
+		justNow: 'zojuist',
 		openMap: 'Openen in OpenStreetMap',
 		noLocation: 'Geen locatie',
 		lock: 'Vergrendelen',
@@ -536,6 +542,7 @@ const TXT = {
 		location: 'Localização',
 		ago: 'há {t}',
 		refresh: 'Atualizar agora',
+		justNow: 'agora mesmo',
 		openMap: 'Abrir no OpenStreetMap',
 		noLocation: 'Sem localização',
 		lock: 'Bloquear',
@@ -604,6 +611,7 @@ const TXT = {
 		location: 'Lokalizacja',
 		ago: '{t} temu',
 		refresh: 'Odśwież teraz',
+		justNow: 'przed chwilą',
 		openMap: 'Otwórz w OpenStreetMap',
 		noLocation: 'Brak lokalizacji',
 		lock: 'Zablokuj',
@@ -672,6 +680,7 @@ const TXT = {
 		location: 'Местоположение',
 		ago: '{t} назад',
 		refresh: 'Обновить сейчас',
+		justNow: 'только что',
 		openMap: 'Открыть в OpenStreetMap',
 		noLocation: 'Нет местоположения',
 		lock: 'Заблокировать',
@@ -740,6 +749,7 @@ const TXT = {
 		location: 'Місцезнаходження',
 		ago: '{t} тому',
 		refresh: 'Оновити зараз',
+		justNow: 'щойно',
 		openMap: 'Відкрити в OpenStreetMap',
 		noLocation: 'Немає місцезнаходження',
 		lock: 'Заблокувати',
@@ -808,6 +818,7 @@ const TXT = {
 		location: '位置',
 		ago: '{t}前',
 		refresh: '立即更新',
+		justNow: '刚刚',
 		openMap: '在 OpenStreetMap 中打开',
 		noLocation: '无位置',
 		lock: '锁定',
@@ -2041,6 +2052,9 @@ class FamilyLinkChild extends IobWebComponent {
 	 */
 	_ago(ts, hours) {
 		const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
+		if (min < 1) {
+			return this.t.justNow;
+		}
 		const text =
 			min < 60
 				? `${min} ${this.t.min}`
