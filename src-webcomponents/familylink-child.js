@@ -135,6 +135,9 @@ const TXT = {
 		endBonus: 'End bonus',
 		apps: 'Apps',
 		allDevices: 'All devices',
+		sortName: 'A–Z',
+		sortLimit: 'Allowed time',
+		sortStatus: 'Blocked first',
 		search: 'Search app',
 		allowed: 'Allowed',
 		blocked: 'Blocked',
@@ -202,6 +205,9 @@ const TXT = {
 		endBonus: 'Bonus beenden',
 		apps: 'Apps',
 		allDevices: 'Alle Geräte',
+		sortName: 'A–Z',
+		sortLimit: 'Erlaubte Zeit',
+		sortStatus: 'Gesperrte zuerst',
 		search: 'App suchen',
 		allowed: 'Erlaubt',
 		blocked: 'Gesperrt',
@@ -269,6 +275,9 @@ const TXT = {
 		endBonus: 'Terminer le bonus',
 		apps: 'Applis',
 		allDevices: 'Tous les appareils',
+		sortName: 'A–Z',
+		sortLimit: 'Temps autorisé',
+		sortStatus: "Bloquées d'abord",
 		search: 'Rechercher une appli',
 		allowed: 'Autorisée',
 		blocked: 'Bloquée',
@@ -336,6 +345,9 @@ const TXT = {
 		endBonus: 'Terminar bonificación',
 		apps: 'Apps',
 		allDevices: 'Todos los dispositivos',
+		sortName: 'A–Z',
+		sortLimit: 'Tiempo permitido',
+		sortStatus: 'Bloqueadas primero',
 		search: 'Buscar app',
 		allowed: 'Permitida',
 		blocked: 'Bloqueada',
@@ -403,6 +415,9 @@ const TXT = {
 		endBonus: 'Termina bonus',
 		apps: 'App',
 		allDevices: 'Tutti i dispositivi',
+		sortName: 'A–Z',
+		sortLimit: 'Tempo consentito',
+		sortStatus: 'Prima le bloccate',
 		search: 'Cerca app',
 		allowed: 'Consentita',
 		blocked: 'Bloccata',
@@ -470,6 +485,9 @@ const TXT = {
 		endBonus: 'Bonus beëindigen',
 		apps: 'Apps',
 		allDevices: 'Alle apparaten',
+		sortName: 'A–Z',
+		sortLimit: 'Toegestane tijd',
+		sortStatus: 'Geblokkeerd eerst',
 		search: 'App zoeken',
 		allowed: 'Toegestaan',
 		blocked: 'Geblokkeerd',
@@ -537,6 +555,9 @@ const TXT = {
 		endBonus: 'Terminar bónus',
 		apps: 'Apps',
 		allDevices: 'Todos os dispositivos',
+		sortName: 'A–Z',
+		sortLimit: 'Tempo permitido',
+		sortStatus: 'Bloqueados primeiro',
 		search: 'Procurar app',
 		allowed: 'Permitida',
 		blocked: 'Bloqueada',
@@ -604,6 +625,9 @@ const TXT = {
 		endBonus: 'Zakończ bonus',
 		apps: 'Aplikacje',
 		allDevices: 'Wszystkie urządzenia',
+		sortName: 'A–Z',
+		sortLimit: 'Dozwolony czas',
+		sortStatus: 'Najpierw zablokowane',
 		search: 'Szukaj aplikacji',
 		allowed: 'Dozwolona',
 		blocked: 'Zablokowana',
@@ -671,6 +695,9 @@ const TXT = {
 		endBonus: 'Завершить бонус',
 		apps: 'Приложения',
 		allDevices: 'Все устройства',
+		sortName: 'А–Я',
+		sortLimit: 'Разрешённое время',
+		sortStatus: 'Сначала заблокированные',
 		search: 'Поиск приложения',
 		allowed: 'Разрешено',
 		blocked: 'Заблокировано',
@@ -738,6 +765,9 @@ const TXT = {
 		endBonus: 'Завершити бонус',
 		apps: 'Застосунки',
 		allDevices: 'Усі пристрої',
+		sortName: 'А–Я',
+		sortLimit: 'Дозволений час',
+		sortStatus: 'Спочатку заблоковані',
 		search: 'Пошук застосунку',
 		allowed: 'Дозволено',
 		blocked: 'Заблоковано',
@@ -805,6 +835,9 @@ const TXT = {
 		endBonus: '结束奖励时间',
 		apps: '应用',
 		allDevices: '所有设备',
+		sortName: '名称',
+		sortLimit: '允许时间',
+		sortStatus: '已阻止优先',
 		search: '搜索应用',
 		allowed: '已允许',
 		blocked: '已屏蔽',
@@ -1109,6 +1142,8 @@ class FamilyLinkChild extends IobWebComponent {
 		this._appKeysFor = '';
 		this._appDevice = '';
 		this._appSearch = '';
+		/** sort order of the app list: name, limit or status */
+		this._appSort = 'name';
 		this._pending = new Map();
 		this._toast = '';
 		this._flash = { key: '', state: '' };
@@ -2042,11 +2077,31 @@ class FamilyLinkChild extends IobWebComponent {
 		const q = this._appSearch.trim().toLowerCase();
 		const list = [...apps.values()]
 			.filter(a => !q || String(a.name).toLowerCase().includes(q) || a.app.toLowerCase().includes(q))
-			.sort((a, b) =>
-				String(a.name || a.app).localeCompare(String(b.name || b.app), this.systemLang || undefined, {
-					sensitivity: 'base',
-				}),
-			);
+			.sort((a, b) => {
+				const byName = String(a.name || a.app).localeCompare(
+					String(b.name || b.app),
+					this.systemLang || undefined,
+					{
+						sensitivity: 'base',
+					},
+				);
+				if (this._appSort === 'status') {
+					return (b.blocked === true) - (a.blocked === true) || byName;
+				}
+				if (this._appSort === 'limit') {
+					// most allowed first: always allowed, no own limit, own limits from long to short, blocked last
+					const rank = x =>
+						x.blocked === true
+							? -1
+							: x.alwaysAllowed
+								? 1e9
+								: typeof x.dailyLimit === 'number'
+									? x.dailyLimit
+									: 1e8;
+					return rank(b) - rank(a) || byName;
+				}
+				return byName;
+			});
 		const devName = d => String(this.dv(d, 'name') || d.replace(/_/g, ' '));
 		const rows = list.map(a => {
 			const pb = this._pending.get(`blk|${a.app}`);
@@ -2096,7 +2151,18 @@ class FamilyLinkChild extends IobWebComponent {
 						)
 						.join('')}</select>`
 				: '';
-		return `<div class="sec"><div class="ttl">${esc(t.apps)} (${list.length})</div><div class="tools">${devSel}<input type="search" data-cmd="search" placeholder="${esc(t.search)}" value="${esc(this._appSearch)}"></div><div class="note">${esc(t.appliesTo)}${
+		return `<div class="sec"><div class="ttl">${esc(t.apps)} (${list.length})</div><div class="tools">${devSel}<select data-cmd="appSort">${[
+			'name',
+			'limit',
+			'status',
+		]
+			.map(
+				k =>
+					`<option value="${k}"${k === this._appSort ? ' selected' : ''}>${esc(t[`sort${k[0].toUpperCase()}${k.slice(1)}`])}</option>`,
+			)
+			.join(
+				'',
+			)}</select><input type="search" data-cmd="search" placeholder="${esc(t.search)}" value="${esc(this._appSearch)}"></div><div class="note">${esc(t.appliesTo)}${
 			devs.length > 1 ? `: ${esc(devs.map(devName).join(', '))}` : ''
 		}</div><div class="list" style="max-height:${Math.round(cfg.appsHeight)}px">${rows.join('')}</div></div>`;
 	}
@@ -2327,6 +2393,9 @@ class FamilyLinkChild extends IobWebComponent {
 				void this._send(`${this.child}.devices.${dev}.dailyLimit`, Number(el.value), `day|${dev}`);
 			} else if (el.dataset.cmd === 'appDevice') {
 				this._appDevice = el.value;
+				this.render();
+			} else if (el.dataset.cmd === 'appSort') {
+				this._appSort = el.value;
 				this.render();
 			} else if (el.dataset.cmd === 'block') {
 				const app = el.dataset.app || '';

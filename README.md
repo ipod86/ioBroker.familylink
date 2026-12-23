@@ -157,6 +157,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) A location that could not be sent to places is sent again with the next update
 - (ipod86) Failed commands of `play.approval` and `play.appsRating` keep the real value
 - (ipod86) Code cleanup: unused code and translations removed, `common.messagebox` removed
+- (ipod86) Widget: the app list can be sorted by name, allowed time or blocked status
 
 ### 1.0.10 (2026-12-22)
 - (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
