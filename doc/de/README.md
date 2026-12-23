@@ -73,7 +73,7 @@ Kinder und Geräte bekommen lesbare Objekt-IDs: den Vornamen des Kindes (`childr
 | Datenpunkt | Beschreibung |
 | --- | --- |
 | `info.connection` | Bei Family Link angemeldet |
-| `info.login` | Knopf: neu bei Google anmelden. Läuft eine Sitzung ab, meldet sich der Adapter selbst neu an (nach 5, 15, 60 und 180 min); nach 4 Fehlversuchen hört er auf und wartet auf diesen Knopf |
+| `info.login` | Knopf: neu bei Google anmelden. Läuft eine Sitzung ab, meldet sich der Adapter selbst neu an (nach 5, 15 und 60 min); nach 4 Fehlversuchen hört er auf und wartet auf diesen Knopf |
 | `info.loginPageText`, `info.loginScreenshot` | Was der Anmelde-Browser zeigt, während Google eine Bestätigung will |
 | `info.loginScreenshotUrl` | Vollständiger Link zum Bildschirmfoto der Anmeldung (über eine web-Instanz, sonst über den Admin) |
 | `info.loginCode`, `info.loginCodeSend` | Sicherheitscode, wenn Google bei der Anmeldung danach fragt; der Knopf sendet ihn |

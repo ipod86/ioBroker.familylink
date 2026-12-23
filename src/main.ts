@@ -31,6 +31,7 @@ import {
 	parseApps,
 	parseChildren,
 	parseContactRestriction,
+	contactLevel,
 	parseDeviceDetails,
 	parseDevices,
 	parseLocation,
@@ -77,7 +78,7 @@ import {
 import { GoogleSession, isNetworkError, LOGIN_SCREENSHOT_FILE } from './lib/session';
 
 /** Delays between failed logins, so a broken login does not hammer Google. */
-const LOGIN_RETRY_DELAYS_MS = [5, 15, 60, 180].map(min => min * 60000);
+const LOGIN_RETRY_DELAYS_MS = [5, 15, 60].map(min => min * 60000);
 /** after this many failed logins in a row the adapter stops trying on its own and waits for "Log in now" */
 const MAX_AUTO_LOGIN_FAILURES = 4;
 /** Refresh the cookies with the browser once a day, as Google rotates them. */
@@ -88,7 +89,6 @@ const MAX_INTERVAL_MIN = 35791;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const CONTACT_LEVELS: Record<number, string> = {
-	0: 'Not set (anyone)',
 	1: 'Anyone',
 	3: 'Only contacts I add',
 	4: 'Contacts I add and limited groups',
@@ -922,8 +922,11 @@ class Familylink extends utils.Adapter {
 				continue;
 			}
 			const event = { time, device: deviceKey, deviceName: device.name };
-			// an empty list is no answer: do not report every app as new afterwards
-			if (known.apps.size) {
+			// an empty list is no answer: keep the apps known before, so nothing is reported as new afterwards
+			// and apps installed in the meantime are still reported with the next real list
+			if (!apps.length) {
+				current.apps = known.apps;
+			} else if (known.apps.size) {
 				for (const app of apps.filter(a => !known.apps.has(a.app))) {
 					this.log.info(`New app on ${device.name} of ${child.name}: ${app.name}.`);
 					await this.setStateAsync(
@@ -932,8 +935,6 @@ class Familylink extends utils.Adapter {
 						true,
 					);
 				}
-			} else if (!apps.length) {
-				current.apps = known.apps;
 			}
 			if (reached && !known.reached) {
 				await this.setStateAsync(
@@ -1632,8 +1633,10 @@ class Familylink extends utils.Adapter {
 					states: CONTACT_LEVELS,
 					...RW,
 				},
-				parseContactRestriction(contacts) ?? null,
+				// 0 = not set yet, which means anyone (1); 0 cannot be written back
+				contactLevel(parseContactRestriction(contacts)),
 			);
+			await this.setStatesList(`${base}.settings.contactRestriction`, CONTACT_LEVELS);
 		}
 
 		const websites = await this.optional('websites', () => this.api.getWebsites(childId));
@@ -2340,7 +2343,13 @@ class Familylink extends utils.Adapter {
 			}
 			return false;
 		}
-		await this.delObjectAsync(id, { recursive }).catch(() => undefined);
+		try {
+			await this.delObjectAsync(id, { recursive });
+		} catch (e) {
+			// keep remembering the id while the object still exists
+			this.log.warn(`Could not delete ${id}: ${(e as Error).message}`);
+			return false;
+		}
 		return true;
 	}
 
@@ -2865,6 +2874,11 @@ class Familylink extends utils.Adapter {
 					return packageName in (this.stored.paused[childId] ?? {});
 				case 'dailyLimit': {
 					const minutes = val === null || val === '' ? -1 : Math.round(Number(val));
+					if (!Number.isFinite(minutes) || minutes < -1) {
+						throw new ActionError(
+							'use the limit in minutes, or -1 for no own limit (always allowed: apps.<app>.alwaysAllowed)',
+						);
+					}
 					await this.actions.setAppLimit(childId, packageName, minutes);
 					this.log.info(
 						`App ${packageName} of ${name}: ${minutes >= 0 ? `limit ${minutes} min` : 'no own limit'}.`,
@@ -3169,11 +3183,27 @@ async function downloadSiteList(url: string): Promise<string> {
 	if (declared > MAX_LIST_BYTES) {
 		throw new ActionError('The site list is larger than 1 MiB');
 	}
-	const body = Buffer.from(await response.arrayBuffer());
-	if (body.length > MAX_LIST_BYTES) {
-		throw new ActionError('The site list is larger than 1 MiB');
+	// read in chunks and stop at the limit, also when the server sends no content-length
+	const chunks: Buffer[] = [];
+	let size = 0;
+	if (response.body) {
+		const reader = response.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) {
+				break;
+			}
+			size += value.length;
+			if (size > MAX_LIST_BYTES) {
+				await reader.cancel();
+				throw new ActionError('The site list is larger than 1 MiB');
+			}
+			chunks.push(Buffer.from(value));
+		}
 	}
-	return body.toString('utf8').replace(/^\uFEFF/, '');
+	return Buffer.concat(chunks)
+		.toString('utf8')
+		.replace(/^\uFEFF/, '');
 }
 
 if (require.main !== module) {

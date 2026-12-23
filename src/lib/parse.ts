@@ -215,27 +215,6 @@ export function parseDevices(data: Json): ChildDevice[] {
 }
 
 /**
- * Names of the apps of a child (package name to label) from `people/{id}/appsandusage`.
- *
- * @param data - parsed JSON answer
- */
-export function parseAppNames(data: Json): Record<string, string> {
-	const list = isObject(data) && Array.isArray(data.apps) ? data.apps : [];
-	const names: Record<string, string> = {};
-	for (const app of list) {
-		if (!isObject(app)) {
-			continue;
-		}
-		const pkg = str(app.packageName);
-		const title = str(app.title);
-		if (pkg && title) {
-			names[pkg] = title;
-		}
-	}
-	return names;
-}
-
-/**
  * Sum up the app usage sessions of one day.
  *
  * @param data - parsed JSON answer of `people/{id}/appsandusage`
@@ -588,6 +567,19 @@ export function parseDeviceDetails(data: Json): DeviceDetails[] {
 export function parseContactRestriction(data: Json): number | undefined {
 	const level = at(data, 2);
 	return typeof level === 'number' && Number.isInteger(level) ? level : undefined;
+}
+
+/**
+ * Level of calls and texts as written to the state: 0 (not set yet) means anyone and is shown as 1,
+ * because only 1, 3 and 4 can be written back.
+ *
+ * @param level - level from parseContactRestriction
+ */
+export function contactLevel(level: number | undefined): number | null {
+	if (level === undefined) {
+		return null;
+	}
+	return level === 0 ? 1 : level;
 }
 
 /** Chrome web filter and the site lists. */

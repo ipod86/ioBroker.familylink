@@ -116,6 +116,8 @@ export class GoogleSession {
 	private challengeTimeoutMs = 0;
 	/** full link to the login screenshot (web or admin), empty if unknown */
 	screenshotUrl = '';
+	/** the next login starts without the cookies of the browser profile */
+	private fromScratchNext = false;
 	/** language of the system for the login texts */
 	language: Language = 'en';
 	/** security code written by the user into info.loginCode, used once during a challenge */
@@ -634,7 +636,7 @@ export class GoogleSession {
 		const username = this.host.config.googleUsername;
 		let step = 'start';
 		try {
-			if (forceLogin) {
+			if (forceLogin || this.fromScratchNext) {
 				step = 'clear browser cookies';
 				const cookies = await this.browser!.cookies();
 				if (cookies.length) {
@@ -694,6 +696,7 @@ export class GoogleSession {
 			step = 'read cookies';
 			if (await this.takeCookiesFromPage(page)) {
 				this.log.info('Google login successful.');
+				this.fromScratchNext = false;
 				await this.setLoginStatus('ok');
 				return true;
 			}
@@ -716,10 +719,9 @@ export class GoogleSession {
 			await this.removeScreenshotFile();
 			await this.cleanUp();
 		}
-		if (!forceLogin) {
-			this.log.info('Retrying the login from scratch.');
-			return this.login(true);
-		}
+		// the next attempt starts from scratch (without the browser cookies); it is not done right away,
+		// so every counted failure enters the password only once
+		this.fromScratchNext = true;
 		return false;
 	}
 

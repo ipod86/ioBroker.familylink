@@ -420,32 +420,6 @@ export function dailyLimitOverrideIds(overrides: StoredOverride[]): string[] {
 	return overrides.filter(o => o.type === 8 && o.deviceId).map(o => o.id);
 }
 
-/**
- * Ids of today's school time overrides (type 9 with [weekday, rule] at payload[4]).
- *
- * @param overrides - overrides of timeLimit
- * @param ruleId - school time policy id
- * @param weekday - ISO weekday of today
- */
-export function schoolTimeOverrideIds(overrides: StoredOverride[], ruleId: string, weekday: number): string[] {
-	return overrides
-		.filter(o => {
-			if (o.type !== 9) {
-				return false;
-			}
-			const payload = o.row[12];
-			const ref = Array.isArray(payload) ? payload[4] : undefined;
-			return (
-				Array.isArray(ref) &&
-				ref[0] === weekday &&
-				ref[1] === ruleId &&
-				Array.isArray(payload) &&
-				(payload[0] === 1 || payload[0] === 2)
-			);
-		})
-		.map(o => o.id);
-}
-
 /** Today's window of one kind on a device. */
 export interface TodayWindow {
 	/** true if the window applies today (row of today switched on). */

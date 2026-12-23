@@ -196,10 +196,6 @@
 					"md": 12,
 					"lg": 12,
 					"xl": 12,
-					"uniqueColumns": [
-						"child",
-						"device"
-					],
 					"items": [
 						{
 							"type": "checkbox",

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {
 	parseAppliedLimits,
-	parseAppNames,
 	parseChildren,
 	parseDevices,
 	parseLocation,
@@ -12,6 +11,7 @@ import {
 	formatDuration,
 	parseApps,
 	parseContactRestriction,
+	contactLevel,
 	parseDeviceDetails,
 	parsePlayCategory,
 	parseSettingChoice,
@@ -77,7 +77,6 @@ describe('parse', () => {
 			{ id: 'd1', name: 'Tablet', model: 'Pad 2', lastActivity: 1700000000000, capabilities: ['capabilityRing'] },
 			{ id: 'd2', name: 'A17', model: 'A17', lastActivity: 0, capabilities: [] },
 		]);
-		assert.deepEqual(parseAppNames(data), { 'com.a': 'App A' });
 	});
 
 	it('sums up the screen time of one day per device and app', () => {
@@ -354,6 +353,9 @@ describe('parse', () => {
 		);
 		assert.equal(parseContactRestriction([[null, '1'], null, 3, 'DE', '0']), 3);
 		assert.equal(parseContactRestriction({}), undefined);
+		assert.equal(contactLevel(0), 1);
+		assert.equal(contactLevel(4), 4);
+		assert.equal(contactLevel(undefined), null);
 		assert.deepEqual(
 			parseWebsites(
 				{

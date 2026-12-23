@@ -13,7 +13,6 @@ import {
 	parseHm,
 	parseTimeLimit,
 	parseTodayWindows,
-	schoolTimeOverrideIds,
 	slotRuleType,
 } from './schedule';
 
@@ -94,8 +93,6 @@ describe('schedule', () => {
 		assert.deepEqual(bonusOverrideIds(overrides, TABLET, midnight), ['aaaaaaaa-0000-4000-8000-000000000001']);
 		assert.deepEqual(bonusOverrideIds(overrides, PHONE, midnight), ['aaaaaaaa-0000-4000-8000-000000000003']);
 		assert.deepEqual(dailyLimitOverrideIds(overrides), ['aaaaaaaa-0000-4000-8000-000000000004']);
-		assert.deepEqual(schoolTimeOverrideIds(overrides, SCHOOL_RULE, 6), ['aaaaaaaa-0000-4000-8000-000000000005']);
-		assert.deepEqual(schoolTimeOverrideIds(overrides, SCHOOL_RULE, 5), []);
 	});
 
 	it('reads the windows of today from appliedTimeLimits', () => {
