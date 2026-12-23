@@ -87,7 +87,7 @@ Kinder und Geräte bekommen lesbare Objekt-IDs: den Vornamen des Kindes (`childr
 | `children.<kind>.settings.dailyLimitEnabled` | Tageslimit an/aus (aus entfernt auch die heutigen Limits pro Gerät) |
 | `children.<kind>.settings.bedtimeEnabled` / `schoolTimeEnabled` | Schlafenszeit / Schulzeit an/aus: Wochenschalter plus heute, so wie die App es macht |
 | `children.<kind>.settings.downtimeUnlimitedApps` | Apps ohne Zeitlimit während der Ruhezeit erlauben |
-| `children.<kind>.settings.contactRestriction` | Wer anrufen und schreiben darf: 1 alle, 3 nur von mir hinzugefügte Kontakte, 4 von mir hinzugefügte Kontakte und eingeschränkte Gruppen (0 = nie festgelegt) |
+| `children.<kind>.settings.contactRestriction` | Wer anrufen und schreiben darf: 1 alle, 3 nur von mir hinzugefügte Kontakte, 4 von mir hinzugefügte Kontakte und eingeschränkte Gruppen („nie festgelegt“ wird als 1 angezeigt) |
 | `children.<kind>.today.*` | Schlafens- und Schulzeit von heute: `…EnabledToday` so, wie Google es anwendet (die neueste Änderung „nur heute“ gewinnt gegen den Wochenschalter), läuft gerade, Beginn, Ende, `nextRestriction` (Text, Beginn, Ende) |
 | `children.<kind>.today.setBedtime` / `setSchoolTime` | Zeitfenster von heute als `HH:MM-HH:MM` (leer, solange es heute aus ist); `HH:MM-HH:MM` schreiben ändert es nur für heute, der Wochenplan bleibt |
 | `children.<kind>.schedule.dailyLimit.<wochentag>` | Geltendes Tageslimit pro Wochentag (min, Änderung von heute eingeschlossen), schreibbar: schreibt den Wochenwert, für heute bei eingeschaltetem Tageslimit auch auf die Geräte |

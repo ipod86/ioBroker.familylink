@@ -436,8 +436,6 @@ export interface ChildApp {
 	installTime: number;
 	/** Devices the app is installed on. */
 	deviceIds: string[];
-	/** What a parent may change (capabilityBlock, capabilityUsageLimit, capabilityAlwaysAllowApp). */
-	capabilities: string[];
 	/** Where the app comes from (googlePlay, unknownAppSource = sideloaded or preinstalled). */
 	appSource: string;
 	/** Icon URL, empty if none. */
@@ -476,14 +474,12 @@ export function parseApps(data: Json): ChildApp[] {
 			title: str(app.title) || packageName,
 			blocked: setting.hidden === true,
 			alwaysAllowed: !!always && str(always.alwaysAllowedState) !== 'alwaysAllowedStateDisabled',
-			limitMinutes: limit ? (limitMinutes ?? 0) : undefined,
+			// a switched off limit is no own limit (as in actions.ts), not 0 minutes
+			limitMinutes: limit && limit.enabled !== false ? (limitMinutes ?? 0) : undefined,
 			installTime:
 				(numberFrom(app.installTimeMillis) ?? 0) >= MIN_INSTALL_TIME ? numberFrom(app.installTimeMillis)! : 0,
 			deviceIds: Array.isArray(app.deviceIds)
 				? app.deviceIds.filter((d): d is string => typeof d === 'string')
-				: [],
-			capabilities: Array.isArray(app.supervisionCapabilities)
-				? app.supervisionCapabilities.filter((c): c is string => typeof c === 'string')
 				: [],
 			appSource: str(app.appSource),
 			iconUrl: str(app.iconUrl),
@@ -890,10 +886,7 @@ export const CAP = {
 	unlockFor: 'capabilityUnlockFor',
 	unlockUntilDeadline: 'capabilityTimeLimitUnlockUntilLockDeadline',
 	bedtime: 'capabilityBedtime',
-	schoolTime: 'capabilitySchoolTimeMode',
 	lockWithDeadline: 'capabilityLockWithDeadline',
-	appActivity: 'capabilityAppActivity',
-	batteryReporting: 'capabilityBatteryReporting',
 } as const;
 /** A device enforces screen time rules (daily limit, windows) with one of these. */
 export const CAPS_TIME_LIMIT = [CAP.bedtime, CAP.lockWithDeadline];

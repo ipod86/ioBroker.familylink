@@ -1041,6 +1041,19 @@ function normalizeAll(sites: string[]): string[] {
 	return patterns;
 }
 
+/**
+ * Minutes of a limit command. An empty value is rejected instead of being read as 0 minutes,
+ * so clearing a field cannot lock the child out.
+ *
+ * @param val - value of the state
+ */
+export function minutesFrom(val: ioBroker.StateValue): number {
+	if (val === null || val === '' || typeof val === 'boolean') {
+		throw new ActionError('enter the limit in minutes (0 to 1440)');
+	}
+	return Math.round(Number(val));
+}
+
 function checkMinutes(minutes: number): void {
 	if (!Number.isFinite(minutes) || minutes < 0 || minutes > 1440) {
 		throw new ActionError(`Invalid minutes "${minutes}", use 0 to 1440`);

@@ -273,7 +273,16 @@ describe('parse', () => {
 			],
 		);
 		assert.equal(apps[0].installTime, 1797450282600);
-		assert.deepEqual(apps[1].capabilities, ['capabilityBlock']);
+		// a switched off limit is no own limit
+		const off = parseApps({
+			apps: [
+				{
+					packageName: 'com.o',
+					supervisionSetting: { usageLimit: { dailyUsageLimitMins: 30, enabled: false } },
+				},
+			],
+		});
+		assert.equal(off[0].limitMinutes, undefined);
 
 		const grouped = appsPerDevice(apps, { tab: { 'com.z': 125 }, phone: { 'com.l': 600 } });
 		assert.deepEqual(

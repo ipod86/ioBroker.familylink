@@ -11,7 +11,7 @@ import { networkInterfaces } from 'node:os';
 import { fileUrl, type FileServer } from './lib/screenshot-url';
 import { isChildCommandId } from './lib/command-id';
 import { toLanguage } from './lib/login-texts';
-import { ActionError, FamilyLinkActions } from './lib/actions';
+import { ActionError, FamilyLinkActions, minutesFrom } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, MissingTracker, sanitizeName } from './lib/ids';
 import { PinGuard } from './lib/pin';
@@ -2667,7 +2667,7 @@ class Familylink extends utils.Adapter {
 		if (parts.length === 3) {
 			switch (section) {
 				case 'dailyLimitToday': {
-					const minutes = Math.round(Number(val));
+					const minutes = minutesFrom(val);
 					const how = await this.actions.setTodayDailyLimit(childId, this.timeLimitDevices(cache), minutes);
 					this.log.info(
 						how === 'override'
@@ -2757,7 +2757,7 @@ class Familylink extends utils.Adapter {
 					return val;
 				case 'dailyLimit': {
 					this.requireCapability(cache, deviceId, 'daily limit', ...CAPS_TIME_LIMIT);
-					const minutes = Math.round(Number(val));
+					const minutes = minutesFrom(val);
 					const how = await this.actions.setTodayDailyLimit(childId, [deviceId], minutes);
 					this.log.info(
 						how === 'override'
@@ -2808,7 +2808,7 @@ class Familylink extends utils.Adapter {
 				if (day < 1) {
 					return undefined;
 				}
-				const minutes = Math.round(Number(val));
+				const minutes = minutesFrom(val);
 				await this.actions.setWeeklyDailyLimit(childId, day, minutes, this.timeLimitDevices(cache));
 				this.log.info(`Weekly daily limit of ${name} on ${last} set to ${minutes} min.`);
 				return minutes;
@@ -2986,7 +2986,7 @@ class Familylink extends utils.Adapter {
 			if (/^[a-z]+:\/\//i.test(source)) {
 				text = await downloadSiteList(source);
 			} else {
-				text = source.replace(/[,;]/g, '\n');
+				text = source.replace(/[\s,;]+/g, '\n');
 			}
 			const result = await this.actions.syncSiteList(childId, text, pushed);
 			this.stored.siteSync[childId] = { source, pushed: [...pushed].sort() };

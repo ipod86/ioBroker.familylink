@@ -613,11 +613,13 @@ export class GoogleSession {
 		if (!forceLogin) {
 			if (await this.refreshWithBrowser()) {
 				this.log.info('Google session refreshed with the browser.');
+				this.fromScratchNext = false;
 				await this.setLoginStatus('ok');
 				return true;
 			}
 			if (this.isValid() && (await this.refreshWithBrowser(true))) {
 				this.log.info('Google session refreshed with the stored cookies.');
+				this.fromScratchNext = false;
 				await this.setLoginStatus('ok');
 				return true;
 			}

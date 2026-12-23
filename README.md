@@ -94,7 +94,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | `children.<child>.settings.dailyLimitEnabled` | Daily limit on/off (off also removes today's per-device limits) |
 | `children.<child>.settings.bedtimeEnabled` / `schoolTimeEnabled` | Bedtime / school time on/off: weekly switch plus today, as the app does it |
 | `children.<child>.settings.downtimeUnlimitedApps` | Allow apps with unlimited time during downtime |
-| `children.<child>.settings.contactRestriction` | Who may call and text: 1 anyone, 3 only contacts I add, 4 contacts I add and limited groups (0 = never set) |
+| `children.<child>.settings.contactRestriction` | Who may call and text: 1 anyone, 3 only contacts I add, 4 contacts I add and limited groups ("never set" is shown as 1) |
 | `children.<child>.today.*` | Bedtime and school time of today: `…EnabledToday` as Google applies it (the newest "today only" override wins over the weekly switch), running now, start, end, `nextRestriction` (text, start, end) |
 | `children.<child>.today.setBedtime` / `setSchoolTime` | Today's window as `HH:MM-HH:MM` (empty while off today); write `HH:MM-HH:MM` to change it for today only, the weekly schedule stays |
 | `children.<child>.schedule.dailyLimit.<weekday>` | Daily limit per weekday in force (min, today's override included), writable: writes the weekly value, for today also on the devices while the daily limit is on |
@@ -157,7 +157,10 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) New apps are reported even when Google sent an empty app list before
 - (ipod86) An object that cannot be deleted is logged and kept in mind
 - (ipod86) Site lists from a URL stop downloading at 1 MiB
-- (ipod86) Code cleanup: unused helpers removed
+- (ipod86) An empty value in a daily limit command is rejected instead of setting 0 minutes
+- (ipod86) A switched off app limit is shown as no own limit instead of 0 minutes
+- (ipod86) Site lists entered directly may separate the sites with spaces too
+- (ipod86) Code cleanup: unused helpers and widget texts removed
 
 ### 1.0.11 (2026-12-23)
 - (ipod86) Fixed: `dailyLimitToday`, `blockDeviceForSchool`, `unblockAllApps`, `pauseApps` and `resumeApps` of a child did nothing

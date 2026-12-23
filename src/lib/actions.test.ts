@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ActionError, FamilyLinkActions, type ActionApi } from './actions';
+import { ActionError, FamilyLinkActions, minutesFrom, type ActionApi } from './actions';
 import { appliedRow, BEDTIME_RULE, CHILD, PHONE, SCHOOL_RULE, TABLET, timeLimitAnswer } from './fixtures.test';
 
 type Call = [string, ...unknown[]];
@@ -515,5 +515,16 @@ describe('actions (no request leaves the test)', () => {
 		});
 		assert.deepEqual([...pushed].sort(), ['*.bad.com', 'bad.com']);
 		await assert.rejects(actions.syncSiteList(CHILD, '# nothing', pushed), ActionError);
+	});
+});
+
+describe('minutesFrom', () => {
+	it('reads minutes and rejects empty values instead of reading them as 0', () => {
+		assert.equal(minutesFrom(90), 90);
+		assert.equal(minutesFrom('45.4'), 45);
+		assert.equal(minutesFrom(0), 0);
+		for (const empty of [null, '', false, true]) {
+			assert.throws(() => minutesFrom(empty), ActionError);
+		}
 	});
 });
