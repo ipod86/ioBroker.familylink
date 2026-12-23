@@ -149,7 +149,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.12 (2026-12-23)
 - (ipod86) Instance settings: several places rows per child can be saved again
 - (ipod86) `apps.<app>.dailyLimit` rejects invalid values instead of removing the limit
 - (ipod86) `settings.contactRestriction` shows "not set" as "Anyone", so every offered value can be written
@@ -191,9 +191,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 
 ### 1.0.8 (2026-12-21)
 - (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
-
-### 1.0.7 (2026-12-21)
-- (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
