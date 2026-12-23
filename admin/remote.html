@@ -20,12 +20,23 @@ button, input { font-size: 14px; padding: 4px 8px; }
 	<button id="back" data-l="back"></button><span id="busy"></span>
 </div>
 <script>
-const de = new URLSearchParams(location.search).get('lang') === 'de';
-const LABELS = de
-	? { type: '⌨ Text tippen', left: '◀ Cursor', right: 'Cursor ▶', del: '⌫ Löschen', tab: 'Tab', enter: 'Enter ↵', back: '⟲ Seite zurück' }
-	: { type: '⌨ Type text', left: '◀ Cursor', right: 'Cursor ▶', del: '⌫ Delete', tab: 'Tab', enter: 'Enter ↵', back: '⟲ Page back' };
+const TEXTS = {
+	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"'],
+	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“'],
+	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»'],
+	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"'],
+	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"'],
+	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »'],
+	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"'],
+	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"'],
+	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”'],
+	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»'],
+	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"'],
+};
+const T = TEXTS[new URLSearchParams(location.search).get('lang')] || TEXTS.en;
+const LABELS = { type: T[0], left: '◀ Cursor', right: 'Cursor ▶', del: T[1], tab: 'Tab', enter: 'Enter ↵', back: T[2] };
 document.querySelectorAll('[data-l]').forEach(b => (b.textContent = LABELS[b.dataset.l]));
-document.getElementById('txt').placeholder = de ? 'Text, dann „Text tippen“' : 'Text, then "Type text"';
+document.getElementById('txt').placeholder = T[3];
 const ns = 'familylink.' + (new URLSearchParams(location.search).get('instance') || '0');
 const socket = io.connect('/', { path: '/socket.io' });
 const img = document.getElementById('scr');

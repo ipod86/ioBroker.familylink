@@ -110,20 +110,6 @@ export class IdAllocator {
 			this.used.delete(key.toLowerCase());
 		}
 	}
-
-	/**
-	 * The Google id of an id part.
-	 *
-	 * @param key - object id part
-	 */
-	googleIdOf(key: string): string | undefined {
-		for (const [googleId, k] of this.byGoogleId) {
-			if (k === key) {
-				return googleId;
-			}
-		}
-		return undefined;
-	}
 }
 
 /**

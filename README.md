@@ -80,7 +80,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | State | Description |
 | --- | --- |
 | `info.connection` | Logged in to Family Link |
-| `info.login` | Button: log in to Google again |
+| `info.login` | Button: log in to Google again. When a session expires, the adapter tries to log in again by itself (after 5, 15, 60 and 180 min); after 4 failed attempts it stops and waits for this button |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
 | `info.loginScreenshotUrl` | Full link to the login screenshot (through a web instance, else through admin) |
 | `info.loginCode`, `info.loginCodeSend` | Security code for the login when Google asks for one; the button sends it |
@@ -149,6 +149,15 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Fixed: `dailyLimitToday`, `blockDeviceForSchool`, `unblockAllApps`, `pauseApps` and `resumeApps` of a child did nothing
+- (ipod86) Login: automatic logins stop after 4 failed attempts until "Log in now" is pressed
+- (ipod86) Login: the screenshot file is deleted when a login ends; input for the login browser is never logged
+- (ipod86) Login texts and the login browser in all 11 languages
+- (ipod86) A location that could not be sent to places is sent again with the next update
+- (ipod86) Failed commands of `play.approval` and `play.appsRating` keep the real value
+- (ipod86) Code cleanup: unused code and translations removed, `common.messagebox` removed
+
 ### 1.0.10 (2026-12-22)
 - (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
 - (ipod86) Login: unknown pages (e.g. an unknown e-mail address) are handed over to the user in the login browser; the view is cleared when the login ends

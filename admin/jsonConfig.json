@@ -292,7 +292,12 @@
 				"_wHdrProtect": {
 					"type": "header",
 					"text": "Protection",
-					"size": 4
+					"size": 4,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
 				},
 				"widgetReadOnly": {
 					"type": "checkbox",

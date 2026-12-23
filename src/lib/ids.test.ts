@@ -24,7 +24,6 @@ describe('ids', () => {
 		assert.equal(ids.allocate('3', 'Tablet ', FORBIDDEN), 'Tablet_3');
 		assert.equal(ids.allocate('4', 'tablet', FORBIDDEN), 'tablet_4');
 		assert.equal(ids.allocate('1', 'Something else', FORBIDDEN), 'Tablet');
-		assert.equal(ids.googleIdOf('Tablet_2'), '2');
 	});
 
 	it('keeps existing ids from native even if the name changed', () => {

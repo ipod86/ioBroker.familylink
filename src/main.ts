@@ -9,6 +9,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import { fileUrl, type FileServer } from './lib/screenshot-url';
+import { isChildCommandId } from './lib/command-id';
+import { toLanguage } from './lib/login-texts';
 import { ActionError, FamilyLinkActions } from './lib/actions';
 import { ApiError, FamilyLinkApi, SessionExpiredError, type SessionCookie } from './lib/api';
 import { firstName, IdAllocator, MissingTracker, sanitizeName } from './lib/ids';
@@ -76,6 +78,8 @@ import { GoogleSession, isNetworkError, LOGIN_SCREENSHOT_FILE } from './lib/sess
 
 /** Delays between failed logins, so a broken login does not hammer Google. */
 const LOGIN_RETRY_DELAYS_MS = [5, 15, 60, 180].map(min => min * 60000);
+/** after this many failed logins in a row the adapter stops trying on its own and waits for "Log in now" */
+const MAX_AUTO_LOGIN_FAILURES = 4;
 /** Refresh the cookies with the browser once a day, as Google rotates them. */
 const BROWSER_REFRESH_MS = 24 * 60 * 60 * 1000;
 /** Settings that rarely change (contacts, web filter, Google Play, notifications) are read every 30 minutes. */
@@ -158,7 +162,6 @@ class Familylink extends utils.Adapter {
 	/** Checks the PIN of the widget */
 	private readonly pinGuard = new PinGuard();
 	private eventMemory = new Map<string, { apps: Set<string>; reached: boolean; offline: boolean }>();
-	private notificationsReadAt = 0;
 	/** Open requests of the children (approve an app, ...), by child id. */
 	private requests = new Map<string, PendingRequest[]>();
 	/** The same in the order of the numbered channels requests.<n> (oldest first), by child id. */
@@ -231,7 +234,7 @@ class Familylink extends utils.Adapter {
 		this.session = new GoogleSession(this, utils.getAbsoluteInstanceDataDir(this), cookies =>
 			this.isSessionWorking(cookies),
 		);
-		this.session.language = this.systemLanguage;
+		this.session.language = toLanguage(this.systemLanguage);
 		this.session.screenshotUrl = await this.screenshotUrl().catch(() => '');
 		await this.session.load();
 		this.api.setCookies(this.session.cookies);
@@ -344,6 +347,11 @@ class Familylink extends utils.Adapter {
 			await this.session.setLoginStatus(this.session.canLogin() ? 'pressButton' : 'noCredentials');
 			return false;
 		}
+		if (!force && this.failedLogins >= MAX_AUTO_LOGIN_FAILURES) {
+			// repeated password logins can cause confirmation prompts on the phone or lock the account
+			await this.session.setLoginStatus('autoStopped');
+			return false;
+		}
 		const delay =
 			LOGIN_RETRY_DELAYS_MS[Math.min(Math.max(this.failedLogins - 1, 0), LOGIN_RETRY_DELAYS_MS.length - 1)];
 		if (!force && this.failedLogins > 0 && Date.now() - this.lastLoginAttempt < delay) {
@@ -360,10 +368,17 @@ class Familylink extends utils.Adapter {
 			this.lastBrowserRefresh = Date.now();
 		} else {
 			this.failedLogins++;
-			const next = LOGIN_RETRY_DELAYS_MS[Math.min(this.failedLogins - 1, LOGIN_RETRY_DELAYS_MS.length - 1)];
-			this.log.warn(
-				`Could not log in to Google (${this.failedLogins} failed attempts), next try in ${next / 60000} min.`,
-			);
+			if (this.failedLogins >= MAX_AUTO_LOGIN_FAILURES) {
+				this.log.warn(
+					`Could not log in to Google (${this.failedLogins} failed attempts). Automatic logins are stopped, press "Log in now" in the instance settings.`,
+				);
+				await this.session.setLoginStatus('autoStopped');
+			} else {
+				const next = LOGIN_RETRY_DELAYS_MS[Math.min(this.failedLogins - 1, LOGIN_RETRY_DELAYS_MS.length - 1)];
+				this.log.warn(
+					`Could not log in to Google (${this.failedLogins} failed attempts), next try in ${next / 60000} min.`,
+				);
+			}
 		}
 		return ok;
 	}
@@ -1743,9 +1758,9 @@ class Familylink extends utils.Adapter {
 	 * @param value - selected value
 	 */
 	private async writeSelect(id: string, name: string, options: Record<string, string>, value: string): Promise<void> {
-		await this.writeState(id, { name, type: 'string', role: 'text', states: options, ...RW }, undefined);
+		// written with its value, so it is not a command-only state: a command that fails keeps the real value
+		await this.writeState(id, { name, type: 'string', role: 'text', states: options, ...RW }, value);
 		await this.setStatesList(id, options);
-		await this.setStateChangedAsync(id, value, true);
 	}
 
 	private async updateApps(
@@ -1927,7 +1942,6 @@ class Familylink extends utils.Adapter {
 
 	private async updateNotifications(): Promise<void> {
 		// every poll: requests of the children (approve an app) wait for an answer
-		this.notificationsReadAt = Date.now();
 		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 		const data = await this.optional('notificationElements', () => this.api.getNotifications(timeZone));
 		if (data === undefined) {
@@ -2264,10 +2278,11 @@ class Familylink extends utils.Adapter {
 			if (!placesNeedsUpdate(this.placesSent.get(key), latitude, longitude)) {
 				continue;
 			}
-			this.placesSent.set(key, { latitude, longitude });
 			this.log.debug(`Sending the location of ${child.name} (device ${deviceId}) as "${user}" to ${instance}.`);
 			try {
 				await this.sendToAsync(instance, 'send', { user, latitude, longitude, timestamp }, { timeout: 10000 });
+				// remember the position only after a successful transfer, so a failed one is repeated
+				this.placesSent.set(key, { latitude, longitude });
 			} catch (e) {
 				this.log.warn(`Could not send the location of ${user} to ${instance}: ${(e as Error).message}`);
 			}
@@ -2481,7 +2496,7 @@ class Familylink extends utils.Adapter {
 				return;
 			}
 			const parts = local.split('.');
-			if (parts[0] !== 'children' || parts.length < 4) {
+			if (!isChildCommandId(parts)) {
 				return;
 			}
 			const childId = await this.nativeId(`children.${parts[1]}`, 'childId');

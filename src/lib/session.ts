@@ -8,9 +8,10 @@
  */
 import puppeteer from 'puppeteer';
 import type { Browser, Page } from 'puppeteer';
-import { access, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { arch } from 'node:os';
 import * as path from 'node:path';
+import { chooseNumberText, loginStatusText, screenHelpText, type Language, type LOGIN_STATUS } from './login-texts';
 import type { SessionCookie } from './api';
 
 /** File name of the login screenshot inside the instance file storage. */
@@ -19,45 +20,14 @@ export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 const SESSION_FILE = 'session.enc';
 /** keys that can be pressed in the login browser by hand */
 const INPUT_KEYS = ['Enter', 'Tab', 'Backspace', 'Escape', 'ArrowLeft', 'ArrowRight'] as const;
-/** texts of info.loginStatus */
-const LOGIN_STATUS = {
-	running: { en: 'Login running …', de: 'Anmeldung läuft …' },
-	phone: {
-		en: 'Confirm the login on your phone {0}',
-		de: 'Bitte die Anmeldung am Handy bestätigen {0}',
-	},
-	code: {
-		en: 'Google wants a security code (g.co/sc, SMS or authenticator app): enter it in the field below and press "Send"',
-		de: 'Google will einen Sicherheitscode (g.co/sc, SMS oder Authenticator-App): unten im Feld eingeben und „Senden“ drücken',
-	},
-	unknownPage: {
-		en: 'Google shows an unexpected page (e.g. unknown e-mail). Look at the picture below and operate it by hand, or correct the settings.',
-		de: 'Google zeigt eine unerwartete Seite (z. B. E-Mail unbekannt). Bild unten ansehen und selbst bedienen oder die Einstellungen korrigieren.',
-	},
-	noLoginRunning: {
-		en: 'No login is running, the code was not sent. Press "Log in now" first.',
-		de: 'Keine Anmeldung aktiv, der Code wurde nicht gesendet. Zuerst „Jetzt anmelden“ drücken.',
-	},
-	pressButton: {
-		en: 'Not logged in yet. Press "Log in now" and confirm the login on your phone.',
-		de: 'Noch nicht angemeldet. „Jetzt anmelden“ drücken und die Anmeldung am Handy bestätigen.',
-	},
-	codeSent: { en: 'Code sent, waiting for Google …', de: 'Code gesendet, warte auf Google …' },
-	ok: { en: 'Logged in ✓', de: 'Angemeldet ✓' },
-	timeout: {
-		en: 'Not confirmed in time. Press "Log in" again.',
-		de: 'Nicht rechtzeitig bestätigt. Bitte erneut „Anmelden“ drücken.',
-	},
-	noCredentials: {
-		en: 'Enter e-mail and password, save, then press "Log in".',
-		de: 'E-Mail und Passwort eintragen, speichern, dann „Anmelden“ drücken.',
-	},
-	notParent: {
-		en: 'Logged in, but Family Link refuses the account. Is it a parent account?',
-		de: 'Angemeldet, aber Family Link lehnt das Konto ab. Ist es ein Eltern-Konto?',
-	},
-	failed: { en: 'Login failed (step: {0}). See the log.', de: 'Anmeldung fehlgeschlagen (Schritt: {0}). Siehe Log.' },
-};
+/**
+ * Escapes text for HTML.
+ *
+ * @param text - plain text
+ */
+function escapeHtml(text: string): string {
+	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 /** input fields of Google challenges that need a code */
 const CODE_INPUT =
 	'input[type="tel"], input[autocomplete="one-time-code"], input[name="Pin"], input[name="totpPin"], #totpPin, #idvPin';
@@ -85,6 +55,8 @@ export interface SessionHost {
 	setState(id: string, value: ioBroker.StateValue, ack: boolean): ioBroker.SetStatePromise;
 	/** Write a file to the ioBroker file storage. */
 	writeFileAsync(adapter: string, file: string, data: Buffer | string): Promise<void>;
+	/** Delete a file of the ioBroker file storage. */
+	delFileAsync(adapter: string, file: string): Promise<void>;
 	/** Timer that is cleared on unload. */
 	setTimeout: (cb: () => void, ms: number) => ioBroker.Timeout | undefined;
 	/** Encrypt with the system secret. */
@@ -144,8 +116,8 @@ export class GoogleSession {
 	private challengeTimeoutMs = 0;
 	/** full link to the login screenshot (web or admin), empty if unknown */
 	screenshotUrl = '';
-	/** language of the system for info.loginStatus (en or de) */
-	language = 'en';
+	/** language of the system for the login texts */
+	language: Language = 'en';
 	/** security code written by the user into info.loginCode, used once during a challenge */
 	private pendingCode = '';
 	/** the challenge page was already switched to the phone prompt during this login */
@@ -199,15 +171,6 @@ export class GoogleSession {
 	private async store(): Promise<void> {
 		const plain = JSON.stringify(this.cookies.map(c => ({ name: c.name, value: c.value, domain: c.domain })));
 		await writeFile(path.join(this.dataDir, SESSION_FILE), this.host.encrypt(plain), { mode: 0o600 });
-	}
-
-	/** Forget the session completely (cookies and browser profile). */
-	async forget(): Promise<void> {
-		this.cookies = [];
-		await this.cleanUp();
-		await rm(path.join(this.dataDir, SESSION_FILE), { force: true });
-		await rm(this.browserDir(), { recursive: true, force: true });
-		await mkdir(this.browserDir(), { recursive: true });
 	}
 
 	private browserDir(): string {
@@ -320,7 +283,7 @@ export class GoogleSession {
 				const instance = this.host.namespace.split('.').pop() ?? '0';
 				await this.host.setState(
 					'info.loginScreen',
-					`<div class="fl-remote" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><div style="flex:1 1 200px;max-width:260px">${this.language === 'de' ? 'Anmelde-Browser: nur verwenden, falls die automatische Anmeldung nicht klappt. Solange Google wartet, kann man ins Bild klicken und den Browser selbst bedienen (z. B. „Andere Option wählen“).' : 'Login browser: use it only if the automatic login does not work. While Google waits, click into the picture to operate the browser by hand (e.g. "Try another way").'}</div><iframe src="/adapter/familylink/remote.html?instance=${instance}&lang=${this.language}" style="width:300px;height:300px;max-width:100%;border:0"></iframe></div>`,
+					`<div class="fl-remote" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start"><div style="flex:1 1 200px;max-width:260px">${escapeHtml(screenHelpText(this.language))}</div><iframe src="/adapter/familylink/remote.html?instance=${instance}&lang=${this.language}" style="width:300px;height:300px;max-width:100%;border:0"></iframe></div>`,
 					true,
 				);
 			}
@@ -351,8 +314,7 @@ export class GoogleSession {
 	 * @param detail - optional detail (number to choose, error)
 	 */
 	async setLoginStatus(key: keyof typeof LOGIN_STATUS, detail = ''): Promise<void> {
-		const texts = LOGIN_STATUS[key];
-		const text = (this.language === 'de' ? texts.de : texts.en).replace('{0}', detail);
+		const text = loginStatusText(key, this.language, detail);
 		await this.host.setState('info.loginStatus', text, true);
 		// highlighted version for the instance settings: green when logged in, red on errors, yellow while waiting
 		const color =
@@ -361,7 +323,7 @@ export class GoogleSession {
 				: ['failed', 'timeout', 'notParent', 'noLoginRunning'].includes(key)
 					? ['#f8d7da', '#dc3545']
 					: ['#fff3cd', '#f0ad4e'];
-		const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		const safe = escapeHtml(text);
 		await this.host.setState(
 			'info.loginStatusHtml',
 			`<div style="padding:8px 12px;border-radius:8px;background:${color[0]};border:2px solid ${color[1]};color:#222;font-size:16px;font-weight:bold">${safe}</div>`,
@@ -385,7 +347,7 @@ export class GoogleSession {
 		try {
 			cmd = JSON.parse(raw) as typeof cmd;
 		} catch {
-			this.log.warn(`Invalid input for the login browser: ${raw.slice(0, 50)}`);
+			this.log.warn('Invalid input for the login browser (not valid JSON), ignored.');
 			return false;
 		}
 		const view = page.viewport() ?? { width: 800, height: 600 };
@@ -510,6 +472,12 @@ export class GoogleSession {
 		);
 	}
 
+	/** Delete the screenshot file when a login ends: it can show account data and is reachable through web or admin. */
+	private async removeScreenshotFile(): Promise<void> {
+		await this.host.setState('info.loginScreenshotUrl', '', true);
+		await this.host.delFileAsync(this.host.namespace, LOGIN_SCREENSHOT_FILE).catch(() => undefined);
+	}
+
 	private async clearBrowserState(): Promise<void> {
 		await this.host.setState('info.loginPageText', '', true);
 		await this.host.setState('info.loginScreenshot', '', true);
@@ -553,10 +521,7 @@ export class GoogleSession {
 					)
 					.then(t => /^\s*(\d{1,3})\s*$/m.exec(t)?.[1] ?? '')
 					.catch(() => '');
-				await this.setLoginStatus(
-					'phone',
-					number ? (this.language === 'de' ? `(Zahl ${number} wählen)` : `(choose ${number})`) : '',
-				);
+				await this.setLoginStatus('phone', number ? chooseNumberText(this.language, number) : '');
 			}
 			poll++;
 			await this.wait(5000);
@@ -748,6 +713,7 @@ export class GoogleSession {
 		} finally {
 			this.challengePage = null;
 			await this.host.setState('info.loginScreen', '', true);
+			await this.removeScreenshotFile();
 			await this.cleanUp();
 		}
 		if (!forceLogin) {

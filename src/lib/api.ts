@@ -421,12 +421,4 @@ export class FamilyLinkApi {
 	updateWebsites(childId: string, body: Record<string, unknown>): Promise<unknown> {
 		return this.request('POST', this.people(childId, 'websites:updateRestrictions'), { body, plainJson: true });
 	}
-
-	/**
-	 * Lock or unlock a device.
-	 *
-	 * @param childId - user id of the child
-	 * @param deviceId - device id
-	 * @param lock - true to lock, false to unlock
-	 */
 }
