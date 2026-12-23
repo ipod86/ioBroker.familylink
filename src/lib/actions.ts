@@ -854,7 +854,7 @@ export class FamilyLinkActions {
 	 * @param level - approved_only or filtered
 	 */
 	async setWebFilter(childId: string, level: string): Promise<void> {
-		if (!(level in payloads.WEB_FILTER_VALUES)) {
+		if (!Object.hasOwn(payloads.WEB_FILTER_VALUES, level)) {
 			throw new ActionError('Use approved_only or filtered');
 		}
 		await this.api.performSettingAction(payloads.webFilterAction(childId, level), false);
