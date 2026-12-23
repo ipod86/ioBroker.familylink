@@ -1338,16 +1338,20 @@ class FamilyLinkChild extends IobWebComponent {
 
 	/** Asks the adapter to read everything now; no PIN needed, it changes nothing */
 	async _refresh() {
-		if (this.editMode || this._refreshing) {
+		const last = Number(this.val(`${this.inst}.info.lastUpdate`)) || 0;
+		const now = Date.now();
+		// the adapter does nothing while the data is younger than 20 s or an update was just asked for: neither do we
+		if (this.editMode || this._refreshing || now - last < 20000 || now - (this._refreshAt || 0) < 20000) {
 			return;
 		}
-		this._refreshing = Number(this.val(`${this.inst}.info.lastUpdate`)) || 1;
+		this._refreshing = last || 1;
+		this._refreshAt = now;
 		clearTimeout(this._refreshTimer);
-		// the adapter skips a second update within 20 s: stop spinning after a minute at the latest
+		// another widget may have asked a moment ago, then no update follows: stop after 30 s at the latest
 		this._refreshTimer = setTimeout(() => {
 			this._refreshing = 0;
 			this.render();
-		}, 60000);
+		}, 30000);
 		this.render();
 		try {
 			await this.setState(`${this.inst}.info.refresh`, true);
@@ -1502,7 +1506,11 @@ class FamilyLinkChild extends IobWebComponent {
 		const t = this.t;
 		const cfg = this.cfg;
 		// the update asked for has arrived
-		if (this._refreshing && Number(this.val(`${this.inst}.info.lastUpdate`)) !== this._refreshing) {
+		if (
+			this._refreshing &&
+			(Number(this.val(`${this.inst}.info.lastUpdate`)) !== this._refreshing ||
+				Date.now() - this._refreshAt > 30000)
+		) {
 			this._refreshing = 0;
 			clearTimeout(this._refreshTimer);
 		}

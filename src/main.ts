@@ -83,7 +83,7 @@ const LOGIN_RETRY_DELAYS_MS = [5, 15, 60].map(min => min * 60000);
 const MAX_AUTO_LOGIN_FAILURES = 4;
 /** Refresh the cookies with the browser once a day, as Google rotates them. */
 const BROWSER_REFRESH_MS = 24 * 60 * 60 * 1000;
-/** Shortest time between two updates asked for with info.refresh */
+/** info.refresh does nothing while the data is younger than this, or an update was asked for this long ago */
 const MANUAL_REFRESH_MS = 20 * 1000;
 /** Settings that rarely change (contacts, web filter, Google Play, notifications) are read every 30 minutes. */
 const SETTINGS_REFRESH_MS = 30 * 60 * 1000;
@@ -148,6 +148,7 @@ class Familylink extends utils.Adapter {
 	private polling = false;
 	private pollAgain = false;
 	private lastManualRefresh = 0;
+	private lastUpdateAt = 0;
 	/** Writable states without a value of their own (buttons, inputs): confirmed as sent. */
 	private readonly commandOnly = new Set<string>();
 	/** Limit of the wait in onUnload (adapter timers are already stopped there). */
@@ -509,7 +510,8 @@ class Familylink extends utils.Adapter {
 			}
 			await this.updateNotifications();
 			this.polledOnce = true;
-			await this.setState('info.lastUpdate', Date.now(), true);
+			this.lastUpdateAt = Date.now();
+			await this.setState('info.lastUpdate', this.lastUpdateAt, true);
 
 			if (Date.now() - this.lastBrowserRefresh > BROWSER_REFRESH_MS) {
 				this.lastBrowserRefresh = Date.now();
@@ -2493,8 +2495,10 @@ class Familylink extends utils.Adapter {
 			if (local === 'info.refresh') {
 				await this.setState(local, true, true);
 				// a widget button: at most one extra poll per MANUAL_REFRESH_MS, Google is not asked more often
-				if (Date.now() - this.lastManualRefresh < MANUAL_REFRESH_MS) {
-					this.log.debug('Update requested, but the last one is only a moment ago.');
+				// the data is fresh, or an update was just asked for: nothing to do (the widget does not ask then either)
+				const now = Date.now();
+				if (now - this.lastManualRefresh < MANUAL_REFRESH_MS || now - this.lastUpdateAt < MANUAL_REFRESH_MS) {
+					this.log.debug('Update requested, but the data is only a few seconds old.');
 					return;
 				}
 				this.lastManualRefresh = Date.now();

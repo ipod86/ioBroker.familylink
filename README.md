@@ -80,7 +80,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | State | Description |
 | --- | --- |
 | `info.connection` | Logged in to Family Link |
-| `info.refresh` | Button: update all data now instead of waiting for the next poll (at most once every 20 s); the widget sends it when you tap the avatar or the "last update" line |
+| `info.refresh` | Button: update all data now instead of waiting for the next poll (does nothing while the data is less than 20 s old or an update was asked for in the last 20 s); the widget sends it when you tap the avatar or the "last update" line |
 | `info.login` | Button: log in to Google again. When a session expires, the adapter tries to log in again by itself (after 5, 15 and 60 min); after 4 failed attempts it stops and waits for this button |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
 | `info.loginScreenshotUrl` | Full link to the login screenshot (through a web instance, else through admin) |
