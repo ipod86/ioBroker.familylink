@@ -149,7 +149,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.0.11 (2026-12-23)
 - (ipod86) Fixed: `dailyLimitToday`, `blockDeviceForSchool`, `unblockAllApps`, `pauseApps` and `resumeApps` of a child did nothing
 - (ipod86) Login: automatic logins stop after 4 failed attempts until "Log in now" is pressed
 - (ipod86) Login: the screenshot file is deleted when a login ends; input for the login browser is never logged
@@ -176,12 +176,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 
 ### 1.0.7 (2026-12-21)
 - (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
-
-### 1.0.6 (2026-12-21)
-- (ipod86) Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and "Display only", more reliable buttons); content and colors are now set in the widget itself, the tab "Widget" of the instance keeps only the protection settings
-- (ipod86) Widget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
-- (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location
-- (ipod86) The install script of puppeteer is allowed for newer npm versions (allowScripts)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

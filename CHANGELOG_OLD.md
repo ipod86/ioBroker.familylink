@@ -1,6 +1,12 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.6 (2026-12-21)
+- (ipod86) Widget: several improvements (collapsible blocks, button to let a device ring, optional PIN and "Display only", more reliable buttons); content and colors are now set in the widget itself, the tab "Widget" of the instance keeps only the protection settings
+- (ipod86) Widget: new block with the last notifications about the child (arrived, left, new app); the adapter keeps the last 50 per child in `children.<child>.notifications`
+- (ipod86) places: a position is sent only when it changed; Google often repeats an old position with a new time stamp, which overwrote a newer location
+- (ipod86) The install script of puppeteer is allowed for newer npm versions (allowScripts)
+
 ## 1.0.5 (2026-12-20)
 - (ipod86) The adapter no longer downloads Chrome by itself; Chrome comes with the installation of the adapter
 - (ipod86) A configured path to Chrome is checked before it is used
