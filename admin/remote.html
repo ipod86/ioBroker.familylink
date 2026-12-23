@@ -21,20 +21,20 @@ button, input { font-size: 14px; padding: 4px 8px; }
 </div>
 <script>
 const TEXTS = {
-	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"'],
-	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“'],
-	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»'],
-	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"'],
-	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"'],
-	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »'],
-	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"'],
-	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"'],
-	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”'],
-	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»'],
-	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"'],
+	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"', 'Cursor'],
+	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“', 'Cursor'],
+	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»', 'Курсор'],
+	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"', 'Cursor'],
+	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"', 'Cursor'],
+	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »', 'Curseur'],
+	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"', 'Cursore'],
+	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"', 'Cursor'],
+	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”', 'Kursor'],
+	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»', 'Курсор'],
+	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"', '光标'],
 };
 const T = TEXTS[new URLSearchParams(location.search).get('lang')] || TEXTS.en;
-const LABELS = { type: T[0], left: '◀ Cursor', right: 'Cursor ▶', del: T[1], tab: 'Tab', enter: 'Enter ↵', back: T[2] };
+const LABELS = { type: T[0], left: '◀ ' + T[4], right: T[4] + ' ▶', del: T[1], tab: 'Tab', enter: 'Enter ↵', back: T[2] };
 document.querySelectorAll('[data-l]').forEach(b => (b.textContent = LABELS[b.dataset.l]));
 document.getElementById('txt').placeholder = T[3];
 const ns = 'familylink.' + (new URLSearchParams(location.search).get('instance') || '0');
@@ -78,7 +78,10 @@ function fit() {
 	f.style.width = w + 'px';
 	f.style.height = Math.round(w * 0.75 + 90) + 'px';
 }
-try { window.parent.addEventListener('resize', fit); } catch (e) { /* not embedded */ }
+try {
+	window.parent.addEventListener('resize', fit);
+	window.addEventListener('pagehide', () => window.parent.removeEventListener('resize', fit));
+} catch (e) { /* not embedded */ }
 fit();
 setTimeout(fit, 500);
 socket.on('stateChange', (id, s) => {

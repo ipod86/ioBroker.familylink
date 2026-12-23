@@ -1048,7 +1048,7 @@ function normalizeAll(sites: string[]): string[] {
  * @param val - value of the state
  */
 export function minutesFrom(val: ioBroker.StateValue): number {
-	if (val === null || val === '' || typeof val === 'boolean') {
+	if (val === null || typeof val === 'boolean' || String(val).trim() === '') {
 		throw new ActionError('enter the limit in minutes (0 to 1440)');
 	}
 	return Math.round(Number(val));

@@ -523,7 +523,7 @@ describe('minutesFrom', () => {
 		assert.equal(minutesFrom(90), 90);
 		assert.equal(minutesFrom('45.4'), 45);
 		assert.equal(minutesFrom(0), 0);
-		for (const empty of [null, '', false, true]) {
+		for (const empty of [null, '', ' ', false, true]) {
 			assert.throws(() => minutesFrom(empty), ActionError);
 		}
 	});

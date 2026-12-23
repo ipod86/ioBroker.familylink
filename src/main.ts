@@ -2555,7 +2555,8 @@ class Familylink extends utils.Adapter {
 	 * @param state - the command
 	 */
 	private async confirmUnchanged(local: string, state: ioBroker.State): Promise<void> {
-		if (this.commandOnly.has(local)) {
+		// the command may have removed its own state (e.g. the button of an answered request)
+		if (this.commandOnly.has(local) && (await this.getObjectAsync(local))) {
 			await this.setState(local, state.val, true);
 		}
 	}
@@ -2873,7 +2874,7 @@ class Familylink extends utils.Adapter {
 					await this.pauseOrResume(childId, name, bool, [packageName]);
 					return packageName in (this.stored.paused[childId] ?? {});
 				case 'dailyLimit': {
-					const minutes = val === null || val === '' ? -1 : Math.round(Number(val));
+					const minutes = val === null || String(val).trim() === '' ? -1 : Math.round(Number(val));
 					if (!Number.isFinite(minutes) || minutes < -1) {
 						throw new ActionError(
 							'use the limit in minutes, or -1 for no own limit (always allowed: apps.<app>.alwaysAllowed)',

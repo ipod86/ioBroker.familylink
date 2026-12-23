@@ -137,6 +137,13 @@ describe('today and HA semantics', () => {
 			deviceNextRestriction(now, none, info, { dailyLimitEnabled: true, remaining: 20 }).kind,
 			'daily_limit',
 		);
+		// both windows still to come today: the earlier one is named, not always bedtime
+		const later = (h: number): number => new Date(now.getTime()).setHours(h, 0, 0, 0);
+		const both: TodayWindows = {
+			bedtime: { enabledToday: true, active: false, start: later(23), end: later(23) + 3600000 },
+			schooltime: { enabledToday: true, active: false, start: later(22), end: later(22) + 1800000 },
+		};
+		assert.equal(deviceNextRestriction(now, both, info, { remaining: null }).kind, 'school_time');
 		// weekly schedule from tomorrow (Sunday) on: bedtime 20:00, school time is off for the week
 		assert.equal(deviceNextRestriction(now, none, info, { remaining: null }).text, 'Bedtime tomorrow 20:00');
 		assert.equal(describeTimeAt(new Date(2026, 11, 22, 8, 0).getTime(), now), 'Tue 08:00');

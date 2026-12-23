@@ -160,6 +160,11 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) An empty value in a daily limit command is rejected instead of setting 0 minutes
 - (ipod86) A switched off app limit is shown as no own limit instead of 0 minutes
 - (ipod86) Site lists entered directly may separate the sites with spaces too
+- (ipod86) Answering the last open request with its button no longer logs a warning about a missing object
+- (ipod86) The next restriction of a device names the window that starts first
+- (ipod86) Widget: grows with its content again where the visualization allows it (autoHeight)
+- (ipod86) Widget: no endless reloading when the app list cannot be read; "Unlimited" is reset when the PIN is cancelled
+- (ipod86) Login browser: cursor buttons translated
 - (ipod86) Code cleanup: unused helpers and widget texts removed
 
 ### 1.0.11 (2026-12-23)

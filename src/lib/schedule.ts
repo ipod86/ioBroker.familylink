@@ -925,10 +925,13 @@ export function deviceNextRestriction(
 			return { text: `${label} (ends ${describeTimeAt(window.end, now)})`, kind, time: window.end };
 		}
 	}
-	for (const [label, kind, window] of kinds) {
-		if (window.start && window.start > now.getTime()) {
-			return { text: `${label} ${describeTimeAt(window.start, now)}`, kind, time: window.start };
-		}
+	// the window that starts first (school time in the morning before bedtime in the evening)
+	const upcoming = kinds
+		.filter(([, , window]) => !!window.start && window.start > now.getTime())
+		.sort((a, b) => a[2].start! - b[2].start!)[0];
+	if (upcoming) {
+		const [label, kind, window] = upcoming;
+		return { text: `${label} ${describeTimeAt(window.start!, now)}`, kind, time: window.start! };
 	}
 	const remaining = limit.remaining ?? 0;
 	if (limit.dailyLimitEnabled && remaining > 0 && remaining <= 30) {

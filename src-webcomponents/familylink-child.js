@@ -160,7 +160,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Lock again',
 		pinOpen: 'Unlock with PIN',
-		readOnly: 'Display only',
 		expires: 'expires',
 		answerInApp: 'Answer in the Family Link app',
 		week: 'Last 7 days',
@@ -228,7 +227,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Wieder sperren',
 		pinOpen: 'Mit PIN entsperren',
-		readOnly: 'Nur anzeigen',
 		expires: 'läuft ab',
 		answerInApp: 'In der Family-Link-App beantworten',
 		week: 'Letzte 7 Tage',
@@ -296,7 +294,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Verrouiller',
 		pinOpen: 'Déverrouiller avec le PIN',
-		readOnly: 'Affichage seul',
 		expires: 'expire',
 		answerInApp: "Répondre dans l'appli Family Link",
 		week: '7 derniers jours',
@@ -364,7 +361,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Bloquear de nuevo',
 		pinOpen: 'Desbloquear con PIN',
-		readOnly: 'Solo mostrar',
 		expires: 'caduca',
 		answerInApp: 'Responder en la app Family Link',
 		week: 'Últimos 7 días',
@@ -432,7 +428,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Blocca di nuovo',
 		pinOpen: 'Sblocca con PIN',
-		readOnly: 'Solo visualizzazione',
 		expires: 'scade',
 		answerInApp: "Rispondi nell'app Family Link",
 		week: 'Ultimi 7 giorni',
@@ -500,7 +495,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Weer vergrendelen',
 		pinOpen: 'Ontgrendelen met pincode',
-		readOnly: 'Alleen weergeven',
 		expires: 'verloopt',
 		answerInApp: 'Beantwoorden in de Family Link-app',
 		week: 'Laatste 7 dagen',
@@ -568,7 +562,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Bloquear de novo',
 		pinOpen: 'Desbloquear com PIN',
-		readOnly: 'Só mostrar',
 		expires: 'expira',
 		answerInApp: 'Responder na app Family Link',
 		week: 'Últimos 7 dias',
@@ -636,7 +629,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Zablokuj ponownie',
 		pinOpen: 'Odblokuj PIN-em',
-		readOnly: 'Tylko podgląd',
 		expires: 'wygasa',
 		answerInApp: 'Odpowiedz w aplikacji Family Link',
 		week: 'Ostatnie 7 dni',
@@ -704,7 +696,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Заблокировать снова',
 		pinOpen: 'Разблокировать PIN-кодом',
-		readOnly: 'Только просмотр',
 		expires: 'истекает',
 		answerInApp: 'Ответьте в приложении Family Link',
 		week: 'Последние 7 дней',
@@ -772,7 +763,6 @@ const TXT = {
 		ok: 'OK',
 		pinLock: 'Заблокувати знову',
 		pinOpen: 'Розблокувати PIN-кодом',
-		readOnly: 'Лише перегляд',
 		expires: 'спливає',
 		answerInApp: 'Дайте відповідь у застосунку Family Link',
 		week: 'Останні 7 днів',
@@ -840,7 +830,6 @@ const TXT = {
 		ok: '确定',
 		pinLock: '重新锁定',
 		pinOpen: '用 PIN 解锁',
-		readOnly: '仅显示',
 		expires: '到期',
 		answerInApp: '请在 Family Link 应用中回复',
 		week: '最近 7 天',
@@ -1136,18 +1125,9 @@ class FamilyLinkChild extends IobWebComponent {
 		this._pinMsg = '';
 		this._pinVal = '';
 		this._reqHidden = new Map();
+		this._appsRetryAt = 0;
 		this._map = null;
 		this._mapEl = null;
-	}
-
-	/** @param {boolean} v true when the host lets the tile grow with the content (manifest size.autoHeight) */
-	set autoHeight(v) {
-		this.toggleAttribute('auto-height', !!v);
-	}
-
-	/** @returns {boolean} true in autoHeight mode */
-	get autoHeight() {
-		return this.hasAttribute('auto-height');
 	}
 
 	/** @returns {Record<string, string>} texts in the system language */
@@ -1239,7 +1219,7 @@ class FamilyLinkChild extends IobWebComponent {
 	/** Reads which object key each app has (apps.<key>, native.packageName), needed for the commands */
 	async _discoverApps() {
 		const c = this.child;
-		if (!this.socket || !c || this._appKeysFor === c || this._appsLoading) {
+		if (!this.socket || !c || this._appKeysFor === c || this._appsLoading || Date.now() < this._appsRetryAt) {
 			return;
 		}
 		this._appsLoading = true;
@@ -1256,7 +1236,9 @@ class FamilyLinkChild extends IobWebComponent {
 			this._appKeys = map;
 			this._appKeysFor = c;
 		} catch {
-			// try again on the next render
+			// try again in 30 s, not on every render
+			this._appsRetryAt = Date.now() + 30000;
+			setTimeout(() => this.render(), 30000);
 		} finally {
 			this._appsLoading = false;
 			this.render();
@@ -2387,8 +2369,16 @@ class FamilyLinkChild extends IobWebComponent {
 					return;
 				}
 				if (minutes === -2) {
-					this._pending.set(`lim|${el.dataset.app}`, { value: -2, at: Date.now() });
-					void this._send(`${base}.alwaysAllowed`, true);
+					const pendingKey = `lim|${el.dataset.app}`;
+					this._pending.set(pendingKey, { value: -2, at: Date.now() });
+					void this._send(`${base}.alwaysAllowed`, true).then(ok => {
+						if (ok === false) {
+							// PIN cancelled or write failed: show the real value again
+							this._pending.delete(pendingKey);
+							this._lastHtml = '';
+							this.render();
+						}
+					});
 				} else {
 					// -1 clears every restriction of the app (also "always allowed"); a limit replaces it
 					void this._send(`${base}.dailyLimit`, minutes, `lim|${el.dataset.app}`);
