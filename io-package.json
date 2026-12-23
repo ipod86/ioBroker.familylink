@@ -232,6 +232,18 @@
       "native": {}
     },
     {
+      "_id": "info.refresh",
+      "type": "state",
+      "common": {
+        "name": "Update now",
+        "type": "boolean",
+        "role": "button",
+        "read": false,
+        "write": true
+      },
+      "native": {}
+    },
+    {
       "_id": "info.login",
       "type": "state",
       "common": {

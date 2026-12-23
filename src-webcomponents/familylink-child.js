@@ -127,6 +127,7 @@ const TXT = {
 		noRestriction: 'No restriction today',
 		location: 'Location',
 		ago: '{t} ago',
+		refresh: 'Update now',
 		openMap: 'Open in OpenStreetMap',
 		noLocation: 'No location',
 		lock: 'Lock',
@@ -194,6 +195,7 @@ const TXT = {
 		noRestriction: 'Heute keine Einschränkung',
 		location: 'Standort',
 		ago: 'vor {t}',
+		refresh: 'Jetzt aktualisieren',
 		openMap: 'In OpenStreetMap öffnen',
 		noLocation: 'Kein Standort',
 		lock: 'Sperren',
@@ -261,6 +263,7 @@ const TXT = {
 		noRestriction: "Aucune restriction aujourd'hui",
 		location: 'Position',
 		ago: 'il y a {t}',
+		refresh: 'Actualiser maintenant',
 		openMap: 'Ouvrir dans OpenStreetMap',
 		noLocation: 'Pas de position',
 		lock: 'Verrouiller',
@@ -328,6 +331,7 @@ const TXT = {
 		noRestriction: 'Sin restricciones hoy',
 		location: 'Ubicación',
 		ago: 'hace {t}',
+		refresh: 'Actualizar ahora',
 		openMap: 'Abrir en OpenStreetMap',
 		noLocation: 'Sin ubicación',
 		lock: 'Bloquear',
@@ -395,6 +399,7 @@ const TXT = {
 		noRestriction: 'Nessuna limitazione oggi',
 		location: 'Posizione',
 		ago: '{t} fa',
+		refresh: 'Aggiorna ora',
 		openMap: 'Apri in OpenStreetMap',
 		noLocation: 'Nessuna posizione',
 		lock: 'Blocca',
@@ -462,6 +467,7 @@ const TXT = {
 		noRestriction: 'Vandaag geen beperking',
 		location: 'Locatie',
 		ago: '{t} geleden',
+		refresh: 'Nu bijwerken',
 		openMap: 'Openen in OpenStreetMap',
 		noLocation: 'Geen locatie',
 		lock: 'Vergrendelen',
@@ -529,6 +535,7 @@ const TXT = {
 		noRestriction: 'Sem restrições hoje',
 		location: 'Localização',
 		ago: 'há {t}',
+		refresh: 'Atualizar agora',
 		openMap: 'Abrir no OpenStreetMap',
 		noLocation: 'Sem localização',
 		lock: 'Bloquear',
@@ -596,6 +603,7 @@ const TXT = {
 		noRestriction: 'Dzisiaj bez ograniczeń',
 		location: 'Lokalizacja',
 		ago: '{t} temu',
+		refresh: 'Odśwież teraz',
 		openMap: 'Otwórz w OpenStreetMap',
 		noLocation: 'Brak lokalizacji',
 		lock: 'Zablokuj',
@@ -663,6 +671,7 @@ const TXT = {
 		noRestriction: 'Сегодня без ограничений',
 		location: 'Местоположение',
 		ago: '{t} назад',
+		refresh: 'Обновить сейчас',
 		openMap: 'Открыть в OpenStreetMap',
 		noLocation: 'Нет местоположения',
 		lock: 'Заблокировать',
@@ -730,6 +739,7 @@ const TXT = {
 		noRestriction: 'Сьогодні без обмежень',
 		location: 'Місцезнаходження',
 		ago: '{t} тому',
+		refresh: 'Оновити зараз',
 		openMap: 'Відкрити в OpenStreetMap',
 		noLocation: 'Немає місцезнаходження',
 		lock: 'Заблокувати',
@@ -797,6 +807,7 @@ const TXT = {
 		noRestriction: '今日无限制',
 		location: '位置',
 		ago: '{t}前',
+		refresh: '立即更新',
 		openMap: '在 OpenStreetMap 中打开',
 		noLocation: '无位置',
 		lock: '锁定',
@@ -960,6 +971,11 @@ const STYLE = `
 .avatar { flex: none; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--fl-accent); color: var(--fl-on-accent); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1em; }
 .head .n { flex: 0 1 auto; min-width: 4.5em; }
 .head .bell { margin-left: auto; }
+button.avatar { padding: 0; border: none; cursor: pointer; }
+.avatar.busy { animation: fl-pulse 1s ease-in-out infinite; }
+@keyframes fl-pulse { 50% { opacity: .45; } }
+button.upd { display: block; padding: 0; border: none; background: none; opacity: .6; font-size: .75em; text-align: left; }
+button.upd.busy { animation: fl-pulse 1s ease-in-out infinite; }
 .head .name { font-size: 1.2em; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .sub { opacity: .7; font-size: .85em; }
 /* the device name in the battery gives way first, the percentage never */
@@ -1181,7 +1197,7 @@ class FamilyLinkChild extends IobWebComponent {
 		if (this._devicesFor !== c) {
 			void this._discover();
 		}
-		const ids = [`${this.inst}.widget.settings`, `${this.inst}.info.connection`];
+		const ids = [`${this.inst}.widget.settings`, `${this.inst}.info.connection`, `${this.inst}.info.lastUpdate`];
 		ids.push(...CHILD_STATES.map(s => `${c}.${s}`));
 		for (const d of this._devices) {
 			ids.push(...DEVICE_STATES.map(s => `${c}.devices.${d}.${s}`));
@@ -1307,6 +1323,29 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		this.render();
 		return ok;
+	}
+
+	/** Asks the adapter to read everything now; no PIN needed, it changes nothing */
+	async _refresh() {
+		if (this.editMode || this._refreshing) {
+			return;
+		}
+		this._refreshing = Number(this.val(`${this.inst}.info.lastUpdate`)) || 1;
+		clearTimeout(this._refreshTimer);
+		// the adapter skips a second update within 20 s: stop spinning after a minute at the latest
+		this._refreshTimer = setTimeout(() => {
+			this._refreshing = 0;
+			this.render();
+		}, 60000);
+		this.render();
+		try {
+			await this.setState(`${this.inst}.info.refresh`, true);
+		} catch (e) {
+			this._refreshing = 0;
+			clearTimeout(this._refreshTimer);
+			this._note(`${this.t.failed}: ${e && e.message ? e.message : e}`);
+			this.render();
+		}
 	}
 
 	/** @returns {{on: boolean, minutes: number}} whether the instance asks for a PIN, and how long it stays unlocked */
@@ -1451,6 +1490,11 @@ class FamilyLinkChild extends IobWebComponent {
 	render() {
 		const t = this.t;
 		const cfg = this.cfg;
+		// the update asked for has arrived
+		if (this._refreshing && Number(this.val(`${this.inst}.info.lastUpdate`)) !== this._refreshing) {
+			this._refreshing = 0;
+			clearTimeout(this._refreshTimer);
+		}
 		if (cfg.readOnly) {
 			cfg.showControl = false;
 		}
@@ -1644,9 +1688,17 @@ class FamilyLinkChild extends IobWebComponent {
 		const src = String(this.cv('location.sourceDevice') || '');
 		const batTitle = src ? ` title="${esc(src)}"` : '';
 		const batLabel = src ? `<span class="bsrc">${esc(src)} · </span>` : '';
-		return `<div class="head"><div class="avatar">${esc(initials)}</div><div class="n"><div class="name">${esc(name)}</div>${
+		// tap the avatar or the time of the last update: the adapter reads everything again
+		const last = Number(this.val(`${this.inst}.info.lastUpdate`));
+		const busy = this._refreshing ? ' busy' : '';
+		const tip = ` title="${esc(t.refresh)}"`;
+		const upd =
+			last > 0
+				? `<button class="upd${busy}" data-cmd="refresh"${tip}>↻ ${esc(this._ago(last, true))}</button>`
+				: '';
+		return `<div class="head"><button class="avatar${busy}" data-cmd="refresh"${tip}>${esc(initials)}</button><div class="n"><div class="name">${esc(name)}</div>${
 			subs.length ? `<div class="sub">${esc(subs.join(' · '))}</div>` : ''
-		}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}<span class="pct">${bat} %</span></span>` : ''}${bell}</div>`;
+		}${upd}</div>${typeof bat === 'number' ? `<span class="bat"${batTitle}>${ICON.battery}${batLabel}<span class="pct">${bat} %</span></span>` : ''}${bell}</div>`;
 	}
 
 	/** @returns {FlRequest[]} open requests of the child, without those just answered */
@@ -1984,15 +2036,16 @@ class FamilyLinkChild extends IobWebComponent {
 
 	/**
 	 * @param {number} ts time in ms
+	 * @param {boolean} [hours] whole hours from 60 minutes on ("2 h" instead of "2:05 h")
 	 * @returns {string} e.g. "vor 5 min" / "5 min ago"
 	 */
-	_ago(ts) {
+	_ago(ts, hours) {
 		const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
 		const text =
 			min < 60
 				? `${min} ${this.t.min}`
 				: min < 1440
-					? `${hm(min)} ${this.t.h}`
+					? `${hours ? Math.floor(min / 60) : hm(min)} ${this.t.h}`
 					: new Date(ts).toLocaleDateString(this.systemLang);
 		if (min >= 1440) {
 			return text;
@@ -2284,6 +2337,8 @@ class FamilyLinkChild extends IobWebComponent {
 				void this._send(`${base}.cancelBonus`, true, undefined, `endBonus|${dev}`);
 			} else if (cmd === 'ring') {
 				void this._send(`${base}.ring`, true, undefined, `ring|${dev}`);
+			} else if (cmd === 'refresh') {
+				void this._refresh();
 			} else if (cmd === 'pinOk') {
 				void this._pinSubmit();
 			} else if (cmd === 'pinCancel') {
@@ -2439,6 +2494,9 @@ class FamilyLinkChild extends IobWebComponent {
 		}
 		this._ro && this._ro.observe(this);
 		// devices appear or vanish rarely: look again every 15 minutes
+		// "vor x min" of the last update goes on counting
+		clearInterval(this._tick);
+		this._tick = setInterval(() => this.render(), 60000);
 		clearInterval(this._rediscover);
 		this._rediscover = setInterval(() => {
 			this._devicesFor = '';
@@ -2451,6 +2509,8 @@ class FamilyLinkChild extends IobWebComponent {
 		super.disconnectedCallback && super.disconnectedCallback();
 		this._ro && this._ro.disconnect();
 		clearInterval(this._rediscover);
+		clearInterval(this._tick);
+		clearTimeout(this._refreshTimer);
 		clearTimeout(this._toastTimer);
 		clearTimeout(this._flashTimer);
 		clearTimeout(this._pinTimer);

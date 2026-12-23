@@ -80,6 +80,7 @@ Children and devices get readable object ids: the first name of the child (`chil
 | State | Description |
 | --- | --- |
 | `info.connection` | Logged in to Family Link |
+| `info.refresh` | Button: update all data now instead of waiting for the next poll (at most once every 20 s); the widget sends it when you tap the avatar or the "last update" line |
 | `info.login` | Button: log in to Google again. When a session expires, the adapter tries to log in again by itself (after 5, 15 and 60 min); after 4 failed attempts it stops and waits for this button |
 | `info.loginPageText`, `info.loginScreenshot` | What the login browser shows while Google wants a confirmation |
 | `info.loginScreenshotUrl` | Full link to the login screenshot (through a web instance, else through admin) |
@@ -149,6 +150,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update
+
 ### 1.0.12 (2026-12-23)
 - (ipod86) Instance settings: several places rows per child can be saved again
 - (ipod86) `apps.<app>.dailyLimit` rejects invalid values instead of removing the limit

@@ -83,6 +83,8 @@ const LOGIN_RETRY_DELAYS_MS = [5, 15, 60].map(min => min * 60000);
 const MAX_AUTO_LOGIN_FAILURES = 4;
 /** Refresh the cookies with the browser once a day, as Google rotates them. */
 const BROWSER_REFRESH_MS = 24 * 60 * 60 * 1000;
+/** Shortest time between two updates asked for with info.refresh */
+const MANUAL_REFRESH_MS = 20 * 1000;
 /** Settings that rarely change (contacts, web filter, Google Play, notifications) are read every 30 minutes. */
 const SETTINGS_REFRESH_MS = 30 * 60 * 1000;
 const MAX_INTERVAL_MIN = 35791;
@@ -145,6 +147,7 @@ class Familylink extends utils.Adapter {
 	private pollTimer: ioBroker.Timeout | undefined;
 	private polling = false;
 	private pollAgain = false;
+	private lastManualRefresh = 0;
 	/** Writable states without a value of their own (buttons, inputs): confirmed as sent. */
 	private readonly commandOnly = new Set<string>();
 	/** Limit of the wait in onUnload (adapter timers are already stopped there). */
@@ -240,6 +243,7 @@ class Familylink extends utils.Adapter {
 		this.api.setCookies(this.session.cookies);
 		await this.loadIdMaps();
 		this.subscribeStates('info.login');
+		this.subscribeStates('info.refresh');
 		this.subscribeStates('info.loginCode');
 		this.subscribeStates('info.loginCodeSend');
 		this.subscribeStates('info.loginInput');
@@ -2484,6 +2488,18 @@ class Familylink extends utils.Adapter {
 					return;
 				}
 				this.session.submitCode(code);
+				return;
+			}
+			if (local === 'info.refresh') {
+				await this.setState(local, true, true);
+				// a widget button: at most one extra poll per MANUAL_REFRESH_MS, Google is not asked more often
+				if (this.polling || Date.now() - this.lastManualRefresh < MANUAL_REFRESH_MS) {
+					this.log.debug('Update requested, but the last one is only a moment ago.');
+					return;
+				}
+				this.lastManualRefresh = Date.now();
+				this.log.debug('Update requested.');
+				this.schedulePoll(0);
 				return;
 			}
 			if (local === 'info.login') {
