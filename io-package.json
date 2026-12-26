@@ -5,15 +5,15 @@
     "news": {
       "1.1.0": {
         "en": "New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update",
-        "de": "Der neue Button `info.refresh` aktualisiert alle Daten auf einmal. Tippe im Widget auf den Avatar oder die neue Zeile",
+        "de": "Neuer Button `info.refresh` aktualisiert alle Daten auf einmal; im Widget den Avatar oder die neue Zeile mit der Zeit der letzten Aktualisierung antippen",
         "ru": "Новая кнопка `info.refresh` обновляет все данные сразу; в виджете нажмите аватар или новую строку со временем последнего обновления",
         "pt": "O novo botão `info.refresh` atualiza todos os dados de uma vez; no widget, toque no avatar ou na nova linha com a última atualização",
         "nl": "Met de nieuwe knop `info.refresh` worden alle gegevens tegelijk bijgewerkt; tik in de widget op de avatar of de nieuwe regel met het tijdstip van de laatste update",
-        "fr": "Le nouveau bouton « info.refresh » met à jour toutes les données en même temps ; dans le widget, touchez l'avatar ou la date de la dernière mise à jour",
-        "it": "Il nuovo pulsante `info.refresh` aggiorna tutti i dati in una volta; nel widget tocca l'avatar o la nuova riga",
-        "es": "El nuevo botón «info.refresh» actualiza todos los datos a la vez; en el widget, toque el avatar o la nueva línea con la hora",
+        "fr": "Le nouveau bouton `info.refresh` met à jour toutes les données en même temps ; dans le widget, touchez l'avatar ou la nouvelle ligne avec l'heure de la dernière mise à jour",
+        "it": "Il nuovo pulsante `info.refresh` aggiorna tutti i dati in una volta; nel widget tocca l'avatar o la nuova riga con l'ora dell'ultimo aggiornamento",
+        "es": "El nuevo botón `info.refresh` actualiza todos los datos a la vez; en el widget, toque el avatar o la nueva línea con la hora de la última actualización",
         "pl": "Nowy przycisk „info.refresh” aktualizuje wszystkie dane naraz; w widżecie dotknij awatara lub nowej linii z czasem ostatniej aktualizacji",
-        "uk": "Нова кнопка `info.refresh `оновлює всі дані відразу; у віджеті торкніться аватара або нового рядка з часом останнього оновлення",
+        "uk": "Нова кнопка `info.refresh` оновлює всі дані відразу; у віджеті торкніться аватара або нового рядка з часом останнього оновлення",
         "zh-cn": "新按钮 “info.refresh” 一次更新所有数据；在小工具中点击头像或显示上次更新时间的新行"
       },
       "1.0.12": {
