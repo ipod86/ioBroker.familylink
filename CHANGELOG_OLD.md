@@ -1,6 +1,9 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.8 (2026-12-21)
+- (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
+
 ## 1.0.7 (2026-12-21)
 - (ipod86) Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead
 

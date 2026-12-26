@@ -150,7 +150,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.0 (2026-12-26)
 - (ipod86) New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update
 
 ### 1.0.12 (2026-12-23)
@@ -192,9 +192,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 ### 1.0.9 (2026-12-21)
 - (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
 - (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
-
-### 1.0.8 (2026-12-21)
-- (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
