@@ -5,16 +5,16 @@
     "news": {
       "1.1.1": {
         "en": "Login: entering the security code from `info.loginCode` and switching to the confirmation on the phone work again",
-        "de": "Login: Eingabe des Sicherheitscodes von `info.loginCode` und Umschalten zur Bestätigung am Telefon wieder",
-        "ru": "Логин: ввод кода безопасности из `Info.LoginCode` и переход к подтверждению на телефоне снова работают",
-        "pt": "Login: insira o código de segurança de `Info.loginCode` e mude para a confirmação no telefone",
-        "nl": "Inloggen: het invoeren van de beveiligingscode van `Info.LoginCode` en overschakelen naar de bevestiging op de telefoon werkt weer",
-        "fr": "Connexion : saisir le code de sécurité depuis « Info.loginCode » et passer à la confirmation par téléphone fonctionne à nouveau",
-        "it": "Login: inserire il codice di sicurezza da `Info.loginCode` e tornare alla conferma sul telefono",
-        "es": "Inicio de sesión: volver a introducir el código de seguridad de `info.LoginCode` y cambiar a la confirmación del teléfono",
-        "pl": "Zaloguj się: wprowadzenie kodu bezpieczeństwa z `info.logincode` i przejście na potwierdzenie w telefonie działa ponownie",
-        "uk": "Логін: введення коду безпеки з `info.LoginCode` і перехід на підтвердження по телефону знову працює",
-        "zh-cn": "登录：从 `info.LoginCode`输入安全码，然后在手机上切换到确认再次起作用"
+        "de": "Login: Die Eingabe des Sicherheitscodes aus `info.loginCode` und der Wechsel zur Bestätigung am Handy funktionieren wieder",
+        "ru": "Вход: ввод кода безопасности из `info.loginCode` и переход к подтверждению на телефоне снова работают",
+        "pt": "Login: a introdução do código de segurança de `info.loginCode` e a mudança para a confirmação no telemóvel voltam a funcionar",
+        "nl": "Inloggen: het invoeren van de beveiligingscode uit `info.loginCode` en het overschakelen naar de bevestiging op de telefoon werken weer",
+        "fr": "Connexion : la saisie du code de sécurité depuis `info.loginCode` et le passage à la confirmation sur le téléphone fonctionnent à nouveau",
+        "it": "Login: l'inserimento del codice di sicurezza da `info.loginCode` e il passaggio alla conferma sul telefono funzionano di nuovo",
+        "es": "Inicio de sesión: la introducción del código de seguridad desde `info.loginCode` y el cambio a la confirmación en el teléfono vuelven a funcionar",
+        "pl": "Logowanie: wpisywanie kodu bezpieczeństwa z `info.loginCode` i przełączanie na potwierdzenie w telefonie znów działają",
+        "uk": "Вхід: введення коду безпеки з `info.loginCode` і перехід до підтвердження на телефоні знову працюють",
+        "zh-cn": "登录：从 `info.loginCode` 输入安全码以及切换到手机确认的功能已恢复正常"
       },
       "1.1.0": {
         "en": "New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update",
