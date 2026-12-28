@@ -150,6 +150,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Login: entering the security code from `info.loginCode` and switching to the confirmation on the phone work again
+
 ### 1.1.0 (2026-12-26)
 - (ipod86) New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update
 

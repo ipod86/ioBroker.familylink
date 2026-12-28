@@ -398,14 +398,15 @@ export class GoogleSession {
 	 * @param page - the login page
 	 */
 	private async handleChallengePage(page: Page): Promise<void> {
-		const hasCodeInput = await page.evaluate(() => {
+		// Puppeteer only sends the function text to the browser: module constants must be passed as arguments
+		const hasCodeInput = await page.evaluate((selector: string) => {
 			const doc = (
 				globalThis as unknown as {
 					document: { querySelectorAll: (s: string) => ArrayLike<{ offsetParent: unknown }> };
 				}
 			).document;
-			return Array.from(doc.querySelectorAll(CODE_INPUT)).some(e => e.offsetParent !== null);
-		});
+			return Array.from(doc.querySelectorAll(selector)).some(e => e.offsetParent !== null);
+		}, CODE_INPUT);
 		if (!hasCodeInput) {
 			return;
 		}
