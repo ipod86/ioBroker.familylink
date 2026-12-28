@@ -150,7 +150,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.1 (2026-12-28)
 - (ipod86) Login: entering the security code from `info.loginCode` and switching to the confirmation on the phone work again
 
 ### 1.1.0 (2026-12-26)
@@ -191,10 +191,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Polls during a running login no longer count as failed logins
 - (ipod86) Instance settings: login browser uses the full width on all screen sizes (fixes E5509)
 - (ipod86) README: AURA needs "Click on the component" set to "Component"
-
-### 1.0.9 (2026-12-21)
-- (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
-- (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

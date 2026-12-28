@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "familylink",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "news": {
+      "1.1.1": {
+        "en": "Login: entering the security code from `info.loginCode` and switching to the confirmation on the phone work again",
+        "de": "Login: Eingabe des Sicherheitscodes von `info.loginCode` und Umschalten zur Bestätigung am Telefon wieder",
+        "ru": "Логин: ввод кода безопасности из `Info.LoginCode` и переход к подтверждению на телефоне снова работают",
+        "pt": "Login: insira o código de segurança de `Info.loginCode` e mude para a confirmação no telefone",
+        "nl": "Inloggen: het invoeren van de beveiligingscode van `Info.LoginCode` en overschakelen naar de bevestiging op de telefoon werkt weer",
+        "fr": "Connexion : saisir le code de sécurité depuis « Info.loginCode » et passer à la confirmation par téléphone fonctionne à nouveau",
+        "it": "Login: inserire il codice di sicurezza da `Info.loginCode` e tornare alla conferma sul telefono",
+        "es": "Inicio de sesión: volver a introducir el código de seguridad de `info.LoginCode` y cambiar a la confirmación del teléfono",
+        "pl": "Zaloguj się: wprowadzenie kodu bezpieczeństwa z `info.logincode` i przejście na potwierdzenie w telefonie działa ponownie",
+        "uk": "Логін: введення коду безпеки з `info.LoginCode` і перехід на підтвердження по телефону знову працює",
+        "zh-cn": "登录：从 `info.LoginCode`输入安全码，然后在手机上切换到确认再次起作用"
+      },
       "1.1.0": {
         "en": "New button `info.refresh` updates all data at once; in the widget tap the avatar or the new line with the time of the last update",
         "de": "Neuer Button `info.refresh` aktualisiert alle Daten auf einmal; im Widget den Avatar oder die neue Zeile mit der Zeit der letzten Aktualisierung antippen",
@@ -80,19 +93,6 @@
         "pl": "Zaloguj się w ustawieniach instancji: przycisk „Zaloguj się teraz”, status na żywo i pole z przyciskiem dla kodu bezpieczeństwa Google; pierwsze logowanie rozpoczyna się tylko od tego przycisku",
         "uk": "Вхід в налаштування екземпляра: кнопка «Увійти зараз», живий статус і поле з кнопкою для коду безпеки Google; перший вхід починається тільки з цієї кнопки",
         "zh-cn": "登录实例设置：“立即登录” 按钮、实时状态和带按钮的谷歌安全码字段；首次登录仅使用此按钮开始"
-      },
-      "1.0.7": {
-        "en": "Login: Google security codes (g.co/sc, SMS, authenticator app) can be entered in `info.loginCode`; if possible, the adapter switches to the confirmation on the phone instead",
-        "de": "Login: Google-Sicherheitscodes (g.co/sc, SMS, Authenticator App) können in `info.loginCode` eingegeben werden; wenn möglich, wechselt der Adapter zur Bestätigung am Telefon",
-        "ru": "Логин: коды безопасности Google (g.co/sc, SMS, приложение для аутентификации) можно ввести в `info.loginCode`; если возможно, адаптер вместо этого переключается на подтверждение на телефоне",
-        "pt": "Login: os códigos de segurança do Google (g.co/sc, SMS, app autenticador) podem ser inseridos em `info.loginCode`; se possível, o adaptador muda para a confirmação no telefone",
-        "nl": "Login: de beveiligingscodes van Google (g.co/sc, sms, authenticator-app) kunnen worden ingevoerd in `info.loginCode`; indien mogelijk schakelt de adapter in plaats daarvan over naar de bevestiging op de telefoon",
-        "fr": "Login : les codes de sécurité Google (g.co/sc, SMS, appli d'authentification) peuvent être saisis dans `info.loginCode` ; si possible, l'adaptateur passe à la confirmation sur le téléphone",
-        "it": "Login: i codici di sicurezza di Google (g.co/sc, SMS, app di autenticazione) possono essere inseriti in `info.loginCode`; se possibile, passa alla conferma sul telefono",
-        "es": "Inicio de sesión: los códigos de seguridad de Google (g.co/sc, SMS, aplicación de autenticación) se pueden introducir en `info.loginCode`; si es posible, el adaptador cambia a la confirmación del teléfono",
-        "pl": "Logowanie: kody zabezpieczeń Google (g.co/sc, SMS, aplikacja uwierzytelniająca) można wpisać w `info.loginCode`; jeśli to możliwe, adapter przełącza się na potwierdzenie w telefonie.",
-        "uk": "Логін: коди безпеки Google (g.co/sc, SMS, додаток аутентифікатора) можна ввести в `info.loginCode`; якщо це можливо, адаптер замість цього перемикається на підтвердження на телефоні",
-        "zh-cn": "登录：可以在 `info.loginCode`中输入谷歌安全码（g.co/sc、短信、身份验证器应用程序）；如果可能，适配器改为在手机上进行确认"
       }
     },
     "titleLang": {

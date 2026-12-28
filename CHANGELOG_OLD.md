@@ -1,6 +1,10 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.9 (2026-12-21)
+- (ipod86) Instance settings: live view of the login browser; if the automatic login does not work, click into it and type to operate the browser by hand
+- (ipod86) New states `info.loginScreenshotUrl` (full link to the login screenshot) and `info.loginInput` (operate the login browser from scripts)
+
 ## 1.0.8 (2026-12-21)
 - (ipod86) Login in the instance settings: button "Log in now", live status and a field with button for the Google security code; the first login starts only with this button
 
