@@ -294,9 +294,11 @@ export class GoogleSession {
 		try {
 			const screenshot = Buffer.from(await page.screenshot({ type: 'png' }));
 			await this.host.writeFileAsync(this.host.namespace, LOGIN_SCREENSHOT_FILE, screenshot);
+			// tells the live view whether the page has a field to type into (else it hides the text controls)
+			const typing = await this.hasInputField(page);
 			await this.host.setState(
 				'info.loginScreenshot',
-				`/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}`,
+				`/files/${this.host.namespace}/${LOGIN_SCREENSHOT_FILE}?ts=${Date.now()}&input=${typing ? 1 : 0}`,
 				true,
 			);
 			if (this.challengePage) {
@@ -403,6 +405,27 @@ export class GoogleSession {
 			return false;
 		});
 		return !!done;
+	}
+
+	/**
+	 * The page shows a field to type into (user name, password, code). Hidden fields of Google do not count.
+	 *
+	 * @param page - page of the login
+	 */
+	private hasInputField(page: Page): Promise<boolean> {
+		return page
+			.evaluate(() => {
+				type Field = { offsetParent: unknown; getAttribute: (name: string) => string | null };
+				const doc = (
+					globalThis as unknown as { document: { querySelectorAll: (s: string) => ArrayLike<Field> } }
+				).document;
+				return Array.from(
+					doc.querySelectorAll(
+						'input[type="text"], input[type="password"], input[type="email"], input[type="tel"], input[type="number"], input:not([type]), textarea',
+					),
+				).some(e => e.offsetParent !== null && e.getAttribute('aria-hidden') !== 'true');
+			})
+			.catch(() => true);
 	}
 
 	/**

@@ -152,7 +152,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 -->
 ### **WORK IN PROGRESS**
 - (ipod86) Login: if Google offers a passkey, the login browser declines it and chooses the password (idea from google-sharedlocations2)
-- (ipod86) Login browser in the instance settings: scroll buttons, password field for typed text, dark mode and a note when the instance does not answer
+- (ipod86) Login browser in the instance settings: scroll buttons, password field for typed text, dark mode and a note when the instance does not answer; the text controls are only shown when the Google page has a field to type into, and the view is no longer cut off
 - (ipod86) Login browser: inputs run one after the other with a time limit, too long texts are rejected, and input is only accepted while the Google login is shown
 - (ipod86) Fixed: Chrome kept running if the instance was stopped while the login browser was starting
 - (ipod86) Instance settings grouped into the tabs Login (with a section Advanced), Data, Location and Widget
