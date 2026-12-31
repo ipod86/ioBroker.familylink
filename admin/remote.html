@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <script src="../../lib/js/socket.io.js"></script>
 <style>
+html { color-scheme: light; }
+html.dark { color-scheme: dark; color: #eee; }
 body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; background: transparent; }
+#off { color: #d32f2f; font-weight: bold; }
 #scr { width: 100%; cursor: crosshair; border: 1px solid #888; display: none; }
 .bar { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
 button, input { font-size: 14px; padding: 4px 8px; }
@@ -14,29 +17,35 @@ button, input { font-size: 14px; padding: 4px 8px; }
 <body>
 <img id="scr" alt="">
 <div class="bar" id="bar" style="display:none">
-	<input id="txt" placeholder="Text"><button id="type" data-l="type"></button>
+	<form id="form" autocomplete="off" style="display:contents">
+	<input id="txt" type="password" autocomplete="new-password" maxlength="500" placeholder="Text"><button type="button" id="eye">👁</button><button type="submit" id="type" data-l="type"></button>
+	</form>
 	<button data-k="ArrowLeft" data-l="left"></button><button data-k="ArrowRight" data-l="right"></button>
 	<button data-k="Backspace" data-l="del"></button><button data-k="Tab" data-l="tab"></button><button data-k="Enter" data-l="enter"></button>
-	<button id="back" data-l="back"></button><span id="busy"></span>
+	<button data-s="-1">▲</button><button data-s="1">▼</button>
+	<button id="back" data-l="back"></button><span id="busy"></span><span id="off"></span>
 </div>
 <script>
 const TEXTS = {
-	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"', 'Cursor'],
-	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“', 'Cursor'],
-	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»', 'Курсор'],
-	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"', 'Cursor'],
-	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"', 'Cursor'],
-	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »', 'Curseur'],
-	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"', 'Cursore'],
-	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"', 'Cursor'],
-	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”', 'Kursor'],
-	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»', 'Курсор'],
-	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"', '光标'],
+	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"', 'Cursor', 'No connection to the instance', 'Scroll'],
+	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“', 'Cursor', 'Keine Verbindung zur Instanz', 'Scrollen'],
+	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»', 'Курсор', 'Нет связи с экземпляром', 'Прокрутка'],
+	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"', 'Cursor', 'Sem ligação à instância', 'Rolar'],
+	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"', 'Cursor', 'Geen verbinding met de instantie', 'Scrollen'],
+	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »', 'Curseur', 'Pas de connexion à l’instance', 'Défiler'],
+	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"', 'Cursore', 'Nessuna connessione all’istanza', 'Scorri'],
+	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"', 'Cursor', 'Sin conexión con la instancia', 'Desplazar'],
+	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”', 'Kursor', 'Brak połączenia z instancją', 'Przewiń'],
+	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»', 'Курсор', 'Немає зв’язку з екземпляром', 'Прокрутка'],
+	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"', '光标', '无法连接到实例', '滚动'],
 };
 const T = TEXTS[new URLSearchParams(location.search).get('lang')] || TEXTS.en;
 const LABELS = { type: T[0], left: '◀ ' + T[4], right: T[4] + ' ▶', del: T[1], tab: 'Tab', enter: 'Enter ↵', back: T[2] };
 document.querySelectorAll('[data-l]').forEach(b => (b.textContent = LABELS[b.dataset.l]));
 document.getElementById('txt').placeholder = T[3];
+document.querySelectorAll('[data-s]').forEach(b => (b.title = T[6]));
+try { document.documentElement.classList.toggle('dark', localStorage.getItem('App.themeName') === 'dark'); } catch (e) { /* no storage */ }
+let offTimer;
 const ns = 'familylink.' + (new URLSearchParams(location.search).get('instance') || '0');
 const socket = io.connect('/', { path: '/socket.io' });
 const img = document.getElementById('scr');
@@ -45,17 +54,23 @@ function show(path) {
 	img.style.display = path ? 'block' : 'none';
 	document.getElementById('bar').style.display = path ? 'flex' : 'none';
 	if (path) { img.src = path; img.style.opacity = 1; busy.textContent = ''; }
+	clearTimeout(offTimer); document.getElementById('off').textContent = '';
 }
 function send(cmd) {
 	img.style.opacity = 0.4;
 	busy.textContent = '…';
 	socket.emit('setState', ns + '.info.loginInput', { val: JSON.stringify(cmd), ack: false });
+	// without a new picture the instance is probably not running
+	clearTimeout(offTimer);
+	offTimer = setTimeout(() => { document.getElementById('off').textContent = T[5]; img.style.opacity = 1; busy.textContent = ''; }, 30000);
 }
 img.addEventListener('click', e => {
 	const r = img.getBoundingClientRect();
 	send({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
 });
-document.getElementById('type').onclick = () => { const t = document.getElementById('txt'); if (t.value) { send({ text: t.value }); t.value = ''; } };
+document.getElementById('form').onsubmit = e => { e.preventDefault(); const t = document.getElementById('txt'); if (t.value) { send({ text: t.value }); t.value = ''; } };
+document.getElementById('eye').onclick = () => { const t = document.getElementById('txt'); t.type = t.type === 'password' ? 'text' : 'password'; };
+document.querySelectorAll('[data-s]').forEach(b => (b.onclick = () => send({ scroll: Number(b.dataset.s) * 300 })));
 document.getElementById('back').onclick = () => send({ back: true });
 document.querySelectorAll('[data-k]').forEach(b => (b.onclick = () => send({ key: b.dataset.k })));
 socket.on('connect', () => {

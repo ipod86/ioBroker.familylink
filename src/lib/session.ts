@@ -7,7 +7,7 @@
  * - the session is checked against the Family Link API instead of Google Maps.
  */
 import puppeteer from 'puppeteer';
-import type { Browser, Page } from 'puppeteer';
+import type { Browser, ElementHandle, Page } from 'puppeteer';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { arch } from 'node:os';
 import * as path from 'node:path';
@@ -20,6 +20,15 @@ export const LOGIN_SCREENSHOT_FILE = 'login/current.png';
 const SESSION_FILE = 'session.enc';
 /** keys that can be pressed in the login browser by hand */
 const INPUT_KEYS = ['Enter', 'Tab', 'Backspace', 'Escape', 'ArrowLeft', 'ArrowRight'] as const;
+/** longest text that can be typed by hand at once */
+const MAX_INPUT_TEXT = 500;
+/** an input by hand that takes longer than this counts as failed (hanging browser) */
+const INPUT_TIMEOUT = 15000;
+/** The visible password field. Google also puts a hidden one into other pages of the login. */
+const PASSWORD_INPUT = 'input[type="password"]:not([aria-hidden="true"])';
+/** Entry for the password in that list. Must not match "forgot password". */
+const USE_PASSWORD_TEXT =
+	/(enter|use) your password|passwort (eingeben|verwenden)|(gib|geben sie) (dein|ihr) passwort/i;
 /**
  * Escapes text for HTML.
  *
@@ -59,6 +68,8 @@ export interface SessionHost {
 	delFileAsync(adapter: string, file: string): Promise<void>;
 	/** Timer that is cleared on unload. */
 	setTimeout: (cb: () => void, ms: number) => ioBroker.Timeout | undefined;
+	/** Clear a timer of setTimeout. */
+	clearTimeout: (timer: ioBroker.Timeout | undefined) => void;
 	/** Encrypt with the system secret. */
 	encrypt(value: string): string;
 	/** Decrypt with the system secret. */
@@ -124,6 +135,8 @@ export class GoogleSession {
 	private pendingCode = '';
 	/** the challenge page was already switched to the phone prompt during this login */
 	private triedPhonePrompt = false;
+	/** actions on the login page run one after the other (input by hand, screenshots of the waiting loop) */
+	private queue: Promise<unknown> = Promise.resolve();
 
 	/**
 	 * @param host - the adapter
@@ -223,12 +236,18 @@ export class GoogleSession {
 				ignoreDefaultArgs: ['--enable-automation'],
 				userDataDir: this.browserDir(),
 			});
+			if (this.stopped) {
+				// the instance was stopped while Chrome was starting: do not leave it running
+				await this.cleanUp();
+				return undefined;
+			}
 			this.browserMissing = false;
 			this.browserLibrary = '';
 			const page = await this.browser.newPage();
 			await page.evaluateOnNewDocument(() => {
 				Object.defineProperty(navigator, 'webdriver', { get: () => false });
 			});
+			await this.hidePasskeySupport(page);
 			// a user agent that matches the real Chrome version, a mismatch is an obvious bot signal
 			const majorVersion = (await this.browser.version()).match(/Chrome\/(\d+)/)?.[1];
 			if (majorVersion) {
@@ -337,39 +356,138 @@ export class GoogleSession {
 	 * Operate the login browser by hand (state info.loginInput) while Google waits for a confirmation.
 	 * Every input restarts the waiting time.
 	 *
-	 * @param raw - JSON: {"x":0..1,"y":0..1} click at a relative position, {"text":"..."} type, {"key":"Enter"|"Tab"|"Backspace"|"Escape"}, {"back":true}
+	 * @param raw - JSON: {"x":0..1,"y":0..1} click at a relative position, {"text":"..."} type, {"key":"Enter"|"Tab"|"Backspace"|"Escape"}, {"scroll":-300..300} scroll in pixels, {"back":true}
 	 */
 	async input(raw: string): Promise<boolean> {
-		const page = this.challengePage;
-		if (!page) {
+		if (!this.challengePage) {
 			this.log.info('Input for the login browser ignored: Google is not waiting for a confirmation.');
 			return false;
 		}
-		let cmd: { x?: unknown; y?: unknown; text?: unknown; key?: unknown; back?: unknown };
+		let cmd: { x?: unknown; y?: unknown; text?: unknown; key?: unknown; back?: unknown; scroll?: unknown };
 		try {
 			cmd = JSON.parse(raw) as typeof cmd;
 		} catch {
 			this.log.warn('Invalid input for the login browser (not valid JSON), ignored.');
 			return false;
 		}
-		const view = page.viewport() ?? { width: 800, height: 600 };
-		if (typeof cmd.x === 'number' && typeof cmd.y === 'number') {
-			const x = Math.min(Math.max(cmd.x, 0), 1) * view.width;
-			const y = Math.min(Math.max(cmd.y, 0), 1) * view.height;
-			await page.mouse.click(x, y);
-		} else if (typeof cmd.text === 'string') {
-			await page.keyboard.type(cmd.text.slice(0, 200));
-		} else if (typeof cmd.key === 'string' && INPUT_KEYS.some(k => k === cmd.key)) {
-			await page.keyboard.press(INPUT_KEYS.find(k => k === cmd.key) ?? 'Enter');
-		} else if (cmd.back === true) {
-			await page.goBack().catch(() => undefined);
-		} else {
+		if (typeof cmd.text === 'string' && cmd.text.length > MAX_INPUT_TEXT) {
+			this.log.warn(`Input for the login browser ignored: the text is longer than ${MAX_INPUT_TEXT} characters.`);
 			return false;
 		}
-		this.deadline = Date.now() + this.challengeTimeoutMs;
-		await this.wait(1500);
-		await this.captureBrowserState(page, 'Operated by hand');
-		return true;
+		const done = await this.runOnPage(async page => {
+			const view = page.viewport() ?? { width: 800, height: 600 };
+			const clamp = (v: number, min: number, max: number): number => Math.min(Math.max(v, min), max);
+			if (Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) {
+				await page.mouse.click(
+					clamp(cmd.x as number, 0, 1) * (view.width - 1),
+					clamp(cmd.y as number, 0, 1) * (view.height - 1),
+				);
+			} else if (typeof cmd.text === 'string') {
+				await page.keyboard.type(cmd.text);
+			} else if (typeof cmd.key === 'string' && INPUT_KEYS.some(k => k === cmd.key)) {
+				await page.keyboard.press(INPUT_KEYS.find(k => k === cmd.key) ?? 'Enter');
+			} else if (Number.isFinite(cmd.scroll)) {
+				await page.mouse.move(view.width / 2, view.height / 2);
+				await page.mouse.wheel({ deltaY: clamp(cmd.scroll as number, -view.height, view.height) });
+			} else if (cmd.back === true) {
+				await page.goBack().catch(() => undefined);
+			} else {
+				return false;
+			}
+			this.deadline = Date.now() + this.challengeTimeoutMs;
+			await this.wait(1500);
+			await this.captureBrowserState(page, 'Operated by hand');
+			return true;
+		}).catch((e: Error) => {
+			this.log.warn(`Input for the login browser failed: ${e.message}`);
+			return false;
+		});
+		return !!done;
+	}
+
+	/**
+	 * Run an action on the login page while Google waits for a confirmation: one action at a time, with a time limit,
+	 * and only as long as the page is still the Google login (never on Family Link after the login).
+	 *
+	 * @param task - action on the page
+	 */
+	private runOnPage<T>(task: (page: Page) => Promise<T>): Promise<T | undefined> {
+		const result = this.queue.then(async () => {
+			const page = this.challengePage;
+			if (!page || this.stopped || !isLoginPage(page.url())) {
+				return undefined;
+			}
+			let timer: ioBroker.Timeout | undefined;
+			const timeout = new Promise<never>((_resolve, reject) => {
+				timer = this.host.setTimeout(
+					() => reject(new Error('the login browser does not react')),
+					INPUT_TIMEOUT,
+				);
+			});
+			try {
+				return await Promise.race([task(page), timeout]);
+			} finally {
+				if (timer) {
+					this.host.clearTimeout(timer);
+				}
+			}
+		});
+		this.queue = result.catch(() => undefined);
+		return result;
+	}
+
+	/**
+	 * Make the browser look like one without passkeys. The passkey of the user is on another device, so it can never
+	 * be used here, and while a page waits for a passkey the invisible Chrome ignores all clicks.
+	 * Idea from ioBroker.google-sharedlocations2 by Garfonso (MIT).
+	 *
+	 * @param page - page, before anything is loaded
+	 */
+	private async hidePasskeySupport(page: Page): Promise<void> {
+		await page.evaluateOnNewDocument(() => {
+			// runs in the browser; the adapter is compiled without the DOM library, so the types are declared here
+			type Get = (this: unknown, options?: { publicKey?: unknown }) => Promise<unknown>;
+			const win = globalThis as unknown as {
+				PublicKeyCredential?: unknown;
+				CredentialsContainer?: { prototype: Record<string, Get | undefined> };
+				DOMException: new (message: string, name: string) => Error;
+			};
+			delete win.PublicKeyCredential;
+			// in case the page asks for a passkey anyway, answer at once like a browser without passkeys
+			const container = win.CredentialsContainer?.prototype;
+			for (const method of ['get', 'create']) {
+				const original = container?.[method];
+				if (container && original) {
+					container[method] = function (this: unknown, options?: { publicKey?: unknown }) {
+						return options?.publicKey
+							? Promise.reject(new win.DOMException('Not supported', 'NotSupportedError'))
+							: original.call(this, options);
+					};
+				}
+			}
+		});
+	}
+
+	/**
+	 * Wait for the password field. If Google prefers another login method (e.g. a passkey), choose the password.
+	 *
+	 * @param page - page after the user name was entered
+	 */
+	private async openPasswordPage(page: Page): Promise<ElementHandle | null> {
+		const field = (): Promise<ElementHandle | null> =>
+			page.waitForSelector(PASSWORD_INPUT, { visible: true, timeout: 10000 }).catch(() => null);
+		const first = await field();
+		if (first || this.stopped || !isLoginPage(page.url())) {
+			return first;
+		}
+		this.log.debug('Google does not ask for the password, trying to choose it as login method.');
+		if (await this.clickByText(page, ANOTHER_WAY).catch(() => false)) {
+			await this.wait(3000);
+		}
+		if (!(await this.clickByText(page, USE_PASSWORD_TEXT).catch(() => false))) {
+			this.log.debug('The password is not offered as login method.');
+		}
+		return field();
 	}
 
 	/** A login with the browser is running right now. */
@@ -462,7 +580,7 @@ export class GoogleSession {
 					}
 				).document;
 				const el = Array.from(
-					doc.querySelectorAll('button, [role="button"], [role="link"], li, [data-challengetype]'),
+					doc.querySelectorAll('button, a, [role="button"], [role="link"], li, [data-challengetype]'),
 				).find(e => e.offsetParent !== null && re.test(e.innerText || ''));
 				if (!el) {
 					return false;
@@ -506,13 +624,16 @@ export class GoogleSession {
 		while (Date.now() < this.deadline && !this.stopped) {
 			if (!isLoginPage(page.url())) {
 				this.log.info('Confirmation accepted, continuing the login.');
+				this.challengePage = null;
 				await this.setLoginStatus('running');
 				return true;
 			}
-			await this.handleChallengePage(page).catch(e =>
-				this.log.debug(`Could not handle the challenge page: ${(e as Error).message}`),
-			);
-			await this.captureBrowserState(page, 'Google wants an additional confirmation');
+			await this.runOnPage(async p => {
+				await this.handleChallengePage(p).catch(e =>
+					this.log.debug(`Could not handle the challenge page: ${(e as Error).message}`),
+				);
+				await this.captureBrowserState(p, 'Google wants an additional confirmation');
+			}).catch(e => this.log.debug(`Could not capture the challenge page: ${(e as Error).message}`));
 			if (poll === 0 && this.unknownPage) {
 				await this.setLoginStatus('unknownPage');
 			} else if (poll === 0 && !this.triedPhonePrompt) {
@@ -662,9 +783,7 @@ export class GoogleSession {
 				}
 				await page.waitForNetworkIdle({ idleTime: 2000 }).catch(() => undefined);
 				step = 'enter password';
-				const password = await page
-					.waitForSelector('input[type="password"]', { visible: true, timeout: 15000 })
-					.catch(() => null);
+				const password = await this.openPasswordPage(page);
 				this.unknownPage = !password;
 				if (password) {
 					await password.type(this.host.config.googlePassword);

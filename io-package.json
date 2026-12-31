@@ -362,7 +362,7 @@
       "_id": "info.loginInput",
       "type": "state",
       "common": {
-        "name": "Operate the login browser by hand (JSON: {\"x\":0.5,\"y\":0.5}, {\"text\":\"...\"}, {\"key\":\"Enter\"}, {\"back\":true})",
+        "name": "Operate the login browser by hand (JSON: {\"x\":0.5,\"y\":0.5}, {\"text\":\"...\"}, {\"key\":\"Enter\"}, {\"scroll\":300}, {\"back\":true})",
         "type": "string",
         "role": "json",
         "read": true,
