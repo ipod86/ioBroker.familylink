@@ -9,7 +9,6 @@
 	"Google account (e-mail) of a parent": "Google-Konto (E-Mail) eines Elternteils",
 	"Lock keeps the always allowed apps": "Sperre lässt die immer erlaubten Apps zu",
 	"Log in now": "Jetzt anmelden",
-	"Main settings": "Haupteinstellungen",
 	"Name in places": "Name in places",
 	"PIN for changes in the widget": "PIN für Änderungen im Widget",
 	"Password": "Passwort",
@@ -34,5 +33,8 @@
 	"rawDataHelp": "Speichert jede Antwort der Family-Link-API in Datenpunkten unter raw und schreibt sie ins Debug-Log. Nur zur Analyse, die Antworten enthalten persönliche Daten wie Standorte und Namen.",
 	"widgetInfo": "Inhalt, Reihenfolge und Farben werden in jedem Widget selbst eingestellt. Hier nur der Schutz, der für alle Widgets dieser Instanz gilt.",
 	"widgetPinHelp": "Leer: keine PIN. Sonst fragt jedes Widget danach, bevor es sperrt, Bonuszeit gibt, Limits oder Apps ändert oder Anfragen beantwortet. Der Adapter prüft sie; sie steht nicht in der Visualisierung.",
-	"widgetReadOnlyHelp": "Blendet in allen Widgets dieser Instanz alle Knöpfe und Auswahlen aus, z. B. für ein Tablet an der Wand. Ein einzelnes Widget lässt sich auch in seinen eigenen Einstellungen auf „Nur anzeigen“ stellen."
+	"widgetReadOnlyHelp": "Blendet in allen Widgets dieser Instanz alle Knöpfe und Auswahlen aus, z. B. für ein Tablet an der Wand. Ein einzelnes Widget lässt sich auch in seinen eigenen Einstellungen auf „Nur anzeigen“ stellen.",
+	"Login": "Anmeldung",
+	"Location": "Standort",
+	"Advanced": "Erweitert"
 }

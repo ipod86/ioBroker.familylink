@@ -19,7 +19,6 @@
 	"Lock keeps the always allowed apps": "Lock keeps the always allowed apps",
 	"lockKeepsAllowedAppsHelp": "On: a locked device still opens the always allowed apps from the lock screen (as the Family Link app does when its lock screen setting is on). Off: a lock leaves only emergency calls.",
 	"widgetInfo": "Content, order and colors are set in each widget itself. Here only the protection that applies to all widgets of this instance.",
-	"Main settings": "Main settings",
 	"Widget": "Widget",
 	"Device offline after (hours, 0 = off)": "Device offline after (hours, 0 = off)",
 	"offlineHoursHelp": "Writes the event events.deviceOffline when a device has not been used for so many hours",
@@ -34,5 +33,8 @@
 	"Log in now": "Log in now",
 	"loginButtonHelp": "Uses the saved e-mail and password. Save first, the instance must be running.",
 	"Security code from Google (only when asked)": "Security code from Google (only when asked)",
-	"Send code": "Send code"
+	"Send code": "Send code",
+	"Login": "Login",
+	"Location": "Location",
+	"Advanced": "Advanced"
 }

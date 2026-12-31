@@ -9,7 +9,6 @@
 	"Google account (e-mail) of a parent": "Konto Google (e-mail) rodzica",
 	"Lock keeps the always allowed apps": "Blokada przechowuje zawsze dozwolone aplikacje",
 	"Log in now": "Zaloguj się teraz",
-	"Main settings": "Główne ustawienia",
 	"Name in places": "Nazwa w places",
 	"PIN for changes in the widget": "PIN do zmian w widżecie",
 	"Password": "Hasło",
@@ -34,5 +33,8 @@
 	"rawDataHelp": "Przechowuje każdą odpowiedź interfejsu API Family Link w poniższych stanach w stanie surowym i zapisuje ją w dzienniku debugowania. Odpowiedzi zawierają dane osobowe, takie jak lokalizacje i nazwiska, wyłącznie na potrzeby analizy.",
 	"widgetInfo": "Zawartość, kolejność i kolory ustawia się w każdym widżecie. Tutaj tylko ochrona obowiązująca dla wszystkich widżetów tej instancji.",
 	"widgetPinHelp": "Puste: bez PIN-u. W przeciwnym razie każdy widżet pyta o niego przed blokadą, dodaniem czasu, zmianą limitów lub aplikacji albo odpowiedzią na prośby. Sprawdza go adapter; nie jest zapisany w wizualizacji.",
-	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru we wszystkich widżetach tej instancji, np. dla tabletu na ścianie. Pojedynczy widżet można też ustawić na tylko podgląd w jego własnych ustawieniach."
+	"widgetReadOnlyHelp": "Ukrywa wszystkie przyciski i listy wyboru we wszystkich widżetach tej instancji, np. dla tabletu na ścianie. Pojedynczy widżet można też ustawić na tylko podgląd w jego własnych ustawieniach.",
+	"Login": "Logowanie",
+	"Location": "Lokalizacja",
+	"Advanced": "Zaawansowane"
 }

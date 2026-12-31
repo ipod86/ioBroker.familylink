@@ -2,9 +2,9 @@
 	"type": "tabs",
 	"i18n": true,
 	"items": {
-		"_tabMain": {
+		"_tabLogin": {
 			"type": "panel",
-			"label": "Main settings",
+			"label": "Login",
 			"items": {
 				"_hdrLogin": {
 					"type": "header",
@@ -104,6 +104,17 @@
 					"xl": 12,
 					"newLine": true
 				},
+				"_hdrAdvanced": {
+					"type": "header",
+					"text": "Advanced",
+					"size": 3,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
 				"challengeTimeout": {
 					"type": "number",
 					"label": "Wait for confirmation on the phone",
@@ -129,17 +140,23 @@
 					"lg": 4,
 					"xl": 4
 				},
-				"_hdrData": {
-					"type": "header",
-					"text": "Data",
-					"size": 3,
+				"rawData": {
+					"type": "checkbox",
+					"label": "Store the raw API answers (debug)",
+					"help": "rawDataHelp",
 					"newLine": true,
 					"xs": 12,
 					"sm": 12,
 					"md": 12,
-					"lg": 12,
-					"xl": 12
-				},
+					"lg": 8,
+					"xl": 8
+				}
+			}
+		},
+		"_tabData": {
+			"type": "panel",
+			"label": "Data",
+			"items": {
 				"pollInterval": {
 					"type": "number",
 					"label": "Poll interval",
@@ -153,6 +170,36 @@
 					"lg": 4,
 					"xl": 4
 				},
+				"offlineHours": {
+					"type": "number",
+					"label": "Device offline after (hours, 0 = off)",
+					"help": "offlineHoursHelp",
+					"min": 0,
+					"max": 720,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 6,
+					"lg": 4,
+					"xl": 4
+				},
+				"lockKeepsAllowedApps": {
+					"type": "checkbox",
+					"label": "Lock keeps the always allowed apps",
+					"help": "lockKeepsAllowedAppsHelp",
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 8,
+					"xl": 8
+				}
+			}
+		},
+		"_tabLocation": {
+			"type": "panel",
+			"label": "Location",
+			"items": {
 				"location": {
 					"type": "checkbox",
 					"label": "Read the location of the children",
@@ -234,41 +281,6 @@
 							"default": ""
 						}
 					]
-				},
-				"lockKeepsAllowedApps": {
-					"type": "checkbox",
-					"label": "Lock keeps the always allowed apps",
-					"help": "lockKeepsAllowedAppsHelp",
-					"newLine": true,
-					"xs": 12,
-					"sm": 12,
-					"md": 12,
-					"lg": 8,
-					"xl": 8
-				},
-				"offlineHours": {
-					"type": "number",
-					"label": "Device offline after (hours, 0 = off)",
-					"help": "offlineHoursHelp",
-					"min": 0,
-					"max": 720,
-					"newLine": true,
-					"xs": 12,
-					"sm": 12,
-					"md": 6,
-					"lg": 4,
-					"xl": 4
-				},
-				"rawData": {
-					"type": "checkbox",
-					"label": "Store the raw API answers (debug)",
-					"help": "rawDataHelp",
-					"newLine": true,
-					"xs": 12,
-					"sm": 12,
-					"md": 12,
-					"lg": 8,
-					"xl": 8
 				}
 			}
 		},

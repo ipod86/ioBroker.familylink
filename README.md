@@ -155,6 +155,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Login browser in the instance settings: scroll buttons, password field for typed text, dark mode and a note when the instance does not answer
 - (ipod86) Login browser: inputs run one after the other with a time limit, too long texts are rejected, and input is only accepted while the Google login is shown
 - (ipod86) Fixed: Chrome kept running if the instance was stopped while the login browser was starting
+- (ipod86) Instance settings grouped into the tabs Login (with a section Advanced), Data, Location and Widget
 
 ### 1.1.1 (2026-12-28)
 - (ipod86) Login: entering the security code from `info.loginCode` and switching to the confirmation on the phone work again
