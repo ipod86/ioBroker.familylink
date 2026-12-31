@@ -24,7 +24,7 @@ Google bietet für Family Link keine öffentliche API. Der Adapter nutzt dieselb
 - Chrome-Webfilter, erlaubte und gesperrte Websites (mehrere auf einmal), Abgleich der Sperrliste mit einer veröffentlichten Liste; Google-Play-Genehmigung und Altersfreigaben; wer anrufen und schreiben darf
 - Akku, Android-Version, letzte Synchronisierung, Zeitzone und Einschränkungen pro Gerät
 - Standort der Kinder (Koordinaten, Adresse, Akku des ortenden Geräts), auf Wunsch an den Adapter [places](https://github.com/ioBroker/ioBroker.places) gesendet, pro Kind und Gerät unter eigenem Namen
-- Anmeldung mit einem unsichtbaren Chrome, auch mit Googles Bestätigung auf dem Handy (Bestätigung in zwei Schritten)
+- Anmeldung mit einem unsichtbaren Chrome, auch mit Googles Bestätigung auf dem Handy (Bestätigung in zwei Schritten); zeigt Google etwas Unerwartetes, lässt sich der Anmelde-Browser in den Instanzeinstellungen bedienen (klicken, tippen, scrollen); Passkeys werden abgelehnt und das Passwort verwendet
 - Anfragen der Kinder (z. B. eine App installieren): per Datenpunkt oder im Widget genehmigen oder ablehnen
 - Verlauf der Bildschirmzeit der letzten 7 und 30 Tage pro Tag, Gerät und App (JSON für eigene Diagramme und Statistiken)
 - Ereignisse für Skripte: neue App auf einem Gerät, Tageslimit erreicht, Gerät offline
@@ -45,6 +45,8 @@ Die Anmeldung nutzt ein unsichtbares Chrome, das sich wie ein normaler Browser v
 Chrome braucht einige Bibliotheken des Systems (z. B. `libnss3`, `libgbm1`, `libasound2`), die in Docker-Images und schlanken Installationen oft fehlen. Dann scheitert die Anmeldung, und Log und Systemzustand nennen die fehlende Bibliothek. Die Bibliotheken über die Paketverwaltung des Systems installieren; die Liste für Debian/Ubuntu steht in der [Fehlerhilfe von puppeteer](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). Beim offiziellen ioBroker-Docker-Image die Pakete in die Umgebungsvariable `PACKAGES` des Containers eintragen, dann werden sie auch nach dem Neuerstellen des Containers wieder installiert. Alternativ den Pfad zu einem Chrome oder Chromium des Systems in der Einstellung „Pfad zu Chrome oder Chromium“ eintragen.
 
 ### Konfiguration
+
+Die Einstellungen haben die Reiter **Anmeldung** (Konto, Knopf zum Anmelden, Live-Ansicht des Anmelde-Browsers und ein Abschnitt Erweitert), **Daten**, **Standort** und **Widget**. Zeigt Google bei der Anmeldung etwas Unerwartetes, lässt sich der Anmelde-Browser in der Live-Ansicht bedienen: ins Bild klicken, Text an Google senden (nur wenn die Seite ein Eingabefeld hat), scrollen, Seite zurück. Passkeys lehnt der Anmelde-Browser ab und meldet sich mit dem Passwort an.
 
 | Option | Beschreibung |
 | --- | --- |

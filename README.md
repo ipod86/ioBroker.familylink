@@ -31,7 +31,7 @@ Google offers no public API for Family Link. The adapter uses the same interface
 - Chrome web filter, allowed and blocked sites (several at once), sync of the blocked list with a published list; Google Play approval and ratings; who may call and text
 - Battery, Android version, last sync, time zone and restrictions per device
 - Location of the children (coordinates, address, battery of the locating device), optionally sent to the [places](https://github.com/ioBroker/ioBroker.places) adapter, per child and device under an own name
-- Login with an invisible Chrome, including Google's confirmation on the phone (two-step verification)
+- Login with an invisible Chrome, including Google's confirmation on the phone (two-step verification); if Google shows something unexpected, the login browser can be operated in the instance settings (click, type, scroll); passkeys are declined and the password is used
 - Requests of the children (e.g. install an app): approve or deny them with states or in the widget
 - Screen time history of the last 7 and 30 days per day, device and app (JSON for own charts and statistics)
 - Events for scripts: new app on a device, daily limit reached, device offline
@@ -52,6 +52,8 @@ The login uses an invisible Chrome that behaves like a normal browser (Google re
 Chrome needs some libraries of the system (e.g. `libnss3`, `libgbm1`, `libasound2`) that Docker images and minimal installations often do not have. Then the login fails and the log and the system health name the missing library. Install the libraries with the package manager of the system; the list for Debian/Ubuntu is in the [puppeteer troubleshooting](https://pptr.dev/troubleshooting#chrome-doesnt-launch-on-linux). With the official ioBroker Docker image add them to the environment variable `PACKAGES` of the container, so they are installed again when the container is recreated. Alternatively enter the path of a Chrome or Chromium of the system in the setting "Path to Chrome or Chromium".
 
 ### Configuration
+
+The settings have the tabs **Login** (account, login button, live view of the login browser and a section Advanced), **Data**, **Location** and **Widget**.
 
 | Option | Description |
 | --- | --- |
