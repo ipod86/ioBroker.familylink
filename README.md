@@ -152,7 +152,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.2.0 (2026-12-31)
 - (ipod86) Login: if Google offers a passkey, the login browser declines it and chooses the password (idea from google-sharedlocations2)
 - (ipod86) Login browser in the instance settings: scroll buttons, password field for typed text, dark mode and a note when the instance does not answer; the text controls are only shown when the Google page has a field to type into, and the view is no longer cut off
 - (ipod86) Login browser: inputs run one after the other with a time limit, too long texts are rejected, and input is only accepted while the Google login is shown
@@ -192,14 +192,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Failed commands of `play.approval` and `play.appsRating` keep the real value
 - (ipod86) Code cleanup: unused code and translations removed, `common.messagebox` removed
 - (ipod86) Widget: the app list can be sorted by name, allowed time or blocked status
-
-### 1.0.10 (2026-12-22)
-- (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
-- (ipod86) Login: unknown pages (e.g. an unknown e-mail address) are handed over to the user in the login browser; the view is cleared when the login ends
-- (ipod86) Login browser: labeled buttons and cursor keys left/right
-- (ipod86) Polls during a running login no longer count as failed logins
-- (ipod86) Instance settings: login browser uses the full width on all screen sizes (fixes E5509)
-- (ipod86) README: AURA needs "Click on the component" set to "Component"
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
