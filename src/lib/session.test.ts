@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'puppeteer';
-import { GoogleSession, type SessionHost } from './session';
+import { GoogleSession, isAdminSender, type SessionHost } from './session';
 
 type Call = [string, ...unknown[]];
 
@@ -114,6 +114,24 @@ describe('login browser operated by hand', () => {
 		assert.equal(await s.input('{"scroll":null}'), false);
 		assert.equal(await s.input('no json'), false);
 		assert.deepEqual(calls, []);
+	});
+
+	it('types text only when it is allowed (live view), never from the state', async () => {
+		const { page, calls } = fakePage();
+		const s = session(page);
+		assert.equal(await s.input('{"text":"secret"}', false), false);
+		assert.deepEqual(calls, []);
+		assert.equal(await s.input({ text: 'secret' }, true), true);
+		assert.deepEqual(calls[0], ['type', 'secret']);
+		assert.equal(await s.input('{"key":"Enter"}', false), true);
+	});
+
+	it('accepts the message only from admin', () => {
+		assert.equal(isAdminSender('system.adapter.admin.0'), true);
+		assert.equal(isAdminSender('system.adapter.admin.12'), true);
+		assert.equal(isAdminSender('system.adapter.javascript.0'), false);
+		assert.equal(isAdminSender('system.adapter.admin.0.evil'), false);
+		assert.equal(isAdminSender(undefined), false);
 	});
 
 	it('runs inputs one after the other', async () => {

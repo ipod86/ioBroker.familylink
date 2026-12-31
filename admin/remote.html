@@ -65,7 +65,10 @@ function show(path) {
 function send(cmd) {
 	img.style.opacity = 0.4;
 	busy.textContent = '…';
-	socket.emit('setState', ns + '.info.loginInput', { val: JSON.stringify(cmd), ack: false });
+	// directly to the instance as a message: only admin may send it, and the text is not stored in a state
+	socket.emit('sendTo', ns, 'loginInput', cmd, res => {
+		if (res && res.ok === false) { img.style.opacity = 1; busy.textContent = ''; }
+	});
 	// without a new picture the instance is probably not running
 	clearTimeout(offTimer);
 	offTimer = setTimeout(() => { document.getElementById('off').textContent = T[5]; img.style.opacity = 1; busy.textContent = ''; }, 30000);

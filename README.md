@@ -152,6 +152,9 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (ipod86) Login browser: the live view sends its input directly to the instance and only admin may send it; typed text is no longer written to a state, `info.loginInput` takes only clicks, keys and scrolling
+
 ### 1.2.0 (2026-12-31)
 - (ipod86) Login: if Google offers a passkey, the login browser declines it and chooses the password (idea from google-sharedlocations2)
 - (ipod86) Login browser in the instance settings: scroll buttons, password field for typed text, dark mode and a note when the instance does not answer; the text controls are only shown when the Google page has a field to type into, and the view is no longer cut off

@@ -75,7 +75,7 @@ import {
 	type TodayWindow,
 	type TodayWindows,
 } from './lib/schedule';
-import { GoogleSession, isNetworkError, LOGIN_SCREENSHOT_FILE } from './lib/session';
+import { GoogleSession, isAdminSender, isNetworkError, LOGIN_SCREENSHOT_FILE } from './lib/session';
 
 /** Delays between failed logins, so a broken login does not hammer Google. */
 const LOGIN_RETRY_DELAYS_MS = [5, 15, 60].map(min => min * 60000);
@@ -2474,7 +2474,8 @@ class Familylink extends utils.Adapter {
 			}
 			if (local === 'info.loginInput') {
 				await this.setState(local, '', true);
-				await this.session.input(String(state.val ?? ''));
+				// clicks, keys and scrolling for scripts; text only through the live view (message loginInput from admin)
+				await this.session.input(String(state.val ?? ''), false);
 				return;
 			}
 			if (local === 'info.loginCodeSend') {
@@ -3083,6 +3084,22 @@ class Familylink extends utils.Adapter {
 			case 'help':
 				reply({ help: HELP, commands: COMMANDS });
 				break;
+			case 'loginInput': {
+				// input of the live view in the instance settings: only admin may operate the login browser, and the
+				// typed text is never stored anywhere
+				if (!isAdminSender(obj.from)) {
+					this.log.warn(
+						`Input for the login browser from ${obj.from} ignored: only the instance settings may send it.`,
+					);
+					reply({ error: 'Only admin may operate the login browser' });
+					break;
+				}
+				this.session
+					.input((obj.message ?? {}) as object, true)
+					.then(ok => reply({ ok }))
+					.catch((e: Error) => reply({ error: e.message }));
+				break;
+			}
 			case 'checkPin': {
 				const message = obj.message as { pin?: unknown } | null;
 				const wasBlocked = this.pinGuard.blocked;

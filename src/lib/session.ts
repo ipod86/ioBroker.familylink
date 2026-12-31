@@ -77,6 +77,15 @@ export interface SessionHost {
 }
 
 /**
+ * The message comes from an admin instance (the live view of the instance settings), not from a script or another adapter.
+ *
+ * @param from - sender of the message
+ */
+export function isAdminSender(from: string | undefined): boolean {
+	return /^system\.adapter\.admin\.\d+$/.test(from ?? '');
+}
+
+/**
  * true while the browser is on the Google login itself (not on a page that only names it in a parameter).
  *
  * @param url - current page url
@@ -358,18 +367,28 @@ export class GoogleSession {
 	 * Operate the login browser by hand (state info.loginInput) while Google waits for a confirmation.
 	 * Every input restarts the waiting time.
 	 *
-	 * @param raw - JSON: {"x":0..1,"y":0..1} click at a relative position, {"text":"..."} type, {"key":"Enter"|"Tab"|"Backspace"|"Escape"}, {"scroll":-300..300} scroll in pixels, {"back":true}
+	 * @param raw - JSON or object: {"x":0..1,"y":0..1} click at a relative position, {"text":"..."} type, {"key":"Enter"|"Tab"|"Backspace"|"Escape"}, {"scroll":-300..300} scroll in pixels, {"back":true}
+	 * @param allowText - typing text is allowed (only from the live view in admin, so a password never passes through a state)
 	 */
-	async input(raw: string): Promise<boolean> {
+	async input(raw: string | object, allowText = true): Promise<boolean> {
 		if (!this.challengePage) {
 			this.log.info('Input for the login browser ignored: Google is not waiting for a confirmation.');
 			return false;
 		}
 		let cmd: { x?: unknown; y?: unknown; text?: unknown; key?: unknown; back?: unknown; scroll?: unknown };
 		try {
-			cmd = JSON.parse(raw) as typeof cmd;
+			cmd = (typeof raw === 'string' ? JSON.parse(raw) : raw) as typeof cmd;
 		} catch {
 			this.log.warn('Invalid input for the login browser (not valid JSON), ignored.');
+			return false;
+		}
+		if (!cmd || typeof cmd !== 'object') {
+			return false;
+		}
+		if (typeof cmd.text === 'string' && !allowText) {
+			this.log.warn(
+				'Typing text into the login browser is only possible in the live view of the instance settings, ignored.',
+			);
 			return false;
 		}
 		if (typeof cmd.text === 'string' && cmd.text.length > MAX_INPUT_TEXT) {

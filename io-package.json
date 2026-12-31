@@ -362,7 +362,7 @@
       "_id": "info.loginInput",
       "type": "state",
       "common": {
-        "name": "Operate the login browser by hand (JSON: {\"x\":0.5,\"y\":0.5}, {\"text\":\"...\"}, {\"key\":\"Enter\"}, {\"scroll\":300}, {\"back\":true})",
+        "name": "Operate the login browser by hand (JSON: {\"x\":0.5,\"y\":0.5}, {\"key\":\"Enter\"}, {\"scroll\":300}, {\"back\":true}; typing text only in the instance settings)",
         "type": "string",
         "role": "json",
         "read": true,
