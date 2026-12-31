@@ -8,6 +8,7 @@ html { color-scheme: light; }
 html.dark { color-scheme: dark; color: #eee; }
 body { margin: 0; font-family: Roboto, Arial, sans-serif; font-size: 14px; background: transparent; }
 #off { color: #d32f2f; font-weight: bold; }
+#txt { flex: 1 1 260px; min-width: 0; }
 .notyping .typing { display: none !important; }
 #scr { width: 100%; cursor: crosshair; border: 1px solid #888; display: none; }
 .bar { margin: 6px 0; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -28,17 +29,17 @@ button, input { font-size: 14px; padding: 4px 8px; }
 </div>
 <script>
 const TEXTS = {
-	en: ['⌨ Type text', '⌫ Delete', '⟲ Page back', 'Text, then "Type text"', 'Cursor', 'No connection to the instance', 'Scroll'],
-	de: ['⌨ Text tippen', '⌫ Löschen', '⟲ Seite zurück', 'Text, dann „Text tippen“', 'Cursor', 'Keine Verbindung zur Instanz', 'Scrollen'],
-	ru: ['⌨ Ввести текст', '⌫ Удалить', '⟲ Назад', 'Текст, затем «Ввести текст»', 'Курсор', 'Нет связи с экземпляром', 'Прокрутка'],
-	pt: ['⌨ Digitar texto', '⌫ Apagar', '⟲ Voltar', 'Texto, depois "Digitar texto"', 'Cursor', 'Sem ligação à instância', 'Rolar'],
-	nl: ['⌨ Tekst typen', '⌫ Wissen', '⟲ Terug', 'Tekst, dan "Tekst typen"', 'Cursor', 'Geen verbinding met de instantie', 'Scrollen'],
-	fr: ['⌨ Saisir le texte', '⌫ Effacer', '⟲ Page précédente', 'Texte, puis « Saisir le texte »', 'Curseur', 'Pas de connexion à l’instance', 'Défiler'],
-	it: ['⌨ Digita testo', '⌫ Cancella', '⟲ Pagina indietro', 'Testo, poi "Digita testo"', 'Cursore', 'Nessuna connessione all’istanza', 'Scorri'],
-	es: ['⌨ Escribir texto', '⌫ Borrar', '⟲ Página atrás', 'Texto, luego "Escribir texto"', 'Cursor', 'Sin conexión con la instancia', 'Desplazar'],
-	pl: ['⌨ Wpisz tekst', '⌫ Usuń', '⟲ Wstecz', 'Tekst, potem „Wpisz tekst”', 'Kursor', 'Brak połączenia z instancją', 'Przewiń'],
-	uk: ['⌨ Ввести текст', '⌫ Видалити', '⟲ Назад', 'Текст, потім «Ввести текст»', 'Курсор', 'Немає зв’язку з екземпляром', 'Прокрутка'],
-	'zh-cn': ['⌨ 输入文字', '⌫ 删除', '⟲ 返回', '文字，然后按"输入文字"', '光标', '无法连接到实例', '滚动'],
+	en: ['⌨ Send to Google', '⌫ Delete', '⟲ Page back', 'Tap the field in the picture first, then type here', 'Cursor', 'No connection to the instance', 'Scroll'],
+	de: ['⌨ An Google senden', '⌫ Löschen', '⟲ Seite zurück', 'Erst im Bild aufs Google-Feld tippen, dann hier eingeben', 'Cursor', 'Keine Verbindung zur Instanz', 'Scrollen'],
+	ru: ['⌨ Отправить в Google', '⌫ Удалить', '⟲ Назад', 'Сначала нажмите на поле на картинке, затем введите здесь', 'Курсор', 'Нет связи с экземпляром', 'Прокрутка'],
+	pt: ['⌨ Enviar para o Google', '⌫ Apagar', '⟲ Voltar', 'Toque primeiro no campo da imagem e depois escreva aqui', 'Cursor', 'Sem ligação à instância', 'Rolar'],
+	nl: ['⌨ Naar Google sturen', '⌫ Wissen', '⟲ Terug', 'Tik eerst op het veld in de afbeelding en typ dan hier', 'Cursor', 'Geen verbinding met de instantie', 'Scrollen'],
+	fr: ['⌨ Envoyer à Google', '⌫ Effacer', '⟲ Page précédente', 'Touchez d’abord le champ dans l’image, puis tapez ici', 'Curseur', 'Pas de connexion à l’instance', 'Défiler'],
+	it: ['⌨ Invia a Google', '⌫ Cancella', '⟲ Pagina indietro', 'Tocca prima il campo nell’immagine, poi scrivi qui', 'Cursore', 'Nessuna connessione all’istanza', 'Scorri'],
+	es: ['⌨ Enviar a Google', '⌫ Borrar', '⟲ Página atrás', 'Toca primero el campo en la imagen y luego escribe aquí', 'Cursor', 'Sin conexión con la instancia', 'Desplazar'],
+	pl: ['⌨ Wyślij do Google', '⌫ Usuń', '⟲ Wstecz', 'Najpierw dotknij pola na obrazku, potem wpisz tutaj', 'Kursor', 'Brak połączenia z instancją', 'Przewiń'],
+	uk: ['⌨ Надіслати в Google', '⌫ Видалити', '⟲ Назад', 'Спершу торкніться поля на зображенні, потім введіть тут', 'Курсор', 'Немає зв’язку з екземпляром', 'Прокрутка'],
+	'zh-cn': ['⌨ 发送到 Google', '⌫ 删除', '⟲ 返回', '先在图片中点击输入框，然后在这里输入', '光标', '无法连接到实例', '滚动'],
 };
 const T = TEXTS[new URLSearchParams(location.search).get('lang')] || TEXTS.en;
 const LABELS = { type: T[0], left: '◀ ' + T[4], right: T[4] + ' ▶', del: T[1], tab: 'Tab', enter: 'Enter ↵', back: T[2] };
