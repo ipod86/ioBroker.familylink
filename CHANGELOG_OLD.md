@@ -1,6 +1,16 @@
 # Older changes
 
 Older changelog entries of ioBroker.familylink are moved here from README.md when the changelog there gets long.
+## 1.0.11 (2026-12-23)
+- (ipod86) Fixed: `dailyLimitToday`, `blockDeviceForSchool`, `unblockAllApps`, `pauseApps` and `resumeApps` of a child did nothing
+- (ipod86) Login: automatic logins stop after 4 failed attempts until "Log in now" is pressed
+- (ipod86) Login: the screenshot file is deleted when a login ends; input for the login browser is never logged
+- (ipod86) Login texts and the login browser in all 11 languages
+- (ipod86) A location that could not be sent to places is sent again with the next update
+- (ipod86) Failed commands of `play.approval` and `play.appsRating` keep the real value
+- (ipod86) Code cleanup: unused code and translations removed, `common.messagebox` removed
+- (ipod86) Widget: the app list can be sorted by name, allowed time or blocked status
+
 ## 1.0.10 (2026-12-22)
 - (ipod86) Instance settings: highlighted login status next to the login button; the hint of the login browser is only shown together with the picture
 - (ipod86) Login: unknown pages (e.g. an unknown e-mail address) are handed over to the user in the login browser; the view is cleared when the login ends

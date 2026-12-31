@@ -152,7 +152,7 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.2.1 (2026-12-31)
 - (ipod86) Login browser: the live view sends its input directly to the instance and only admin may send it; typed text is no longer written to a state, `info.loginInput` takes only clicks, keys and scrolling
 
 ### 1.2.0 (2026-12-31)
@@ -185,16 +185,6 @@ Contacts, web filter, Google Play and notifications are read every 30 minutes (a
 - (ipod86) Widget: no endless reloading when the app list cannot be read; "Unlimited" is reset when the PIN is cancelled
 - (ipod86) Login browser: cursor buttons translated
 - (ipod86) Code cleanup: unused helpers and widget texts removed
-
-### 1.0.11 (2026-12-23)
-- (ipod86) Fixed: `dailyLimitToday`, `blockDeviceForSchool`, `unblockAllApps`, `pauseApps` and `resumeApps` of a child did nothing
-- (ipod86) Login: automatic logins stop after 4 failed attempts until "Log in now" is pressed
-- (ipod86) Login: the screenshot file is deleted when a login ends; input for the login browser is never logged
-- (ipod86) Login texts and the login browser in all 11 languages
-- (ipod86) A location that could not be sent to places is sent again with the next update
-- (ipod86) Failed commands of `play.approval` and `play.appsRating` keep the real value
-- (ipod86) Code cleanup: unused code and translations removed, `common.messagebox` removed
-- (ipod86) Widget: the app list can be sorted by name, allowed time or blocked status
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
